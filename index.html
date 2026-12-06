@@ -1772,9 +1772,12 @@ button:not(:disabled),[role="button"]:not(:disabled) {
         <div data-stop-prop="1" class="w-full max-w-sm rounded-3xl border p-4 shadow-2xl space-y-3 text-xs" style="background:${t.cardBg};border-color:${t.line};color:${t.ink}">
           <div class="flex items-center justify-between"><h3 class="font-extrabold text-sm">📅 ${escapeHtml(calModal.title)}</h3><button type="button" data-action="close-cal-modal" class="px-2">✕</button></div>
           <div class="flex items-center justify-between">
-            <button type="button" data-action="cal-prev-month" class="px-2.5 py-1 rounded-xl border" style="border-color:${t.line}">◀ 上月</button>
-            <span class="font-extrabold text-sm">${y} 年 ${m + 1} 月</span>
-            <button type="button" data-action="cal-next-month" class="px-2.5 py-1 rounded-xl border" style="border-color:${t.line}">下月 ▶</button></div>
+            <button type="button" data-action="cal-prev-month" class="px-3 py-1.5 rounded-xl border" style="border-color:${t.line}">◀</button>
+            <div class="flex items-center gap-1.5">
+              <select data-calsel="y" class="px-2 py-1.5 rounded-xl border font-extrabold text-sm" style="border-color:${t.line};background:${t.softBg};color:${t.ink}">${Array.from({ length: 51 }, (_, i) => 2000 + i).map((yy) => `<option value="${yy}"${yy === y ? " selected" : ""}>${yy} 年</option>`).join("")}</select>
+              <select data-calsel="m" class="px-2 py-1.5 rounded-xl border font-extrabold text-sm" style="border-color:${t.line};background:${t.softBg};color:${t.ink}">${Array.from({ length: 12 }, (_, i) => i).map((mm) => `<option value="${mm}"${mm === m ? " selected" : ""}>${mm + 1} 月</option>`).join("")}</select>
+            </div>
+            <button type="button" data-action="cal-next-month" class="px-3 py-1.5 rounded-xl border" style="border-color:${t.line}">▶</button></div>
           <div class="grid grid-cols-7 gap-1 text-center">
             ${["日", "一", "二", "三", "四", "五", "六"].map((w) => `<div class="text-[10px] opacity-60 font-bold">${w}</div>`).join("")}
             ${cells.map((d) => {
@@ -1795,6 +1798,14 @@ button:not(:disabled),[role="button"]:not(:disabled) {
       modalRootEl.innerHTML = (timeModal.open ? timeModalHtml(t) : "") + (calModal.open ? calModalHtml(t) : "");
       modalRootEl.querySelectorAll(".wheel").forEach((w) => { w.scrollTop = Number(w.dataset.sel) * 40; });
     }
+    document.addEventListener("change", (e) => {
+      const el = e.target;
+      const k = el && el.getAttribute && el.getAttribute("data-calsel");
+      if (!k || !calModal.open) return;
+      if (k === "y") calModal.viewYear = Number(el.value);
+      else calModal.viewMonth = Number(el.value);
+      renderModalLayer();
+    });
     document.addEventListener("scroll", (e) => {
       const w = e.target;
       if (!w || !w.classList || !w.classList.contains("wheel")) return;
@@ -7064,7 +7075,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
           break;
 
         case "pick-trip-dates":
-          openCalendarPicker("選取旅程出發日期（可拖選區間自動算天數）", "range", trip.startDate, addDaysToStr(trip.startDate, trip.daysCount - 1), (s, end) => {
+          openCalendarPicker("選取旅程出發日期（先點出發日，再點回程日）", "range", trip.startDate, addDaysToStr(trip.startDate, trip.daysCount - 1), (s, end) => {
             const nights = calcNightsBetween(s, end);
             const daysCnt = nights > 0 ? nights + 1 : trip.daysCount;
             updateActiveTrip((t) => {
