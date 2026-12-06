@@ -1488,7 +1488,9 @@ button:not(:disabled),[role="button"]:not(:disabled) {
     }
   }
 }
-</style>
+
+    body::after{content:"";position:fixed;inset:0;z-index:5;pointer-events:none;background:url(watermark.png) center 52%/min(86vw,480px) no-repeat;opacity:.09}
+    @media print{body::after{display:none}}</style>
   <style>
     :root {
       --font-sans: -apple-system, 'PingFang TC', 'Noto Sans TC', BlinkMacSystemFont, sans-serif;
