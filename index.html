@@ -1736,6 +1736,77 @@ button:not(:disabled),[role="button"]:not(:disabled) {
     }
     const pad2 = (n) => String(n).padStart(2, "0");
 
+    /* ---- 跨裝置同步：同步碼 / 智慧合併（保留不重複） ---- */
+    let syncPending = null;
+    let syncMsg = "";
+    let syncArmed = false;
+    const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+    const isEmptyVal = (v) => v === "" || v === null || v === undefined || (Array.isArray(v) && v.length === 0) || (isObj(v) && Object.keys(v).length === 0);
+    function stableSig(v) {
+      if (Array.isArray(v)) return "[" + v.map(stableSig).join(",") + "]";
+      if (isObj(v)) return "{" + Object.keys(v).filter((k) => k !== "id").sort().map((k) => JSON.stringify(k) + ":" + (k === "dataUrl" ? String((v[k] || "").length) : stableSig(v[k]))).join(",") + "}";
+      return JSON.stringify(v);
+    }
+    function mergeDeep(a, b, st) {
+      if (Array.isArray(a) && Array.isArray(b)) {
+        const out = a.slice();
+        const sigs = new Set(a.map(stableSig));
+        const byId = new Map();
+        a.forEach((x, i) => { if (isObj(x) && x.id != null) byId.set(String(x.id), i); });
+        for (const y of b) {
+          if (isObj(y) && y.id != null && byId.has(String(y.id))) { const i = byId.get(String(y.id)); out[i] = mergeDeep(out[i], y, st); continue; }
+          const sg = stableSig(y);
+          if (sigs.has(sg)) { st.skipped++; continue; }
+          out.push(y); sigs.add(sg); st.added++;
+        }
+        return out;
+      }
+      if (isObj(a) && isObj(b)) {
+        const out = { ...a };
+        for (const k of Object.keys(b)) {
+          if (isEmptyVal(out[k])) { if (!isEmptyVal(b[k])) { out[k] = b[k]; st.filled++; } }
+          else if (typeof out[k] === "object" && typeof b[k] === "object") out[k] = mergeDeep(out[k], b[k], st);
+        }
+        return out;
+      }
+      return isEmptyVal(a) ? b : a;
+    }
+    function isBlankTrip(t) { return !t.name && !t.startDate && !(t.flights && t.flights.length) && !(t.hotels && t.hotels.length); }
+    function mergeState(local, incoming) {
+      const st = { added: 0, skipped: 0, filled: 0 };
+      const inc = JSON.parse(JSON.stringify(incoming));
+      const incReal = (inc.trips || []).some((t) => !isBlankTrip(t));
+      const localTrips = incReal && local.trips.some((t) => !isBlankTrip(t)) ? local.trips : incReal ? local.trips.filter((t) => !isBlankTrip(t)) : local.trips;
+      const ids = new Set(localTrips.map((t) => t.id));
+      (inc.trips || []).forEach((t) => {
+        if (!ids.has(t.id)) { const m = localTrips.find((l) => l.name && l.name === t.name && l.startDate === t.startDate); if (m) t.id = m.id; }
+      });
+      const out = { ...local, trips: mergeDeep(localTrips, inc.trips || [], st) };
+      if (Array.isArray(local.sheets) && Array.isArray(inc.sheets)) out.sheets = mergeDeep(local.sheets, inc.sheets, st);
+      if (!out.trips.some((t) => t.id === out.activeTripId)) out.activeTripId = out.trips[0].id;
+      return { state: out, ...st };
+    }
+    function syncPanelHtml(t) {
+      return `<div class="p-2.5 rounded-2xl border space-y-2" style="background:${t.softBg};border-color:${t.line}">
+        <div class="font-extrabold">☁️ 跨裝置備份 / 智慧合併</div>
+        <p class="opacity-75 leading-relaxed">把備份檔（.json）用 LINE、AirDrop、iCloud 雲端硬碟或電子郵件傳給另一台裝置，就能把手機與電腦的紀錄合成同一份。備份檔包含附件。</p>
+        <div class="font-bold">步驟 1：匯出本機資料</div>
+        <button type="button" data-action="export-json" class="w-full py-2.5 rounded-xl font-extrabold text-white" style="background:${t.primary}">💾 下載備份檔 (.json)</button>
+        <p class="opacity-70 text-[10px] leading-relaxed">下載後到「檔案」App 的「下載項目」，長按檔案選「分享」，就能用 LINE、AirDrop 或存到 iCloud 雲端硬碟。</p>
+        <div class="font-bold pt-1">步驟 2：還原或合併資料</div>
+        <label class="block py-2 px-3 rounded-xl border font-bold text-center cursor-pointer" style="background:${t.cardBg};border-color:${t.line}">
+          📂 選擇 .json 備份檔 <span id="sync-file-name" class="opacity-70">${syncPending ? "（已選：" + escapeHtml(syncPending.name) + "）" : ""}</span>
+          <input type="file" accept=".json,application/json" data-action="sync-pick-file" class="hidden" />
+        </label>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" data-action="sync-merge" class="py-2 rounded-xl font-extrabold text-white" style="background:#2f8f6b">🔀 智慧合併（保留不重複）</button>
+          <button type="button" data-action="sync-overwrite" class="py-2 rounded-xl font-extrabold text-white" style="background:${syncArmed ? "#9f1239" : "#e11d48"}">${syncArmed ? "⚠️ 再按一次確認覆蓋" : "♻️ 完整覆蓋還原"}</button>
+        </div>
+        ${syncMsg ? `<div class="leading-relaxed font-bold" style="color:${t.primary}">${escapeHtml(syncMsg)}</div>` : ""}
+        <p class="opacity-60 text-[10px] leading-relaxed">智慧合併只會新增沒有的項目、補齊空白欄位，不會覆蓋你已有的內容；完整覆蓋會取代目前全部資料。每次合併或覆蓋前都會自動存一份保護副本。</p>
+      </div>`;
+    }
+
     /* ---- 附件預覽：PDF 全頁縮圖、圖片、全螢幕檢視（像 iPhone 備忘錄） ---- */
     let pdfjsLib = null;
     const pvCache = new Map();
@@ -6614,18 +6685,9 @@ button:not(:disabled),[role="button"]:not(:disabled) {
                     <button type="button" data-action="close-export" class="px-2">✕</button>
                   </div>
                   <p class="opacity-75 leading-relaxed">
-                    將所有行程、每日時間軸、記帳明細、附件照片與主題設定匯出為本機 <code>.json</code> 備份檔，或從舊備份檔完整還原。
+                    所有行程、每日時間軸、記帳明細、附件與主題設定都能匯出成 <code>.json</code> 備份檔，並從備份檔合併或完整還原。
                   </p>
-                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    <button type="button" data-action="export-json"
-                      class="py-2.5 px-3 rounded-xl font-extrabold text-white text-center"
-                      style="background:${tokens.primary}">📤 匯出完整 JSON 備份</button>
-                    <label class="py-2.5 px-3 rounded-xl border font-extrabold text-center cursor-pointer"
-                      style="background:${tokens.softBg};border-color:${tokens.line}">
-                      📥 匯入 JSON 備份還原
-                      <input type="file" accept=".json,application/json" data-action="import-json" class="hidden" />
-                    </label>
-                  </div>
+                  ${syncPanelHtml(tokens)}
                   ${snapPanelHtml(tokens)}
                 </div>
               </div>
@@ -7959,6 +8021,35 @@ button:not(:disabled),[role="button"]:not(:disabled) {
           if (rs) rs(action === "ask-compress-yes");
           break;
         }
+        case "sync-merge":
+        case "sync-overwrite": {
+          if (action === "sync-overwrite" && !syncArmed) {
+            syncArmed = true; syncMsg = "完整覆蓋會取代目前全部資料（會先自動存保護副本）。確定的話請再按一次。"; renderApp(); break;
+          }
+          syncArmed = false;
+          (async () => {
+            try {
+              const raw = (syncPending && syncPending.text) || "";
+              if (!raw) { syncMsg = "請先選擇 .json 備份檔。"; renderApp(); return; }
+              const parsed = JSON.parse(raw);
+              if (!Array.isArray(parsed.trips) || !parsed.trips.length) throw new Error("bad format");
+              flushActiveRichEditors();
+              if (action === "sync-overwrite") {
+                makeSnapshot("完整覆蓋還原前保護副本");
+                commitState({ ...createInitialState(), ...parsed }, true);
+                syncMsg = `已完整覆蓋還原 ${parsed.trips.length} 趟行程。`;
+              } else {
+                makeSnapshot("智慧合併前保護副本");
+                const r = mergeState(appState, parsed);
+                commitState(r.state, true);
+                syncMsg = `合併完成：新增 ${r.added} 筆、補齊 ${r.filled} 個空白欄位、略過 ${r.skipped} 筆重複。`;
+              }
+              syncPending = null;
+            } catch (err) { console.error(err); syncMsg = "無法讀取：格式不正確，請選擇正確的 .json 備份檔。"; }
+            renderApp();
+          })();
+          break;
+        }
         case "open-file-viewer": {
           const kind = actionEl.getAttribute("data-vk");
           const fid = actionEl.getAttribute("data-fid");
@@ -8492,6 +8583,16 @@ button:not(:disabled),[role="button"]:not(:disabled) {
             notify(`已將檔案「${file.name}」嵌入筆記`);
           }
         }
+      } else if (action === "sync-pick-file") {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        const rd = new FileReader();
+        rd.onload = () => {
+          syncPending = { name: f.name, text: String(rd.result || "") };
+          const el = document.getElementById("sync-file-name");
+          if (el) el.textContent = `（已選：${f.name}）`;
+        };
+        rd.readAsText(f);
       } else if (action === "import-json") {
         const file = e.target.files?.[0];
         if (!file) return;
