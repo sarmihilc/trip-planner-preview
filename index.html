@@ -4727,7 +4727,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
                             <div class="text-[11px] font-bold opacity-70">${escapeHtml(formatOffsetDate(trip.startDate, idx) || `第 ${d.dayNumber} 天`)}</div>
                             <input type="text" value="${escapeHtml(d.cityTheme || "")}"
                               data-bind="dayCityTheme" data-day-id="${d.id}"
-                              placeholder="輸入當天路線標題（例：台北桃園 → 岡山站）"
+                              placeholder="輸入當天路線標題"
                               class="w-full bg-transparent text-xs font-extrabold outline-none border-b border-dashed"
                               style="border-color:${tokens.line};color:${tokens.ink}" />
                           </div>
@@ -4776,20 +4776,20 @@ button:not(:disabled),[role="button"]:not(:disabled) {
                 </div>
                 <div>
                   <label class="block text-[11px] opacity-70 mb-0.5">航班編號</label>
-                  <input type="text" value="${escapeHtml(flightDraft.flightNo)}" data-bind="flightNo" placeholder="如 BR198"
+                  <input type="text" value="${escapeHtml(flightDraft.flightNo)}" data-bind="flightNo" placeholder=""
                     class="w-full px-2.5 py-1.5 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
                 </div>
                 <div>
                   <label class="block text-[11px] opacity-70 mb-0.5">航空公司</label>
-                  <input type="text" value="${escapeHtml(flightDraft.airline)}" data-bind="flightAirline" placeholder="如 長榮航空"
+                  <input type="text" value="${escapeHtml(flightDraft.airline)}" data-bind="flightAirline" placeholder=""
                     class="w-full px-2.5 py-1.5 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
                 </div>
               </div>
 
               <div class="grid grid-cols-2 gap-2">
-                <input type="text" value="${escapeHtml(flightDraft.depAirport)}" data-bind="flightDepAirport" placeholder="出發機場（如 台北桃園 TPE）"
+                <input type="text" value="${escapeHtml(flightDraft.depAirport)}" data-bind="flightDepAirport" placeholder="出發機場"
                   class="px-2.5 py-1.5 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
-                <input type="text" value="${escapeHtml(flightDraft.arrAirport)}" data-bind="flightArrAirport" placeholder="抵達機場（如 東京成田 NRT）"
+                <input type="text" value="${escapeHtml(flightDraft.arrAirport)}" data-bind="flightArrAirport" placeholder="抵達機場"
                   class="px-2.5 py-1.5 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
               </div>
 
@@ -4907,7 +4907,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
       if (secKey === "esim") {
         return `
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
-            <input type="text" value="${escapeHtml(trip.esim?.provider || "")}" data-bind="esimProvider" placeholder="電信商 / 方案（如 5天吃到飽）"
+            <input type="text" value="${escapeHtml(trip.esim?.provider || "")}" data-bind="esimProvider" placeholder="電信商 / 方案"
               class="px-2.5 py-1.5 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
             <button type="button" data-action="pick-esim-range" class="px-2.5 py-1.5 rounded-xl border text-left font-mono"
               style="background:${tokens.inputBg};border-color:${tokens.line}">
@@ -4977,7 +4977,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
         return `
           <div class="space-y-2 text-xs">
             <div class="grid grid-cols-2 gap-1.5">
-              <input type="text" value="${escapeHtml(transitDraft.passName)}" data-bind="transitName" placeholder="交通工具 / 周遊券（如 JR Pass、機場快線）"
+              <input type="text" value="${escapeHtml(transitDraft.passName)}" data-bind="transitName" placeholder="交通工具 / 周遊券"
                 class="col-span-2 w-full px-2.5 py-2 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
               <button type="button" data-action="pick-transit-range" class="w-full px-2 py-2 rounded-xl border font-mono text-center truncate"
                 style="background:${tokens.inputBg};border-color:${tokens.line}">
@@ -6031,7 +6031,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
 
               <section id="trip-hero-card" class="p-4 rounded-3xl border shadow-sm space-y-3" style="background:${tokens.cardBg};border-color:${tokens.line}">
                 <input type="text" value="${escapeHtml(trip.name || "")}" data-bind="tripName"
-                  placeholder="輸入旅程名稱（例如：12/1–12/7 東京自由行）..."
+                  placeholder="輸入旅程名稱..."
                   class="w-full text-lg sm:text-xl font-extrabold bg-transparent outline-none border-b pb-1"
                   style="border-color:${tokens.line};color:${tokens.ink}" />
 
@@ -6270,7 +6270,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
 
                     <div class="flex gap-1.5">
                       <input type="text" value="${escapeHtml(findState.query)}" data-bind="findDrawerInput"
-                        placeholder="輸入關鍵字（如：東京、新幹線）..."
+                        placeholder="輸入關鍵字..."
                         class="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl border outline-none"
                         style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
                       <button type="button" data-action="clear-global-query"
@@ -6469,7 +6469,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
                   <div class="space-y-2">
                     <div>
                       <label class="block text-[11px] opacity-75 mb-1">顯示文字</label>
-                      <input type="text" value="${escapeHtml(linkModal.text)}" data-bind="linkModalText" placeholder="例如：官網訂票頁面"
+                      <input type="text" value="${escapeHtml(linkModal.text)}" data-bind="linkModalText" placeholder=""
                         class="w-full px-2.5 py-1.5 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
                     </div>
                     <div>
