@@ -2187,41 +2187,94 @@ button:not(:disabled),[role="button"]:not(:disabled) {
 
     async function loadStateFromIDB() {
       const db = await openAppIndexedDB();
-      if (!db) return null;
-      return new Promise((resolve) => {
-        try {
-          const tx = db.transaction(IDB_STORE, "readonly");
-          const store = tx.objectStore(IDB_STORE);
-          const req = store.get(IDB_KEY);
+      if (!db) throw new Error("無法開啟 IndexedDB");
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, "readonly");
+        tx.onabort = tx.onerror = () => reject(tx.error || new Error("讀取交易失敗"));
+        const req = tx.objectStore(IDB_STORE).get(IDB_KEY);
+        req.onerror = () => reject(req.error || new Error("讀取失敗"));
+        tx.oncomplete = () => {
+          const record = req.result;
+          if (record === undefined) resolve({ empty: true });
+          else if (record && Array.isArray(record.trips) && record.trips.length) resolve({ record });
+          else reject(new Error("現有資料格式無法辨識"));
+        };
+      });
+    }
+
+    async function saveStateToIDB(state, onlyIfEmpty = false) {
+      const db = await openAppIndexedDB();
+      if (!db) throw new Error("無法開啟 IndexedDB");
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, "readwrite");
+        tx.oncomplete = () => resolve();
+        tx.onabort = tx.onerror = () => reject(tx.error || new Error("寫入交易失敗"));
+        const store = tx.objectStore(IDB_STORE);
+        const put = () => {
+          try {
+            const req = store.put(state, IDB_KEY);
+            req.onerror = () => reject(req.error || new Error("寫入失敗"));
+          } catch (err) { reject(err); }
+        };
+        if (!onlyIfEmpty) put();
+        else {
+          const req = store.count(IDB_KEY);
+          req.onerror = () => reject(req.error || new Error("無法確認資料庫為空"));
           req.onsuccess = () => {
-            const record = req.result || null;
-            if (record && Array.isArray(record.trips) && record.trips.length > 0) {
-              resolve(record);
-            } else {
-              resolve(null);
-            }
+            if (req.result === 0) put();
+            else reject(new Error("已有資料，未寫入初始狀態"));
           };
-          req.onerror = () => resolve(null);
-        } catch (_) {
-          resolve(null);
         }
       });
     }
 
-    async function saveStateToIDB(state) {
-      const db = await openAppIndexedDB();
-      if (!db) return false;
-      return new Promise((resolve) => {
+    function setSaveStatus(text) {
+      saveStatus = text;
+      const badge = document.getElementById("workspace-save-status");
+      if (badge) badge.textContent = text;
+    }
+
+    function persistWorkspace(state, onlyIfEmpty = false) {
+      if (loadFailed) return Promise.resolve(false);
+      const revision = ++saveRevision;
+      setSaveStatus("儲存中…");
+      saveQueue = saveQueue.then(async () => {
         try {
-          const tx = db.transaction(IDB_STORE, "readwrite");
-          const store = tx.objectStore(IDB_STORE);
-          const req = store.put(state, IDB_KEY);
-          req.onsuccess = () => resolve(true);
-          req.onerror = () => resolve(false);
+          await saveStateToIDB(state, onlyIfEmpty);
+          if (revision === saveRevision) {
+            saveWarningShown = false;
+            setSaveStatus("已儲存 " + new Date().toLocaleTimeString("zh-TW"));
+          }
+          return true;
         } catch (_) {
-          resolve(false);
+          if (revision === saveRevision) setSaveStatus("儲存失敗 · 請先匯出 JSON");
+          if (!saveWarningShown) {
+            saveWarningShown = true;
+            if (!onlyIfEmpty) window.alert("儲存失敗：目前資料仍保留在畫面中。請先從「檔案備份」匯出 JSON，再重新載入或關閉頁面。");
+          }
+          return false;
         }
       });
+      return saveQueue;
+    }
+
+    async function bootWorkspace() {
+      isBooting = true;
+      loadFailed = false;
+      renderApp();
+      try {
+        const loaded = await loadStateFromIDB();
+        if (loaded.empty) {
+          if (!await persistWorkspace(appState, true)) throw new Error("無法安全初始化");
+        } else {
+          appState = { ...createInitialState(), ...loaded.record };
+          setSaveStatus("已載入本機資料");
+        }
+      } catch (_) {
+        loadFailed = true;
+      }
+      isBooting = false;
+      renderApp();
     }
 
     /* ========================================================================
@@ -2708,6 +2761,11 @@ button:not(:disabled),[role="button"]:not(:disabled) {
      * ====================================================================== */
     let appState = createInitialState();
     let isBooting = true;
+    let loadFailed = false;
+    let saveStatus = "";
+    let saveRevision = 0;
+    let saveQueue = Promise.resolve();
+    let saveWarningShown = false;
     let systemDark =
       typeof window !== "undefined" &&
       window.matchMedia &&
@@ -3052,7 +3110,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
 
     function commitState(nextState, skipRender = false) {
       appState = nextState;
-      saveStateToIDB(appState);
+      persistWorkspace(appState);
       if (!skipRender) renderApp();
     }
 
@@ -5820,6 +5878,38 @@ button:not(:disabled),[role="button"]:not(:disabled) {
           return;
         }
 
+        if (loadFailed) {
+          root.innerHTML = `
+            <div class="min-h-screen flex items-center justify-center p-6" style="background:${tokens.pageBg};color:${tokens.ink}">
+              <section class="p-5 rounded-3xl border space-y-3 text-sm" style="background:${tokens.cardBg};border-color:${tokens.line}">
+                <h1 role="alert" class="font-extrabold">無法讀取本機資料</h1>
+                <p>未寫入空白狀態。請重試；也可以先開啟 JSON 備份，讀取恢復前不會寫入資料庫。</p>
+                <button type="button" id="workspace-retry" class="px-3 py-2 rounded-xl border font-bold">重試讀取</button>
+                <label class="block cursor-pointer">匯入 JSON（僅預覽） <input id="workspace-recovery-file" type="file" accept=".json,application/json"></label>
+                <p id="workspace-recovery-result" role="status"></p>
+              </section>
+            </div>`;
+          document.getElementById("workspace-retry").onclick = bootWorkspace;
+          document.getElementById("workspace-recovery-file").onchange = async (event) => {
+            const status = document.getElementById("workspace-recovery-result");
+            const file = event.target.files?.[0];
+            if (!file) return;
+            try {
+              const reader = new FileReader();
+              reader.onload = () => {
+                try {
+                  const data = JSON.parse(reader.result);
+                  if (!Array.isArray(data.trips) || !data.trips.length) throw new Error();
+                  status.textContent = "備份包含：" + data.trips.map((trip) => trip.name || "未命名行程").join("、") + "。未寫入本機；讀取恢復後可從「檔案備份」還原。";
+                } catch (_) { status.textContent = "無法辨識此 JSON 備份。"; }
+              };
+              reader.onerror = () => { status.textContent = "無法讀取備份檔。"; };
+              reader.readAsText(file);
+            } catch (_) { status.textContent = "無法讀取備份檔。"; }
+          };
+          return;
+        }
+
         const trip = getActiveTrip();
         const compareTrip = appState.compareTripId
           ? appState.trips.find((t) => t.id === appState.compareTripId) || null
@@ -5917,6 +6007,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
                   <span>已用 ${usedStorage.usedLabel}${isStoragePersisted ? " · 已持久化" : ""}</span>
                 </button>
               </div>
+              <div class="max-w-4xl mx-auto px-3 pb-1 text-[11px] font-semibold" id="workspace-save-status" role="status">${escapeHtml(saveStatus)}</div>
             </header>
 
             <main class="max-w-4xl mx-auto px-3 pt-3 space-y-3">
@@ -8749,18 +8840,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
 
       await requestStoragePersistence();
       await loadSnapshots();
-      const loaded = await loadStateFromIDB();
-      if (loaded) {
-        appState = {
-          ...createInitialState(),
-          ...loaded
-        };
-      } else {
-        await saveStateToIDB(appState);
-      }
-
-      isBooting = false;
-      renderApp();
+      await bootWorkspace();
     });
   </script>
 </body>
