@@ -1771,20 +1771,59 @@ button:not(:disabled),[role="button"]:not(:disabled) {
       }
       return isEmptyVal(a) ? b : a;
     }
-    function isBlankTrip(t) { return !t.name && !t.startDate && !(t.flights && t.flights.length) && !(t.hotels && t.hotels.length); }
+    function isBlankTrip(t) {
+      const blank = createBlankTrip();
+      function hasContent(value, defaults, path) {
+        if (value == null || value === "") return false;
+        if (path.endsWith(".richHtml")) return hasMeaningfulRichContent(value);
+        if (Array.isArray(value)) return defaults ? JSON.stringify(value) !== JSON.stringify(defaults) : value.length > 0;
+        if (isObj(value)) return Object.keys(value).some((key) => hasContent(value[key], defaults?.[key], path + "." + key));
+        return value !== defaults;
+      }
+      return !Object.keys(t).some((key) => {
+        if (key === "id" || key === "daysCount") return false;
+        if (key === "days") return (t.days || []).some(({ id, dayNumber, ...day }) => hasContent(day, createBlankDay(1), "day"));
+        return hasContent(t[key], blank[key], "trip." + key);
+      });
+    }
     function mergeState(local, incoming) {
       const st = { added: 0, skipped: 0, filled: 0 };
       const inc = JSON.parse(JSON.stringify(incoming));
       const incReal = (inc.trips || []).some((t) => !isBlankTrip(t));
       const localTrips = incReal && local.trips.some((t) => !isBlankTrip(t)) ? local.trips : incReal ? local.trips.filter((t) => !isBlankTrip(t)) : local.trips;
-      const ids = new Set(localTrips.map((t) => t.id));
-      (inc.trips || []).forEach((t) => {
-        if (!ids.has(t.id)) { const m = localTrips.find((l) => l.name && l.name === t.name && l.startDate === t.startDate); if (m) t.id = m.id; }
-      });
-      const out = { ...local, trips: mergeDeep(localTrips, inc.trips || [], st) };
+      const trips = localTrips.slice();
+      const byId = new Map(trips.map((t, i) => [String(t.id), i]));
+      for (const t of inc.trips || []) {
+        const key = String(t.id);
+        if (t.id != null && byId.has(key)) {
+          const i = byId.get(key);
+          trips[i] = mergeDeep(trips[i], t, st);
+        } else {
+          if (t.id != null) byId.set(key, trips.length);
+          trips.push(t);
+          st.added++;
+        }
+      }
+      const out = { ...local, trips };
       if (Array.isArray(local.sheets) && Array.isArray(inc.sheets)) out.sheets = mergeDeep(local.sheets, inc.sheets, st);
-      if (!out.trips.some((t) => t.id === out.activeTripId)) out.activeTripId = out.trips[0].id;
+      if (!out.trips.some((t) => t.id === out.activeTripId)) out.activeTripId = out.trips[0]?.id || "";
       return { state: out, ...st };
+    }
+    function overwriteBackup(parsed) {
+      const trips = parsed.trips.slice();
+      for (const local of appState.trips) {
+        if (!local.expenses?.length || !isBlankTrip({ ...local, expenses: [] })) continue;
+        const i = trips.findIndex((t) => t.id === local.id);
+        if (i < 0) { trips.push(local); continue; }
+        const expenses = [...(trips[i].expenses || [])];
+        for (const expense of local.expenses) {
+          const match = expenses.find((x) => expense.id != null && x.id === expense.id);
+          if (match && stableSig(match) !== stableSig(expense)) return null;
+          if (!match && !expenses.some((x) => JSON.stringify(x) === JSON.stringify(expense))) expenses.push(expense);
+        }
+        trips[i] = { ...trips[i], expenses };
+      }
+      return { ...parsed, trips };
     }
     function syncPanelHtml(t) {
       return `<div class="p-2.5 rounded-2xl border space-y-2" style="background:${t.softBg};border-color:${t.line}">
@@ -1803,7 +1842,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
           <button type="button" data-action="sync-overwrite" class="py-2 rounded-xl font-extrabold text-white" style="background:${syncArmed ? "#9f1239" : "#e11d48"}">${syncArmed ? "⚠️ 再按一次確認覆蓋" : "♻️ 完整覆蓋還原"}</button>
         </div>
         ${syncMsg ? `<div class="leading-relaxed font-bold" style="color:${t.primary}">${escapeHtml(syncMsg)}</div>` : ""}
-        <p class="opacity-60 text-[10px] leading-relaxed">智慧合併只會新增沒有的項目、補齊空白欄位，不會覆蓋你已有的內容；完整覆蓋會取代目前全部資料。每次合併或覆蓋前都會自動存一份保護副本。</p>
+        <p class="opacity-60 text-[10px] leading-relaxed">智慧合併只會新增沒有的項目、補齊空白欄位，不會覆蓋你已有的內容；完整覆蓋會以備份為主，保留本機純記帳行程的支出；若同一筆支出有衝突則取消覆蓋。每次合併或覆蓋前都會自動存一份保護副本。</p>
       </div>`;
     }
 
@@ -2038,16 +2077,31 @@ button:not(:disabled),[role="button"]:not(:disabled) {
       const db = await openAppIndexedDB();
       if (!db) return false;
       return new Promise((res) => {
-        try { const tx = db.transaction(IDB_STORE, "readwrite"); tx.objectStore(IDB_STORE).put(val, key); tx.oncomplete = () => res(true); tx.onerror = () => res(false); } catch (_) { res(false); }
+        try { const tx = db.transaction(IDB_STORE, "readwrite"); tx.objectStore(IDB_STORE).put(val, key); tx.oncomplete = () => res(true); tx.onabort = tx.onerror = () => res(false); } catch (_) { res(false); }
       });
     }
     async function loadSnapshots() { const v = await idbGetKey("snapshots_v1"); snapshots = Array.isArray(v) ? v : []; }
-    function makeSnapshot(label) {
-      try {
-        const json = JSON.stringify(appState);
-        snapshots = [{ id: uid(), label, ts: Date.now(), size: json.length, json }, ...snapshots].slice(0, 12);
-        idbPutKey("snapshots_v1", snapshots);
-      } catch (_) {}
+    let snapshotQueue = Promise.resolve();
+    function queueSnapshotChange(update) {
+      const pending = snapshotQueue.then(async () => {
+        const next = update(snapshots).slice(0, 12);
+        if (!await idbPutKey("snapshots_v1", next)) throw new Error("保護副本寫入失敗");
+        snapshots = next;
+      });
+      snapshotQueue = pending.catch(() => {});
+      return pending;
+    }
+    async function makeSnapshot(label) {
+      const json = JSON.stringify(appState);
+      const entry = { id: uid(), label, ts: Date.now(), size: json.length, json };
+      await queueSnapshotChange((previous) => [entry, ...previous]);
+    }
+    async function protectSnapshot(label) {
+      const before = appState;
+      try { await makeSnapshot(label); }
+      catch (err) { console.error(err); notify("保護副本寫入失敗，已取消操作，未變更行程資料。"); return false; }
+      if (appState !== before) { notify("等待保護副本時工作台已變更，已取消操作，請再試一次。"); return false; }
+      return true;
     }
     function snapPanelHtml(t) {
       const rows = snapshots.map((sn) => {
@@ -2414,7 +2468,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
     function compressImageFile(file, maxEdge = 1280, quality = 0.75) {
       return new Promise((resolve) => {
         const reader = new FileReader();
-        reader.onload = () => {
+        reader.onload = async () => {
           const originalDataUrl = typeof reader.result === "string" ? reader.result : "";
           const img = new Image();
           img.onload = () => {
@@ -3182,20 +3236,8 @@ button:not(:disabled),[role="button"]:not(:disabled) {
         if (!window.confirm("縮減天數將移除以下內容：\n\n" + list.join("\n") + "\n\n確定後會先儲存整個工作台的保護副本。可在「檔案備份」還原。")) return;
         resizePending = true;
         const before = appState;
-        const previous = snapshots;
         try {
-          const json = JSON.stringify(before);
-          const next = [{ id: uid(), label: "縮減天數前｜" + (trip.name || "未命名行程"), ts: Date.now(), size: json.length, json }, ...previous].slice(0, 12);
-          const db = await openAppIndexedDB();
-          if (!db || appState !== before || snapshots !== previous) throw new Error();
-          await new Promise((resolve, reject) => {
-            const tx = db.transaction(IDB_STORE, "readwrite");
-            tx.oncomplete = resolve;
-            tx.onabort = tx.onerror = reject;
-            tx.objectStore(IDB_STORE).put(next, "snapshots_v1");
-          });
-          if (snapshots !== previous) throw new Error();
-          snapshots = next;
+          await makeSnapshot("縮減天數前｜" + (trip.name || "未命名行程"));
           if (appState !== before || getActiveTrip()?.id !== tripId) throw new Error();
         } catch (_) {
           notify("未縮減天數：無法確認保護副本已儲存，或行程已變更。請再試一次。");
@@ -7027,7 +7069,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
     /* ========================================================================
      * 9. 統一事件委派 (Click / Input / Change / Pointer Drag-and-Drop)
      * ====================================================================== */
-    document.addEventListener("click", (e) => {
+    document.addEventListener("click", async (e) => {
       const stopTarget = e.target.closest("[data-stop-prop]");
       const actionEl = e.target.closest("[data-action]");
 
@@ -7081,7 +7123,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
           break;
         case "confirm-clear-trip": {
           confirmClearTrip = false;
-          makeSnapshot("清空本行程內容前保護副本");
+          if (!await protectSnapshot("清空本行程內容前保護副本")) break;
           const blank = createBlankTrip({ id: trip.id });
           commitState({
             ...appState,
@@ -7144,7 +7186,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
           renderApp();
           break;
         case "confirm-del-trip": {
-          makeSnapshot("刪除行程卡片前保護副本");
+          if (!await protectSnapshot("刪除行程卡片前保護副本")) break;
           const tid = actionEl.getAttribute("data-trip-id");
           confirmDeleteTripId = "";
           if (appState.trips.length <= 1) {
@@ -8202,7 +8244,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
         case "sync-merge":
         case "sync-overwrite": {
           if (action === "sync-overwrite" && !syncArmed) {
-            syncArmed = true; syncMsg = "完整覆蓋會取代目前全部資料（會先自動存保護副本）。確定的話請再按一次。"; renderApp(); break;
+            syncArmed = true; syncMsg = "完整覆蓋以備份為主，會保留本機純記帳行程的支出，並先儲存保護副本。確定的話請再按一次。"; renderApp(); break;
           }
           syncArmed = false;
           (async () => {
@@ -8213,11 +8255,13 @@ button:not(:disabled),[role="button"]:not(:disabled) {
               if (!Array.isArray(parsed.trips) || !parsed.trips.length) throw new Error("bad format");
               flushActiveRichEditors();
               if (action === "sync-overwrite") {
-                makeSnapshot("完整覆蓋還原前保護副本");
-                commitState({ ...createInitialState(), ...parsed }, true);
-                syncMsg = `已完整覆蓋還原 ${parsed.trips.length} 趟行程。`;
+                if (!await protectSnapshot("完整覆蓋還原前保護副本")) { syncMsg = "未執行：無法確認保護副本已儲存，或工作台已變更。"; renderApp(); return; }
+                const next = overwriteBackup(parsed);
+                if (!next) { syncMsg = "未覆蓋：純記帳行程有同一筆支出的內容衝突。"; renderApp(); return; }
+                commitState({ ...createInitialState(), ...next }, true);
+                syncMsg = `已覆蓋還原，目前有 ${next.trips.length} 趟行程。`;
               } else {
-                makeSnapshot("智慧合併前保護副本");
+                if (!await protectSnapshot("智慧合併前保護副本")) { syncMsg = "未執行：無法確認保護副本已儲存，或工作台已變更。"; renderApp(); return; }
                 const r = mergeState(appState, parsed);
                 commitState(r.state, true);
                 syncMsg = `合併完成：新增 ${r.added} 筆、補齊 ${r.filled} 個空白欄位、略過 ${r.skipped} 筆重複。`;
@@ -8301,7 +8345,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
         }
         case "snap-save":
           flushActiveRichEditors();
-          makeSnapshot("手動保護副本");
+          if (!await protectSnapshot("手動保護副本")) break;
           notify("已建立保護副本");
           break;
         case "snap-restore": {
@@ -8309,7 +8353,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
           if (!sn) break;
           try {
             const parsed = JSON.parse(sn.json);
-            makeSnapshot("還原前自動副本");
+            if (!await protectSnapshot("還原前自動副本")) break;
             showExportModal = false;
             commitState({ ...createInitialState(), ...parsed });
             notify("已還原此副本");
@@ -8319,9 +8363,9 @@ button:not(:disabled),[role="button"]:not(:disabled) {
         case "snap-del": {
           const id = actionEl.getAttribute("data-snap-id");
           if (snapDelId === id) {
-            snapshots = snapshots.filter((x) => x.id !== id);
+            try { await queueSnapshotChange((previous) => previous.filter((x) => x.id !== id)); }
+            catch (_) { notify("無法刪除保護副本"); break; }
             snapDelId = "";
-            idbPutKey("snapshots_v1", snapshots);
             notify("已刪除副本");
           } else { snapDelId = id; renderApp(); }
           break;
@@ -8775,16 +8819,18 @@ button:not(:disabled),[role="button"]:not(:disabled) {
         const file = e.target.files?.[0];
         if (!file) return;
         const reader = new FileReader();
-        reader.onload = () => {
+        reader.onload = async () => {
           try {
             const parsed = JSON.parse(String(reader.result || "{}"));
             if (!Array.isArray(parsed.trips) || parsed.trips.length === 0) {
               notify("無效的旅遊行程備份檔格式");
               return;
             }
-            makeSnapshot("匯入備份檔前保護副本");
+            if (!await protectSnapshot("匯入備份檔前保護副本")) return;
+            const next = overwriteBackup(parsed);
+            if (!next) { notify("未覆蓋：純記帳行程有同一筆支出的內容衝突。"); return; }
             showExportModal = false;
-            commitState(parsed);
+            commitState(next);
             notify(`成功還原 ${parsed.trips.length} 趟行程備份！`);
           } catch (_) {
             notify("JSON 檔案解析失敗");
