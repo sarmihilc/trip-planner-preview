@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
+  <meta http-equiv="Content-Security-Policy" content="object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -1970,9 +1971,9 @@ button:not(:disabled),[role="button"]:not(:disabled) {
     }
     function pvStripHtml(f, key, t, attrs) {
       const bd = `border-color:${t.line}`;
-      if (!f || !f.dataUrl) return `<div class="text-[11px] opacity-60 py-2">已紀錄（沒有檔案內容）</div>`;
-      if (f.type && f.type.startsWith("image/"))
-        return `<button type="button" ${attrs} data-page="0" class="shrink-0"><img src="${f.dataUrl}" alt="${escapeHtml(f.name)}" class="h-40 max-w-[75vw] object-contain rounded-lg border bg-white" style="${bd}" /></button>`;
+      if (!f || !safeAttachmentData(f.dataUrl, f.name)) return `<div class="text-[11px] opacity-60 py-2">已紀錄（沒有檔案內容）</div>`;
+      if (safeImageData(f.dataUrl))
+        return `<button type="button" ${attrs} data-page="0" class="shrink-0"><img src="${escapeHtml(f.dataUrl)}" alt="${escapeHtml(f.name)}" class="h-40 max-w-[75vw] object-contain rounded-lg border bg-white" style="${bd}" /></button>`;
       if (isPdfFile(f)) {
         const c = pvCache.get(key);
         if (c && c.pages)
@@ -2006,8 +2007,8 @@ button:not(:disabled),[role="button"]:not(:disabled) {
     function flightTicketHtml(fl, t) {
       const f = fl.eticketFile;
       const key = `${fl.id}_e`;
-      const attrs = `data-action="open-file-viewer" data-vk="flight" data-fid="${fl.id}"`;
-      return `<div class="space-y-1"><div class="text-[11px] opacity-80">📎 電子機票：${escapeHtml(f.name)}</div><div class="flex gap-2 overflow-x-auto pb-1" data-pv="${key}">${pvStripHtml(f, key, t, attrs)}</div></div>`;
+      const attrs = `data-action="open-file-viewer" data-vk="flight" data-fid="${escapeHtml(fl.id)}"`;
+      return `<div class="space-y-1"><div class="text-[11px] opacity-80">📎 電子機票：${escapeHtml(f.name)}</div><div class="flex gap-2 overflow-x-auto pb-1" data-pv="${escapeHtml(key)}">${pvStripHtml(f, key, t, attrs)}</div></div>`;
     }
     function fileViewerHtml() {
       return `<div class="fixed inset-0 flex flex-col" style="z-index:9999;background:#0b0d12;color:#fff">
@@ -2020,10 +2021,11 @@ button:not(:disabled),[role="button"]:not(:disabled) {
     async function fillFileViewer() {
       const f = fileViewer.file;
       const box = document.getElementById("fv-pages");
-      if (!box || !f) return;
+      if (!box || !f || !safeAttachmentData(f.dataUrl, f.name)) return;
       const add = (u, i) => {
         const l = document.getElementById("fv-loading"); if (l) l.remove();
         const im = document.createElement("img");
+        if (!safeImageData(u)) return;
         im.src = u; im.setAttribute("data-pg", i);
         im.style.cssText = "width:100%;display:block;background:#fff;border-radius:8px";
         box.appendChild(im);
@@ -2109,8 +2111,8 @@ button:not(:disabled),[role="button"]:not(:disabled) {
         return `<div class="flex items-center gap-1.5 p-2 rounded-xl border" style="border-color:${t.line};background:${t.cardBg}">
           <div class="flex-1 min-w-0"><div class="font-extrabold truncate">${escapeHtml(sn.label)}</div>
           <div class="font-mono text-[10px] opacity-70">${escapeHtml(new Date(sn.ts).toLocaleString("zh-TW"))} · ${formatBytes(sn.size)}</div></div>
-          <button type="button" data-action="snap-restore" data-snap-id="${sn.id}" class="px-2 py-1 rounded-lg border font-bold shrink-0" style="border-color:${t.primary};color:${t.primary}">還原此副本</button>
-          <button type="button" data-action="snap-del" data-snap-id="${sn.id}" class="px-2 py-1 rounded-lg font-bold shrink-0" style="border:1px solid #e11d48;background:${armed ? "#e11d48" : "transparent"};color:${armed ? "#ffffff" : "#e11d48"}">${armed ? "確定刪除" : "刪除"}</button></div>`;
+          <button type="button" data-action="snap-restore" data-snap-id="${escapeHtml(sn.id)}" class="px-2 py-1 rounded-lg border font-bold shrink-0" style="border-color:${t.primary};color:${t.primary}">還原此副本</button>
+          <button type="button" data-action="snap-del" data-snap-id="${escapeHtml(sn.id)}" class="px-2 py-1 rounded-lg font-bold shrink-0" style="border:1px solid #e11d48;background:${armed ? "#e11d48" : "transparent"};color:${armed ? "#ffffff" : "#e11d48"}">${armed ? "確定刪除" : "刪除"}</button></div>`;
       }).join("");
       return `<div class="p-2.5 rounded-2xl border space-y-2" style="background:${t.softBg};border-color:${t.line}">
         <div class="flex items-center justify-between gap-2"><span class="font-extrabold">🛡️ 修改前保護副本快照（${snapshots.length}/12）</span>
@@ -2120,7 +2122,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
     /* ---- 獨立彈窗層（時間滾輪、日曆）：不重繪整頁，避免 iOS 捲動重置與點擊遺失 ---- */
     let modalRootEl = null;
     function wheelHtml(key, items, sel) {
-      return `<div class="wheel" data-wheel="${key}" data-sel="${sel}"><div class="wheel-pad"></div>${items.map((v, i) => `<div class="wheel-item" data-action="wheel-tap" data-idx="${i}">${v}</div>`).join("")}<div class="wheel-pad"></div></div>`;
+      return `<div class="wheel" data-wheel="${escapeHtml(key)}" data-sel="${sel}"><div class="wheel-pad"></div>${items.map((v, i) => `<div class="wheel-item" data-action="wheel-tap" data-idx="${i}">${v}</div>`).join("")}<div class="wheel-pad"></div></div>`;
     }
     function timeLabel() { return `${timeModal.h12}:${pad2(timeModal.minute)} ${timeModal.ap}`; }
     function timeModalHtml(t) {
@@ -2526,6 +2528,92 @@ button:not(:disabled),[role="button"]:not(:disabled) {
     }
 
     /* 純字串正規表示式抽取純文字，絕不建立 DOM 元素或解析 base64 圖片 */
+    const richTags = new Set('a b blockquote br caption code col colgroup dd del div dl dt em font h1 h2 h3 h4 h5 h6 hr i img ins li mark ol p pre s small span strike strong sub sup table tbody td th thead tfoot tr u ul'.split(' '));
+    const richDrop = new Set('script iframe object embed style form template svg math link meta base'.split(' '));
+    function safeImageData(value) {
+      return typeof value === 'string' && /^data:image\/(?:png|jpeg|gif|webp|avif|bmp|x-ms-bmp|tiff|heic|heif|x-icon|vnd.microsoft.icon|svg\+xml);base64,[a-z0-9+/]+={0,2}$/i.test(value) && !/\s/.test(value);
+    }
+    function safeAttachmentData(value, name) {
+      if (safeImageData(value)) return true;
+      if (typeof value !== 'string' || /\s/.test(value)) return false;
+      const m = /^data:([a-z0-9.+/-]+);base64,[a-z0-9+/]*={0,2}$/i.exec(value);
+      if (!m) return false;
+      const ext = String(name || '').toLowerCase().split('.').pop();
+      const types = {pdf:['application/pdf'], doc:['application/msword'], docx:['application/vnd.openxmlformats-officedocument.wordprocessingml.document'], txt:['text/plain'], csv:['text/csv','application/csv','application/vnd.ms-excel','text/plain'], json:['application/json','text/json','text/plain']};
+      const mime = m[1].toLowerCase();
+      return Object.prototype.hasOwnProperty.call(types,ext) && (types[ext].includes(mime) || mime === 'application/octet-stream');
+    }
+    function safeWebUrl(value) {
+      if (typeof value !== 'string' || !/^https?:\/\//i.test(value) || /[\x00-\x20\x7f]/.test(value)) return false;
+      try { return /^https?:$/.test(new URL(value).protocol); } catch (_) { return false; }
+    }
+    function sanitizeRichHtml(value) {
+      const raw = typeof value === 'string' ? value : '';
+      try {
+        const input = document.createElement('template');
+        input.innerHTML = raw;
+        const out = document.createElement('div');
+        function copy(node, dest) {
+          if (node.nodeType === 3) { dest.append(document.createTextNode(node.data)); return; }
+          if (node.nodeType !== 1 || node.namespaceURI !== 'http://www.w3.org/1999/xhtml' || richDrop.has(node.localName)) return;
+          const tag = node.localName;
+          if (richTags.has(tag)) {
+            const el = document.createElement(tag);
+            for (const {name, value: v} of node.attributes) {
+              if (name === 'title' || (tag === 'img' && name === 'alt') ||
+                  (tag === 'a' && name === 'href' && (safeWebUrl(v) || safeAttachmentData(v, node.getAttribute('download')) && node.hasAttribute('download'))) ||
+                  (tag === 'img' && name === 'src' && (safeWebUrl(v) || safeImageData(v))) ||
+                  (['td','th','col','colgroup','ol','li','img'].includes(tag) && ['colspan','rowspan','span','start','value','width','height'].includes(name) && /^\d{1,4}$/.test(v)) ||
+                  (name === 'class' && /^[\w -]+$/.test(v) && v.split(/ +/).every(c => /^(rich-checklist-row|rich-check-box|rich-check-text|my-1|rounded-xl|border|border-slate-300|max-h-(52|56))$/.test(c))) ||
+                  (name === 'data-checked' && tag === 'div' && /^(true|false)$/.test(v)) ||
+                  (name === 'contenteditable' && tag === 'span' && v === 'false')) el.setAttribute(name,v);
+              if (name === 'class' && v === 'my-1.5') el.className = v;
+              if (name === 'style') {
+                for (const pair of v.split(';')) {
+                  const m = pair.trim().match(/^(color|background-color|text-align|font-weight|font-style|text-decoration)\s*:\s*([a-z0-9#(),.% -]+)$/i);
+                  if (m && !/url|var|attr/i.test(m[2])) el.style.setProperty(m[1],m[2]);
+                }
+              }
+            }
+            if (tag === 'a' && safeAttachmentData(node.getAttribute('href'), node.getAttribute('download')) && node.hasAttribute('download')) el.download = node.getAttribute('download');
+            if (tag === 'a' && node.getAttribute('target') === '_blank') { el.target = '_blank'; el.rel = 'noopener noreferrer'; }
+            dest.append(el);
+            dest = el;
+          }
+          for (const child of node.childNodes) copy(child, dest);
+        }
+        for (const child of input.content.childNodes) copy(child, out);
+        return out.innerHTML;
+      } catch (_) { return escapeHtml(raw); }
+    }
+    function validateF4Import(state) {
+      if (!state || !Array.isArray(state.trips) || !state.trips.length) throw new Error('bad format');
+      const arrays = new Set('trips companions flights hotels transport bookings days shopping checklist expenses sectionOrder files bullets items sheets columns rows cells bottomTabs'.split(' '));
+      const objects = new Set('theme visa esim tracks A B extras sectionExtras settledTransfers collapsedSections'.split(' '));
+      const textArrays = new Set('companions sectionOrder columns cells bottomTabs'.split(' '));
+      const numbers = new Set('daysCount dayNumber budgetTotal amount size savedRatio'.split(' '));
+      const strings = new Set('id name destination startDate richHtml type activeTripId compareTripId activeSheetId'.split(' '));
+      function visit(obj, depth) {
+        if (depth > 64) throw new Error('bad format');
+        if (Array.isArray(obj)) { obj.forEach(x => { if (x && typeof x === 'object') visit(x, depth + 1); }); return; }
+        for (const [key, val] of Object.entries(obj)) {
+          if (['__proto__','constructor','prototype'].includes(key)) throw new Error('bad key');
+          if (key === 'dataUrl') { if (!safeAttachmentData(val, obj.name)) delete obj[key]; continue; }
+          if (/url$/i.test(key)) { if (!safeWebUrl(val)) delete obj[key]; continue; }
+          if ((arrays.has(key) && !Array.isArray(val)) ||
+              (objects.has(key) && (!val || typeof val !== 'object' || Array.isArray(val))) ||
+              (numbers.has(key) && !Number.isFinite(val)) || (strings.has(key) && typeof val !== 'string')) throw new Error('bad field');
+          if (Array.isArray(val) && arrays.has(key)) {
+            if (val.some(x => textArrays.has(key) ? typeof x !== 'string' : !x || typeof x !== 'object' || Array.isArray(x))) throw new Error('bad member');
+          }
+          if (key === 'daysCount' && (!Number.isInteger(val) || val < 1)) throw new Error('bad days');
+          if (val && typeof val === 'object') visit(val, depth + 1);
+        }
+      }
+      if (state.trips.some(t => !t || typeof t !== 'object' || Array.isArray(t) || typeof t.id !== 'string' || !t.id || !Array.isArray(t.days) || !Number.isInteger(t.daysCount))) throw new Error('bad trip');
+      visit(state, 0);
+      return state;
+    }
     function stripHtmlToPlainText(html) {
       if (!html || typeof html !== "string") return "";
       try {
@@ -2592,8 +2680,8 @@ button:not(:disabled),[role="button"]:not(:disabled) {
     function getThemeTokens(themeState, systemDark) {
       const mode = themeState?.mode || "system";
       if (mode === "custom") {
-        const pageBg = themeState.customPageBg || "#f9f6f0";
-        const primary = themeState.customPrimary || "#c86d51";
+        const pageBg = /^#[0-9a-f]{6}$/i.test(themeState.customPageBg) ? themeState.customPageBg : "#f9f6f0";
+        const primary = /^#[0-9a-f]{6}$/i.test(themeState.customPrimary) ? themeState.customPrimary : "#c86d51";
         const dark = isColorDark(pageBg);
         return {
           dark,
@@ -2607,7 +2695,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
           mute: dark ? "#9ca3af" : "#6b7280"
         };
       }
-      const preset = THEME_PRESETS[mode] || THEME_PRESETS.system;
+      const preset = Object.prototype.hasOwnProperty.call(THEME_PRESETS, mode) ? THEME_PRESETS[mode] : THEME_PRESETS.system;
       const dark = mode === "system" ? systemDark : preset.dark;
       const pageBg = mode === "system" ? (systemDark ? "#16171a" : "#f5f7fa") : preset.pageBg;
       return {
@@ -2932,6 +3020,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
       h.lastRecorded = htmlBeforeChange;
     }
 
+    const richRenderBaseline = new WeakMap();
     function flushActiveRichEditors() {
       try {
         const editors = document.querySelectorAll("[data-rich-editor]");
@@ -2950,7 +3039,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
           const hist = ensureRichHistory(scope, latestHtml);
           hist.lastRecorded = latestHtml;
           const cur = getExtrasByScope(getActiveTrip(), scope);
-          if ((cur.richHtml || "") !== latestHtml) {
+          if (richRenderBaseline.get(ed) !== latestHtml && sanitizeRichHtml(cur.richHtml || "") !== latestHtml) {
             setExtrasByScope(scope, { ...cur, richHtml: latestHtml }, true);
           }
         });
@@ -2958,7 +3047,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
     }
 
     function performRichUndo(scopeKey) {
-      const ed = document.querySelector(`[data-rich-editor="${scopeKey}"]`);
+      const ed = Array.from(document.querySelectorAll("[data-rich-editor]")).find(el => el.getAttribute("data-rich-editor") === scopeKey);
       if (!ed) return;
       const currentHtml = ed.innerHTML;
       const h = ensureRichHistory(scopeKey, currentHtml);
@@ -2969,7 +3058,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
       const prevHtml = h.undoStack.pop();
       h.redoStack.push(currentHtml);
       h.lastRecorded = prevHtml;
-      ed.innerHTML = prevHtml;
+      ed.innerHTML = sanitizeRichHtml(prevHtml);
       const cur = getExtrasByScope(getActiveTrip(), scopeKey);
       setExtrasByScope(scopeKey, { ...cur, richHtml: prevHtml }, true);
       notify("↩ 已復原上一步編輯");
@@ -2987,7 +3076,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
       const nextHtml = h.redoStack.pop();
       h.undoStack.push(currentHtml);
       h.lastRecorded = nextHtml;
-      ed.innerHTML = nextHtml;
+      ed.innerHTML = sanitizeRichHtml(nextHtml);
       const cur = getExtrasByScope(getActiveTrip(), scopeKey);
       setExtrasByScope(scopeKey, { ...cur, richHtml: nextHtml }, true);
       notify("↪ 已重做編輯");
@@ -3020,6 +3109,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
     }
 
     function insertHtmlIntoRichEditor(scopeKey, htmlSnippet) {
+      htmlSnippet = sanitizeRichHtml(htmlSnippet);
       const ed = document.querySelector(`[data-rich-editor="${scopeKey}"]`);
       if (!ed) return;
       const beforeHtml = ed.innerHTML;
@@ -3037,6 +3127,17 @@ button:not(:disabled),[role="button"]:not(:disabled) {
       syncEditorHtmlAndSnapshot(scopeKey, ed, beforeHtml);
     }
 
+    function insertTransferredRichText(e, transfer) {
+      const ed = e.target.closest('[data-rich-editor]');
+      if (!ed) return;
+      e.preventDefault();
+      if (!transfer) return;
+      const html = transfer.getData('text/html');
+      const text = transfer.getData('text/plain');
+      if (html || text) insertHtmlIntoRichEditor(ed.getAttribute('data-rich-editor'), html || escapeHtml(text).replace(/\r\n|\r|\n/g, '<br>'));
+    }
+    document.addEventListener('paste', e => insertTransferredRichText(e, e.clipboardData));
+    document.addEventListener('drop', e => insertTransferredRichText(e, e.dataTransfer));
     function modifyRichTableStructure(scopeKey, op) {
       const ed = document.querySelector(`[data-rich-editor="${scopeKey}"]`);
       if (!ed) return;
@@ -3933,7 +4034,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
             }
             ${
               hasRich
-                ? `<div class="p-2.5 rounded-lg border border-zinc-200 bg-zinc-50 rich-note-editor">${richHtml}</div>`
+                ? `<div class="p-2.5 rounded-lg border border-zinc-200 bg-zinc-50 rich-note-editor">${sanitizeRichHtml(richHtml)}</div>`
                 : ""
             }
           </div>
@@ -4613,7 +4714,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
               ${files
                 .map((f) => {
                   const key = String(f.id);
-                  const attrs = `data-action="open-file-viewer" data-vk="extra" data-scope="${escapeHtml(scopeKey)}" data-fid="${f.id}"`;
+                  const attrs = `data-action="open-file-viewer" data-vk="extra" data-scope="${escapeHtml(scopeKey)}" data-fid="${escapeHtml(f.id)}"`;
                   return `
                     <div class="w-full rounded-xl border p-2 space-y-1.5" style="border-color:${tokens.line};background:${tokens.softBg}">
                       <div class="flex items-center gap-2 text-[11px]">
@@ -4623,8 +4724,8 @@ button:not(:disabled),[role="button"]:not(:disabled) {
                       <div class="flex gap-2 overflow-x-auto pb-1" data-pv="${escapeHtml(key)}">${pvStripHtml(f, key, tokens, attrs)}</div>
                       <div class="flex items-center justify-between text-[11px]">
                         ${f.dataUrl ? `<button type="button" ${attrs} data-page="0" class="font-bold" style="color:${tokens.primary}">🔍 全螢幕檢視</button>` : `<span class="opacity-60">已紀錄</span>`}
-                        ${f.dataUrl ? `<a href="${f.dataUrl}" download="${escapeHtml(f.name)}" class="underline" style="color:${tokens.primary}">下載</a>` : ""}
-                        <button type="button" data-action="del-extra-file" data-scope="${escapeHtml(scopeKey)}" data-file-id="${f.id}" class="text-rose-500 font-bold px-1">✕ 刪除</button>
+                        ${safeAttachmentData(f.dataUrl, f.name) ? `<a href="${escapeHtml(f.dataUrl)}" download="${escapeHtml(f.name)}" class="underline" style="color:${tokens.primary}">下載</a>` : ""}
+                        <button type="button" data-action="del-extra-file" data-scope="${escapeHtml(scopeKey)}" data-file-id="${escapeHtml(f.id)}" class="text-rose-500 font-bold px-1">✕ 刪除</button>
                       </div>
                     </div>
                   `;
@@ -4644,9 +4745,9 @@ button:not(:disabled),[role="button"]:not(:disabled) {
                   (b) => `
                 <div class="flex items-center gap-2 text-xs">
                   <input type="checkbox" ${b.done ? "checked" : ""}
-                    data-action="toggle-extra-bullet" data-scope="${escapeHtml(scopeKey)}" data-bullet-id="${b.id}" />
+                    data-action="toggle-extra-bullet" data-scope="${escapeHtml(scopeKey)}" data-bullet-id="${escapeHtml(b.id)}" />
                   <span class="flex-1 ${b.done ? "line-through opacity-55" : ""}">${escapeHtml(b.text)}</span>
-                  <button type="button" data-action="del-extra-bullet" data-scope="${escapeHtml(scopeKey)}" data-bullet-id="${b.id}"
+                  <button type="button" data-action="del-extra-bullet" data-scope="${escapeHtml(scopeKey)}" data-bullet-id="${escapeHtml(b.id)}"
                     class="text-rose-500 text-[11px] px-1">✕</button>
                 </div>
               `
@@ -4894,7 +4995,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
               }
 
               <div id="rich-editor-${escapeHtml(scopeKey)}" contenteditable="true" data-rich-editor="${escapeHtml(scopeKey)}"
-                class="rich-note-editor min-h-[110px] max-h-[360px] overflow-y-auto p-3 text-xs outline-none">${richHtml}</div>
+                class="rich-note-editor min-h-[110px] max-h-[360px] overflow-y-auto p-3 text-xs outline-none">${sanitizeRichHtml(richHtml)}</div>
             </div>
           `
               : ""
@@ -4980,7 +5081,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
                           <div class="min-w-0 flex-1">
                             <div class="text-[11px] font-bold opacity-70">${escapeHtml(formatOffsetDate(trip.startDate, idx) || `第 ${d.dayNumber} 天`)}</div>
                             <input type="text" value="${escapeHtml(d.cityTheme || "")}"
-                              data-bind="dayCityTheme" data-day-id="${d.id}"
+                              data-bind="dayCityTheme" data-day-id="${escapeHtml(d.id)}"
                               placeholder="輸入當天路線標題"
                               class="w-full bg-transparent text-xs font-extrabold outline-none border-b border-dashed"
                               style="border-color:${tokens.line};color:${tokens.ink}" />
@@ -5113,11 +5214,11 @@ button:not(:disabled),[role="button"]:not(:disabled) {
                     <span class="px-2 py-0.5 rounded-full border text-[11px]">${escapeHtml(fl.status)}</span>
                   </div>
                   <div class="flex items-center gap-1.5">
-                    <button type="button" data-action="sync-flight-timeline" data-flight-id="${fl.id}"
+                    <button type="button" data-action="sync-flight-timeline" data-flight-id="${escapeHtml(fl.id)}"
                       class="px-2 py-1 rounded-lg border text-[11px] font-bold" style="border-color:${tokens.primary};color:${tokens.primary}">
                       ↳ 同步至時間軸
                     </button>
-                    <button type="button" data-action="del-flight" data-flight-id="${fl.id}"
+                    <button type="button" data-action="del-flight" data-flight-id="${escapeHtml(fl.id)}"
                       class="text-rose-500 font-bold px-1.5">刪除</button>
                   </div>
                 </div>
@@ -5216,7 +5317,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
                 <div class="flex items-center gap-1.5">
                   <button type="button" data-action="open-map" data-query="${escapeHtml(h.name)}"
                     class="px-2 py-1 rounded-lg border text-[11px]" style="border-color:${tokens.line}">📍 地圖</button>
-                  <button type="button" data-action="del-hotel" data-hotel-id="${h.id}"
+                  <button type="button" data-action="del-hotel" data-hotel-id="${escapeHtml(h.id)}"
                     class="text-rose-500 font-bold px-1.5">✕</button>
                 </div>
               </div>
@@ -5252,7 +5353,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
                   <strong>${escapeHtml(tr.passName)}</strong>
                   <span class="ml-2 opacity-75 font-mono">${escapeHtml(tr.startDate)}${tr.endDate && tr.endDate !== tr.startDate ? `~${escapeHtml(tr.endDate)}` : ""} ${escapeHtml(fmt12(tr.depTime))}</span>
                 </div>
-                <button type="button" data-action="del-transit" data-transit-id="${tr.id}" class="text-rose-500 font-bold">✕</button>
+                <button type="button" data-action="del-transit" data-transit-id="${escapeHtml(tr.id)}" class="text-rose-500 font-bold">✕</button>
               </div>
             `
               )
@@ -5290,7 +5391,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
                   <strong>${escapeHtml(bk.item)}</strong>
                   <span class="font-mono opacity-75">${escapeHtml(bk.startDate)}${bk.endDate && bk.endDate !== bk.startDate ? `~${escapeHtml(bk.endDate)}` : ""} ${escapeHtml(fmt12(bk.timeSlot))}</span>
                 </div>
-                <button type="button" data-action="del-booking" data-booking-id="${bk.id}" class="text-rose-500 font-bold">✕</button>
+                <button type="button" data-action="del-booking" data-booking-id="${escapeHtml(bk.id)}" class="text-rose-500 font-bold">✕</button>
               </div>
             `
               )
@@ -5317,7 +5418,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
                 const isOverDay = dragState?.scope === "day" && dragState.overIdx === dIdx;
 
                 return `
-                  <div id="day-card-${day.id}" data-drag-scope="day" data-drag-idx="${dIdx}"
+                  <div id="day-card-${escapeHtml(day.id)}" data-drag-scope="day" data-drag-idx="${dIdx}"
                     class="p-3.5 rounded-2xl border space-y-2.5 transition-all"
                     style="background:${tokens.softBg};border-color:${isOverDay ? tokens.primary : tokens.line}">
                     <div class="flex flex-wrap items-center gap-2">
@@ -5327,10 +5428,10 @@ button:not(:disabled),[role="button"]:not(:disabled) {
                       <span class="px-2.5 py-1 rounded-xl font-extrabold text-white shrink-0" style="background:${tokens.primary}">Day ${day.dayNumber}</span>
                       <span class="font-bold opacity-75 shrink-0">${escapeHtml(formatOffsetDate(trip.startDate, dIdx))}</span>
                       <input type="text" value="${escapeHtml(day.cityTheme || "")}"
-                        data-bind="dayCityTheme" data-day-id="${day.id}" placeholder="城市 / 主題路線..."
+                        data-bind="dayCityTheme" data-day-id="${escapeHtml(day.id)}" placeholder="城市 / 主題路線..."
                         class="flex-1 min-w-[120px] px-2.5 py-1 rounded-xl border font-bold outline-none"
                         style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
-                      <button type="button" data-action="toggle-day-parallel" data-day-id="${day.id}"
+                      <button type="button" data-action="toggle-day-parallel" data-day-id="${escapeHtml(day.id)}"
                         class="px-2.5 py-1 rounded-xl border text-[11px] font-bold shrink-0"
                         style="background:${day.parallelMode ? tokens.primary : tokens.cardBg};border-color:${day.parallelMode ? tokens.primary : tokens.line};color:${day.parallelMode ? "#ffffff" : tokens.ink}">
                         🔀 ${day.parallelMode ? "平行雙案中" : "開啟平行雙案"}
@@ -5338,7 +5439,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
                     </div>
 
                     <input type="text" value="${escapeHtml(day.dayHighlight || "")}"
-                      data-bind="dayHighlight" data-day-id="${day.id}" placeholder="當天重點備註 / 交通提醒..."
+                      data-bind="dayHighlight" data-day-id="${escapeHtml(day.id)}" placeholder="當天重點備註 / 交通提醒..."
                       class="w-full px-2.5 py-1.5 rounded-xl border outline-none"
                       style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
 
@@ -5363,7 +5464,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
                                       <div class="p-2 rounded-xl border flex items-start justify-between gap-2" style="background:${tokens.softBg};border-color:${tokens.line}">
                                         <div class="space-y-0.5 min-w-0">
                                           <div class="flex items-center gap-1.5 flex-wrap">
-                                            <button type="button" data-action="edit-tl-time" data-day-id="${day.id}" data-track="${tk}" data-item-id="${it.id}" data-time="${escapeHtml(it.time || "09:00")}"
+                                            <button type="button" data-action="edit-tl-time" data-day-id="${escapeHtml(day.id)}" data-track="${tk}" data-item-id="${escapeHtml(it.id)}" data-time="${escapeHtml(it.time || "09:00")}"
                                               class="px-2 py-0.5 rounded-lg border font-mono font-extrabold text-[11px]"
                                               style="background:${tokens.cardBg};border-color:${tokens.line};color:${tokens.primary}">
                                               ${escapeHtml(fmt12(it.time))}
@@ -5376,7 +5477,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
                                         <div class="flex items-center gap-1 shrink-0">
                                           <button type="button" data-action="open-map" data-query="${escapeHtml(it.title)}"
                                             class="px-1.5 py-0.5 rounded border text-[10px]" style="border-color:${tokens.line}">🗺️</button>
-                                          <button type="button" data-action="del-tl-item" data-day-id="${day.id}" data-track="${tk}" data-item-id="${it.id}"
+                                          <button type="button" data-action="del-tl-item" data-day-id="${escapeHtml(day.id)}" data-track="${tk}" data-item-id="${escapeHtml(it.id)}"
                                             class="text-rose-500 font-bold px-1">✕</button>
                                         </div>
                                       </div>
@@ -5397,7 +5498,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
                                 </select>
                                 <input type="text" value="${escapeHtml(draft.title)}" data-bind="tlTitle" data-draft-key="${escapeHtml(dk)}" placeholder="加景點 / 餐廳..."
                                   class="col-span-2 w-full px-2.5 py-2 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
-                                <button type="button" data-action="add-tl-item" data-day-id="${day.id}" data-track="${tk}"
+                                <button type="button" data-action="add-tl-item" data-day-id="${escapeHtml(day.id)}" data-track="${tk}"
                                   class="col-span-2 w-full px-3 py-2 rounded-xl font-extrabold text-white text-center" style="background:${tokens.primary}">加入</button>
                               </div>
                             </div>
@@ -5411,7 +5512,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
                         💰 這天的花費：<strong style="color:${tokens.primary}">$${daySumTwd.toLocaleString()} TWD</strong>
                         ${dayExps.length > 0 ? ` (${dayExps.length} 筆)` : ""}
                       </span>
-                      <button type="button" data-action="toggle-day-exp" data-day-id="${day.id}"
+                      <button type="button" data-action="toggle-day-exp" data-day-id="${escapeHtml(day.id)}"
                         class="px-2.5 py-1 rounded-lg border text-[11px] font-extrabold"
                         style="background:${tokens.cardBg};border-color:${tokens.primary};color:${tokens.primary}">
                         ${isExpOpen ? "▾ 收合記帳" : "▸ ＋ 記一筆"}
@@ -5517,10 +5618,10 @@ button:not(:disabled),[role="button"]:not(:disabled) {
                   (ck) => `
                 <div class="px-3 py-2 rounded-xl border flex items-center justify-between gap-2" style="background:${tokens.softBg};border-color:${tokens.line}">
                   <label class="flex items-center gap-2 cursor-pointer flex-1 min-w-0">
-                    <input type="checkbox" ${ck.done ? "checked" : ""} data-action="toggle-check" data-check-id="${ck.id}" />
+                    <input type="checkbox" ${ck.done ? "checked" : ""} data-action="toggle-check" data-check-id="${escapeHtml(ck.id)}" />
                     <span class="truncate ${ck.done ? "line-through opacity-55" : ""}">${escapeHtml(ck.text)}</span>
                   </label>
-                  <button type="button" data-action="del-check" data-check-id="${ck.id}" class="text-rose-500 font-bold">✕</button>
+                  <button type="button" data-action="del-check" data-check-id="${escapeHtml(ck.id)}" class="text-rose-500 font-bold">✕</button>
                 </div>
               `
                 )
@@ -5550,11 +5651,11 @@ button:not(:disabled),[role="button"]:not(:disabled) {
                   (sp) => `
                 <div class="px-3 py-2 rounded-xl border flex items-center justify-between gap-2" style="background:${tokens.softBg};border-color:${tokens.line}">
                   <label class="flex items-center gap-2 cursor-pointer flex-1 min-w-0">
-                    <input type="checkbox" ${sp.bought ? "checked" : ""} data-action="toggle-shop" data-shop-id="${sp.id}" />
+                    <input type="checkbox" ${sp.bought ? "checked" : ""} data-action="toggle-shop" data-shop-id="${escapeHtml(sp.id)}" />
                     <span class="px-1.5 py-0.5 rounded border text-[10px]">${escapeHtml(sp.category)}</span>
                     <span class="truncate ${sp.bought ? "line-through opacity-55" : ""}">${escapeHtml(sp.name)}${sp.place ? ` @ ${escapeHtml(sp.place)}` : ""}</span>
                   </label>
-                  <button type="button" data-action="del-shop" data-shop-id="${sp.id}" class="text-rose-500 font-bold">✕</button>
+                  <button type="button" data-action="del-shop" data-shop-id="${escapeHtml(sp.id)}" class="text-rose-500 font-bold">✕</button>
                 </div>
               `
                 )
@@ -5740,7 +5841,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
                           <div class="font-extrabold">$${twd.toLocaleString()} TWD</div>
                           ${exp.currency !== "TWD" ? `<div class="text-[10px] opacity-75">${Number(exp.amount).toLocaleString()} ${escapeHtml(exp.currency)}</div>` : ""}
                         </div>
-                        <button type="button" data-action="del-exp" data-exp-id="${exp.id}" class="text-rose-500 font-bold">✕</button>
+                        <button type="button" data-action="del-exp" data-exp-id="${escapeHtml(exp.id)}" class="text-rose-500 font-bold">✕</button>
                       </div>
                     </div>
                   `;
@@ -5895,7 +5996,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
               ${(appState.sheets || [])
                 .map(
                   (sh) => `
-                <button type="button" data-action="switch-sheet" data-sheet-id="${sh.id}"
+                <button type="button" data-action="switch-sheet" data-sheet-id="${escapeHtml(sh.id)}"
                   class="px-2.5 py-1 rounded-xl border font-bold"
                   style="background:${sh.id === sheet.id ? tokens.primary : tokens.softBg};border-color:${sh.id === sheet.id ? tokens.primary : tokens.line};color:${sh.id === sheet.id ? "#ffffff" : tokens.ink}">
                   ${escapeHtml(sh.name)}
@@ -5944,14 +6045,14 @@ button:not(:disabled),[role="button"]:not(:disabled) {
                           (_, cIdx) => `
                         <td class="p-1 border-b" style="border-color:${tokens.line}">
                           <input type="text" value="${escapeHtml(row.cells[cIdx] || "")}"
-                            data-bind="sheetCell" data-row-id="${row.id}" data-col-idx="${cIdx}"
+                            data-bind="sheetCell" data-row-id="${escapeHtml(row.id)}" data-col-idx="${cIdx}"
                             class="w-full min-w-[85px] px-1.5 py-1 rounded bg-transparent outline-none" />
                         </td>
                       `
                         )
                         .join("")}
                       <td class="p-1 border-b text-center" style="border-color:${tokens.line}">
-                        <button type="button" data-action="del-sheet-row" data-row-id="${row.id}" class="text-rose-500 font-bold">✕</button>
+                        <button type="button" data-action="del-sheet-row" data-row-id="${escapeHtml(row.id)}" class="text-rose-500 font-bold">✕</button>
                       </td>
                     </tr>
                   `
@@ -6087,7 +6188,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
                   ${appState.trips
                     .map(
                       (t, i) =>
-                        `<option value="${t.id}" ${t.id === trip.id ? "selected" : ""}>${escapeHtml(t.name || `行程 ${i + 1}`)}</option>`
+                        `<option value="${escapeHtml(t.id)}" ${t.id === trip.id ? "selected" : ""}>${escapeHtml(t.name || `行程 ${i + 1}`)}</option>`
                     )
                     .join("")}
                 </select>
@@ -6191,29 +6292,29 @@ button:not(:disabled),[role="button"]:not(:disabled) {
                               📍 ${escapeHtml(tr.destination || "未填目的地")} ｜ 📅 ${escapeHtml(tr.startDate || "未設出發日")}（${tr.daysCount} 天）
                             </div>
                             <div class="flex flex-wrap items-center gap-1.5 pt-1">
-                              <button type="button" data-action="select-hub-trip" data-trip-id="${tr.id}"
+                              <button type="button" data-action="select-hub-trip" data-trip-id="${escapeHtml(tr.id)}"
                                 class="px-2.5 py-1 rounded-xl font-bold text-white" style="background:${isCur ? tokens.primary : "#475569"}">
                                 ${isCur ? "編輯中" : "切換編輯"}
                               </button>
                               ${
                                 !isCur
-                                  ? `<button type="button" data-action="toggle-compare-trip" data-trip-id="${tr.id}"
+                                  ? `<button type="button" data-action="toggle-compare-trip" data-trip-id="${escapeHtml(tr.id)}"
                                       class="px-2.5 py-1 rounded-xl border font-bold"
                                       style="border-color:${isCmp ? tokens.primary : tokens.line};color:${isCmp ? tokens.primary : tokens.ink}">
                                       ${isCmp ? "👁 對照中" : "設為右側對照"}
                                     </button>`
                                   : ""
                               }
-                              <button type="button" data-action="dup-trip" data-trip-id="${tr.id}"
+                              <button type="button" data-action="dup-trip" data-trip-id="${escapeHtml(tr.id)}"
                                 class="px-2 py-1 rounded-xl border font-semibold" style="border-color:${tokens.line}">複製</button>
                               ${
                                 confirmDeleteTripId !== tr.id
-                                  ? `<button type="button" data-action="ask-del-trip" data-trip-id="${tr.id}"
+                                  ? `<button type="button" data-action="ask-del-trip" data-trip-id="${escapeHtml(tr.id)}"
                                       class="px-2 py-1 rounded-xl border border-rose-300 text-rose-500 font-bold ml-auto">
                                       ${appState.trips.length <= 1 ? "清空卡片" : "刪除"}
                                     </button>`
                                   : `<span class="inline-flex items-center gap-1 ml-auto">
-                                      <button type="button" data-action="confirm-del-trip" data-trip-id="${tr.id}" class="px-2 py-0.5 rounded bg-rose-600 text-white font-bold">確定</button>
+                                      <button type="button" data-action="confirm-del-trip" data-trip-id="${escapeHtml(tr.id)}" class="px-2 py-0.5 rounded bg-rose-600 text-white font-bold">確定</button>
                                       <button type="button" data-action="cancel-del-trip" class="px-1">取消</button>
                                     </span>`
                               }
@@ -7063,6 +7164,8 @@ button:not(:disabled),[role="button"]:not(:disabled) {
             <button type="button" onclick="location.reload()" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white font-bold">重新整理</button>
           </div>
         `;
+      } finally {
+        root.querySelectorAll("[data-rich-editor]").forEach(ed => richRenderBaseline.set(ed, ed.innerHTML));
       }
     }
 
@@ -8251,7 +8354,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
             try {
               const raw = (syncPending && syncPending.text) || "";
               if (!raw) { syncMsg = "請先選擇 .json 備份檔。"; renderApp(); return; }
-              const parsed = JSON.parse(raw);
+              const parsed = validateF4Import(JSON.parse(raw));
               if (!Array.isArray(parsed.trips) || !parsed.trips.length) throw new Error("bad format");
               flushActiveRichEditors();
               if (action === "sync-overwrite") {
@@ -8821,7 +8924,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
         const reader = new FileReader();
         reader.onload = async () => {
           try {
-            const parsed = JSON.parse(String(reader.result || "{}"));
+            const parsed = validateF4Import(JSON.parse(String(reader.result || "{}")));
             if (!Array.isArray(parsed.trips) || parsed.trips.length === 0) {
               notify("無效的旅遊行程備份檔格式");
               return;
