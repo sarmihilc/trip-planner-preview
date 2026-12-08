@@ -2196,7 +2196,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
         tx.oncomplete = () => {
           const record = req.result;
           if (record === undefined) resolve({ empty: true });
-          else if (record && Array.isArray(record.trips) && record.trips.length) resolve({ record });
+          else if (record && Array.isArray(record.trips)) resolve({ record });
           else reject(new Error("現有資料格式無法辨識"));
         };
       });
@@ -2357,11 +2357,25 @@ button:not(:disabled),[role="button"]:not(:disabled) {
       return `${d.getMonth() + 1}/${d.getDate()} (${w[d.getDay()]})`;
     }
 
+    function calendarDayDiff(start, end) {
+      const a = parseDateStr(start), b = parseDateStr(end);
+      if (!a || !b || toDateStr(a) !== start || toDateStr(b) !== end) return null;
+      const utc = (d) => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+      return (utc(b) - utc(a)) / 86400000;
+    }
+
+    function calcTripDays(start, end) {
+      const diff = calendarDayDiff(start, end);
+      return diff === null || diff < 0 ? null : diff + 1;
+    }
+
     function calcNightsBetween(inStr, outStr) {
-      const d1 = parseDateStr(inStr);
-      const d2 = parseDateStr(outStr);
-      if (!d1 || !d2) return 0;
-      return Math.max(0, Math.round((d2.getTime() - d1.getTime()) / 86400000));
+      return Math.max(0, calendarDayDiff(inStr, outStr) ?? 0);
+    }
+
+    const TRIP_DAY_LIMIT = 60;
+    function tripDaysForCount(start, count) {
+      return start ? calcTripDays(start, addDaysToStr(start, count - 1)) : count;
     }
 
     function calcCountdownDays(startStr) {
@@ -2688,7 +2702,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
     }
 
     function createBlankTrip(overrides = {}) {
-      const daysCount = overrides.daysCount || 5;
+      const daysCount = tripDaysForCount(overrides.startDate, overrides.daysCount || 5) || 5;
       return {
         id: overrides.id || uid(),
         name: overrides.name || "",
@@ -2711,7 +2725,8 @@ button:not(:disabled),[role="button"]:not(:disabled) {
         sectionOrder: [...DEFAULT_SECTION_ORDER],
         collapsedSections: {},
         sectionExtras: {},
-        ...overrides
+        ...overrides,
+        daysCount
       };
     }
 
@@ -3128,6 +3143,74 @@ button:not(:disabled),[role="button"]:not(:disabled) {
         },
         skipRender
       );
+    }
+
+    let resizePending = false;
+    async function resizeActiveTrip(tripId, startDate, daysCount) {
+      if (resizePending || loadFailed) return;
+      flushActiveRichEditors();
+      const trip = getActiveTrip();
+      if (trip?.id !== tripId) return;
+      if (!Number.isInteger(daysCount) || daysCount < 1 || daysCount > Math.max(TRIP_DAY_LIMIT, Number(trip.daysCount) || 0)) {
+        notify("請選擇有效的旅程日期（新行程最多 60 天）");
+        return;
+      }
+      if (daysCount === Number(trip.daysCount) && startDate === trip.startDate) return;
+      const removed = trip.days.slice(daysCount);
+      const removedNumbers = new Set(removed.map((day, i) => Number(day.dayNumber) || daysCount + i + 1));
+      const expenses = trip.expenses || [];
+      const list = removed.flatMap((day, i) => {
+        const detail = [];
+        if (day.cityTheme) detail.push("主題：" + day.cityTheme);
+        if (day.dayHighlight) detail.push("重點：" + day.dayHighlight);
+        if (day.parallelMode) detail.push("已啟用平行備案");
+        for (const [key, track] of Object.entries(day.tracks || {})) {
+          for (const item of track.items || []) detail.push("活動：" + (item.title || item.name || track.name || key));
+          if (track.name && track.name !== ({ A: "主線行程", B: "平行備案 B" })[key]) detail.push("自訂路線：" + track.name);
+        }
+        const extras = day.extras || {};
+        if (extras.bullets?.length) detail.push("條列備註 " + extras.bullets.length + " 則");
+        if (extras.files?.length) detail.push("附件 " + extras.files.length + " 份");
+        if (hasMeaningfulRichContent(extras.richHtml || "")) detail.push("富文本備註");
+        const dayNumber = Number(day.dayNumber) || daysCount + i + 1;
+        for (const expense of expenses) {
+          if (Number(expense.dayNumber) === dayNumber) detail.push("支出：" + (expense.title || expense.subCat || "未命名") + " " + expense.amount + " " + expense.currency);
+        }
+        return detail.length ? ["第 " + dayNumber + " 天：" + detail.join("、")] : [];
+      });
+      if (list.length) {
+        if (!window.confirm("縮減天數將移除以下內容：\n\n" + list.join("\n") + "\n\n確定後會先儲存整個工作台的保護副本。可在「檔案備份」還原。")) return;
+        resizePending = true;
+        const before = appState;
+        const previous = snapshots;
+        try {
+          const json = JSON.stringify(before);
+          const next = [{ id: uid(), label: "縮減天數前｜" + (trip.name || "未命名行程"), ts: Date.now(), size: json.length, json }, ...previous].slice(0, 12);
+          const db = await openAppIndexedDB();
+          if (!db || appState !== before || snapshots !== previous) throw new Error();
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction(IDB_STORE, "readwrite");
+            tx.oncomplete = resolve;
+            tx.onabort = tx.onerror = reject;
+            tx.objectStore(IDB_STORE).put(next, "snapshots_v1");
+          });
+          if (snapshots !== previous) throw new Error();
+          snapshots = next;
+          if (appState !== before || getActiveTrip()?.id !== tripId) throw new Error();
+        } catch (_) {
+          notify("未縮減天數：無法確認保護副本已儲存，或行程已變更。請再試一次。");
+          return;
+        } finally {
+          resizePending = false;
+        }
+      }
+      if (removed.length && removedNumbers.has(Number(expDraft.dayNumber))) expDraft.dayNumber = 1;
+      updateActiveTrip((t) => ({
+        ...t, startDate, daysCount,
+        days: Array.from({ length: daysCount }, (_, i) => t.days[i] || createBlankDay(i + 1)),
+        expenses: expenses.filter((expense) => !removedNumbers.has(Number(expense.dayNumber)))
+      }));
+      if (list.length) notify("已縮減天數；可在「檔案備份」還原保護副本");
     }
 
     function getUsedStorageSummary() {
@@ -5911,6 +5994,15 @@ button:not(:disabled),[role="button"]:not(:disabled) {
         }
 
         const trip = getActiveTrip();
+        if (!trip) {
+          root.innerHTML = `<main class="app-shell min-h-screen p-4" style="background:${tokens.pageBg};color:${tokens.ink}">
+            <div class="max-w-4xl mx-auto space-y-3">
+              <h1 class="font-extrabold">目前沒有行程</h1>
+              <p id="workspace-save-status" role="status" class="text-xs">${escapeHtml(saveStatus)}</p>
+              <button type="button" data-action="add-trip" class="px-3 py-2 rounded-xl font-bold text-white" style="background:${tokens.primary}">＋ 新增行程</button>
+            </div></main>`;
+          return;
+        }
         const compareTrip = appState.compareTripId
           ? appState.trips.find((t) => t.id === appState.compareTripId) || null
           : null;
@@ -6215,7 +6307,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
                     <label class="block text-[11px] opacity-70 mb-1">⏱ 天數</label>
                     <select data-bind="tripDaysCount" class="w-full px-2.5 py-1.5 rounded-xl border outline-none font-bold"
                       style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}">
-                      ${Array.from({ length: 30 }, (_, i) => i + 1)
+                      ${Array.from({ length: TRIP_DAY_LIMIT }, (_, i) => i + 1).concat(Number(trip.daysCount) > TRIP_DAY_LIMIT ? [Number(trip.daysCount)] : [])
                         .map((c) => `<option value="${c}" ${Number(trip.daysCount) === c ? "selected" : ""}>${c} 天（${Math.max(0, c - 1)} 夜）</option>`)
                         .join("")}
                     </select>
@@ -7462,12 +7554,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
 
         case "pick-trip-dates":
           openCalendarPicker("選取旅程出發日期（先點出發日，再點回程日）", "range", trip.startDate, addDaysToStr(trip.startDate, trip.daysCount - 1), (s, end) => {
-            const nights = calcNightsBetween(s, end);
-            const daysCnt = nights > 0 ? nights + 1 : trip.daysCount;
-            updateActiveTrip((t) => {
-              const nextDays = Array.from({ length: daysCnt }, (_, i) => t.days[i] || createBlankDay(i + 1));
-              return { ...t, startDate: s, daysCount: daysCnt, days: nextDays };
-            });
+            void resizeActiveTrip(trip.id, s, calcTripDays(s, end));
           });
           break;
 
@@ -8508,12 +8595,12 @@ button:not(:disabled),[role="button"]:not(:disabled) {
             }
             break;
           case "tripDaysCount": {
-            flushActiveRichEditors();
-            const cnt = Math.max(1, Number(val) || 1);
-            updateActiveTrip((t) => {
-              const nextDays = Array.from({ length: cnt }, (_, i) => t.days[i] || createBlankDay(i + 1));
-              return { ...t, daysCount: cnt, days: nextDays };
-            });
+            const trip = getActiveTrip();
+            const count = Number(val);
+            e.target.value = String(trip.daysCount);
+            if (Number.isInteger(count) && count > 0 && count <= TRIP_DAY_LIMIT) {
+              void resizeActiveTrip(trip.id, trip.startDate, tripDaysForCount(trip.startDate, count));
+            }
             break;
           }
           case "flightLeg":
