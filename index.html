@@ -2048,6 +2048,83 @@ button:not(:disabled),[role="button"]:not(:disabled) {
       fillFileViewer();
     }
     /* ---- 檔案儲存：優先走 Artifact downloads 能力，失敗退回傳統下載 ---- */
+    // F7: pure calendar builder; no workspace mutation and no guessed dates/time zones.
+    function buildTripICS(trip, now = new Date()) {
+      const fail = (message) => { throw new Error(message); };
+      if (!trip.startDate) fail("請先設定出發日再匯出行事曆");
+      const day = (value, label) => {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(value || "")) fail(label + "：請設定有效日期");
+        const n = Date.parse(value + "T00:00:00Z");
+        if (!Number.isFinite(n) || new Date(n).toISOString().slice(0,10) !== value) fail(label + "：日期無效");
+        return n;
+      };
+      const base = day(trip.startDate, "出發日");
+      const dateText = n => new Date(n).toISOString().slice(0,10).replace(/-/g, "");
+      const plain = value => {
+        const el = document.createElement("div");
+        el.innerHTML = String(value ?? "");
+        return el.textContent || "";
+      };
+      const text = value => plain(value).replace(/\\/g, "\\\\").replace(/\r\n|\r|\n/g, "\\n").replace(/;/g, "\\;").replace(/,/g, "\\,");
+      const time = (dateValue, value, label) => {
+        const m = /^(\d{1,3}):(\d{2})$/.exec(String(value));
+        if (!m || +m[2] > 59) fail(label + "：時間無效（請使用 HH:mm）");
+        return dateValue + (+m[1] * 60 + +m[2]) * 60000;
+      };
+      const dateTime = n => new Date(n).toISOString().replace(/[-:]/g, "").slice(0,15);
+      const stamp = now.toISOString().replace(/[-:]/g, "").slice(0,15) + "Z";
+      const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//TripPlanner//Standalone//ZH", "CALSCALE:GREGORIAN"];
+      const used = new Map();
+      const event = (scope, dateValue, id, title, start, end, allDay, note = "", location = "") => {
+        const key = [trip.id || "trip", dateText(dateValue), scope, id].map(v => encodeURIComponent(String(v)).split(".").join("%2E")).join(".");
+        const occurrence = used.get(key) || 0;
+        used.set(key, occurrence + 1);
+        const uid = key + (occurrence ? ".duplicate-" + occurrence : "") + "@tripplanner";
+        lines.push("BEGIN:VEVENT", "UID:" + uid, "DTSTAMP:" + stamp,
+          (allDay ? "DTSTART;VALUE=DATE:" : "DTSTART:") + (allDay ? dateText(start) : dateTime(start)),
+          (allDay ? "DTEND;VALUE=DATE:" : "DTEND:") + (allDay ? dateText(end) : dateTime(end)), "SUMMARY:" + text(title));
+        if (note) lines.push("DESCRIPTION:" + text(note));
+        if (location) lines.push("LOCATION:" + text(location));
+        lines.push("END:VEVENT");
+      };
+      (trip.days || []).forEach((d, i) => {
+        const n = base + i * 86400000;
+        event("day", n, d.id || "day-" + i, "Day " + d.dayNumber + " " + (d.cityTheme || trip.name || "旅遊行程"), n, n + 86400000, true);
+        ["A", "B"].forEach(tk => (d.tracks?.[tk]?.items || []).forEach((it, j) => {
+          const title = "[" + (tk === "A" ? "主線" : "備案") + "] " + (it.title || "活動");
+          const start = it.time ? time(n, it.time, title) : n;
+          event("activity-" + (d.id || i) + "-" + tk, n, it.id || "item-" + j, title, start, it.time ? start : n + 86400000, !it.time, it.note);
+        }));
+      });
+      const details = (items, kind) => (items || []).forEach((it, i) => {
+        const flight = kind === "flight";
+        const title = flight ? "✈️ " + [it.airline, it.flightNo, (it.depAirport || "") + "→" + (it.arrAirport || "")].filter(Boolean).join(" ") : "住宿 " + (it.name || "未命名");
+        const label = title + "（第 " + (i + 1) + " 筆）";
+        const startDay = day(flight ? it.depDate : it.checkIn, label);
+        const endDay = day(flight ? it.arrDate : it.checkOut, label);
+        const a = flight ? it.depTime : it.checkInTime;
+        const b = flight ? it.arrTime : it.checkOutTime;
+        if (!!a !== !!b) fail(label + "：請完整設定起訖時間，或將兩端時間都留空");
+        const start = a ? time(startDay, a, label) : startDay;
+        const end = b ? time(endDay, b, label) : endDay;
+        if (end < start || (!flight && !a && end === start)) fail(label + "：結束必須不早於開始；全天住宿退房日須晚於入住日");
+        event(kind, startDay, it.id || kind + "-" + i, title, start, !a && flight ? end + 86400000 : end, !a, "", flight ? (it.depAirport || "") + "→" + (it.arrAirport || "") : it.name);
+      });
+      details(trip.flights, "flight");
+      details(trip.hotels, "hotel");
+      lines.push("END:VCALENDAR");
+      const fold = line => {
+        let out = "", width = 0;
+        for (const char of line) {
+          const bytes = new TextEncoder().encode(char).length;
+          if (width + bytes > 75) { out += "\r\n "; width = 1; }
+          out += char; width += bytes;
+        }
+        return out;
+      };
+      return lines.map(fold).join("\r\n") + "\r\n";
+    }
+
     async function saveFile(name, text, mime) {
       const safe = String(name).replace(/[\\/:*?"<>|]/g, "-");
       const blob = new Blob([text], { type: mime });
@@ -7824,17 +7901,10 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
           break;
         }
         case "export-ics": {
-          const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//TripPlanner//Standalone//ZH"];
-          (trip.days || []).forEach((d, idx) => {
-            const dStr = trip.startDate ? addDaysToStr(trip.startDate, idx).replace(/-/g, "") : toDateStr(new Date()).replace(/-/g, "");
-            lines.push("BEGIN:VEVENT");
-            lines.push(`UID:${uid()}@tripplanner`);
-            lines.push(`DTSTART;VALUE=DATE:${dStr}`);
-            lines.push(`SUMMARY:Day ${d.dayNumber} ${d.cityTheme || trip.name || "旅遊行程"}`);
-            lines.push("END:VEVENT");
-          });
-          lines.push("END:VCALENDAR");
-          saveFile(`${trip.name || "旅遊行程"}.ics`, lines.join("\r\n"), "text/calendar;charset=utf-8");
+          let calendar;
+          try { calendar = buildTripICS(trip); }
+          catch (error) { notify(error.message || "無法匯出行事曆，請檢查日期與時間"); break; }
+          saveFile(`${trip.name || "旅遊行程"}.ics`, calendar, "text/calendar;charset=utf-8");
           notify("已匯出 .ics 行事曆檔");
           break;
         }
