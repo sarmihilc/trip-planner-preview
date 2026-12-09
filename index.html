@@ -2163,6 +2163,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
               const inR = range && calModal.selStart && calModal.selEnd && d >= calModal.selStart && d <= calModal.selEnd;
               return `<button type="button" data-action="cal-pick-day" data-day-str="${d}" class="h-9 rounded-xl font-mono font-bold" style="background:${on ? t.primary : inR ? t.primary + "30" : t.softBg};color:${on ? "#ffffff" : t.ink}">${Number(d.split("-")[2])}</button>`;
             }).join("")}</div>
+          ${calModal.stayWarning ? `<div role="alert" class="text-rose-500 font-bold">${escapeHtml(calModal.stayWarning)}</div>` : ""}
           <div class="text-[11px] opacity-80 font-mono">${range ? (calModal.step === 1 ? "請再點選結束日期　" : "") : ""}已選：${escapeHtml(calModal.selStart || "未選")}${range ? ` ～ ${escapeHtml(calModal.selEnd || "未選")}` : ""}</div>
           <div class="grid grid-cols-2 gap-2">
             <button type="button" data-action="confirm-cal-modal" class="py-2 rounded-xl font-extrabold text-white" style="background:${t.primary}">確定套用</button>
@@ -2362,6 +2363,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
       return copy;
     }
 
+    // 24:00–29:59 刻意沿用前一天的時間軸，排序時保留延伸小時，不轉成隔日 00:00–05:59。
     function parseTimeToMinutes(timeStr) {
       if (!timeStr || typeof timeStr !== "string") return Number.POSITIVE_INFINITY;
       const m = timeStr.trim().match(/^(\d{1,2})\s*[:：]\s*(\d{1,2})/);
@@ -2426,7 +2428,21 @@ button:not(:disabled),[role="button"]:not(:disabled) {
     }
 
     function calcNightsBetween(inStr, outStr) {
-      return Math.max(0, calendarDayDiff(inStr, outStr) ?? 0);
+      const nights = calendarDayDiff(inStr, outStr);
+      return nights > 0 ? nights : null;
+    }
+
+    function hotelNightsLabel(start, end) {
+      const nights = calcNightsBetween(start, end);
+      return nights !== null ? `${nights} 晚` : start && end ? "退房日期須晚於入住日期，晚數未計算" : "晚數未定";
+    }
+
+    function flightOrderWarning(draft) {
+      const days = calendarDayDiff(draft.depDate, draft.arrDate);
+      if (days > 0) return "";
+      if (days < 0) return "抵達日期不得早於起飛日期";
+      const dep = parseTimeToMinutes(draft.depTime), arr = parseTimeToMinutes(draft.arrTime);
+      return Number.isFinite(dep) && Number.isFinite(arr) && arr <= dep ? "抵達時間須晚於起飛時間" : "";
     }
 
     const TRIP_DAY_LIMIT = 60;
@@ -3380,6 +3396,16 @@ button:not(:disabled),[role="button"]:not(:disabled) {
       }
     }
 
+    function expenseTwd(exp) {
+      if (!Object.prototype.hasOwnProperty.call(CURRENCY_RATES, exp.currency)) return null;
+      return Math.round((Number(exp.amount) || 0) * CURRENCY_RATES[exp.currency]);
+    }
+
+    function unknownExpensesHtml(expenses) {
+      if (!expenses.length) return "";
+      return `<div class="p-2.5 rounded-xl border space-y-1 text-xs"><div class="font-extrabold text-rose-500">匯率未知（未納入統計）</div>${expenses.map((exp) => `<div>${escapeHtml(exp.title)} · ${Number(exp.amount).toLocaleString()} ${escapeHtml(exp.currency || "未填幣別")}</div>`).join("")}</div>`;
+    }
+
     function computeTripAnalytics(trip) {
       const expenses = trip.expenses || [];
       const companions = trip.companions && trip.companions.length > 0 ? trip.companions : ["我"];
@@ -3392,9 +3418,10 @@ button:not(:disabled),[role="button"]:not(:disabled) {
       const paidBy = {};
       companions.forEach((c) => (paidBy[c] = 0));
 
+      const unknownExpenses = [];
       expenses.forEach((exp) => {
-        const rate = CURRENCY_RATES[exp.currency] || 1;
-        const twd = Math.round((Number(exp.amount) || 0) * rate);
+        const twd = expenseTwd(exp);
+        if (twd === null) { unknownExpenses.push(exp); return; }
         totalTwd += twd;
         const cat = EXPENSE_TREE[exp.mainCat] ? exp.mainCat : "其他";
         catTotals[cat] = (catTotals[cat] || 0) + twd;
@@ -3434,7 +3461,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
         if (creditors[j].amt <= 1) j++;
       }
 
-      return { totalTwd, preTripTwd, onTripTwd, catTotals, dailyTotals, balances, transfers };
+      return { totalTwd, preTripTwd, onTripTwd, catTotals, dailyTotals, balances, transfers, unknownExpenses };
     }
 
     function computeWholeTripStats(trip) {
@@ -3484,11 +3511,11 @@ button:not(:disabled),[role="button"]:not(:disabled) {
       renderModalLayer();
     }
 
-    function openCalendarPicker(title, mode, startStr, endStr, onConfirm) {
+    function openCalendarPicker(title, mode, startStr, endStr, onConfirm, orderedStay = false) {
       const base = parseDateStr(startStr) || new Date();
       calModal = {
         open: true, title: title || "選取日期", mode: mode || "range", step: 0,
-        viewYear: base.getFullYear(), viewMonth: base.getMonth(),
+        viewYear: base.getFullYear(), viewMonth: base.getMonth(), orderedStay,
         selStart: startStr || "", selEnd: mode === "single" ? startStr || "" : endStr || startStr || "", onConfirm
       };
       renderModalLayer();
@@ -4150,7 +4177,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
                     .map(
                       (h) => `
                     <div class="p-2 rounded-lg border border-zinc-300">
-                      <strong>${escapeHtml(h.name)}</strong> ｜ 入住 ${escapeHtml(h.checkIn || "—")} (${escapeHtml(fmt12(h.checkInTime))}) → 退房 ${escapeHtml(h.checkOut || "—")} (${escapeHtml(fmt12(h.checkOutTime))})（<strong>${calcNightsBetween(h.checkIn, h.checkOut)} 晚</strong>）
+                      <strong>${escapeHtml(h.name)}</strong> ｜ 入住 ${escapeHtml(h.checkIn || "—")} (${escapeHtml(fmt12(h.checkInTime))}) → 退房 ${escapeHtml(h.checkOut || "—")} (${escapeHtml(fmt12(h.checkOutTime))})（<strong>${hotelNightsLabel(h.checkIn, h.checkOut)}</strong>）
                     </div>
                   `
                     )
@@ -4377,7 +4404,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
                   <tbody>
                     ${trip.expenses
                       .map((exp) => {
-                        const twd = Math.round((Number(exp.amount) || 0) * (CURRENCY_RATES[exp.currency] || 1));
+                        const twd = expenseTwd(exp);
                         return `
                           <tr>
                             <td class="border border-zinc-300 p-1.5 font-mono">Day ${exp.dayNumber}</td>
@@ -4385,7 +4412,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
                             <td class="border border-zinc-300 p-1.5 font-bold">${escapeHtml(exp.title)}</td>
                             <td class="border border-zinc-300 p-1.5">${escapeHtml(exp.phase)} · ${escapeHtml(exp.payer)}</td>
                             <td class="border border-zinc-300 p-1.5 text-right font-mono">${Number(exp.amount).toLocaleString()} ${escapeHtml(exp.currency)}</td>
-                            <td class="border border-zinc-300 p-1.5 text-right font-mono font-bold">$${twd.toLocaleString()}</td>
+                            <td class="border border-zinc-300 p-1.5 text-right font-mono font-bold">${twd === null ? "匯率未知" : "$" + twd.toLocaleString()}</td>
                           </tr>
                         `;
                       })
@@ -5276,7 +5303,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
 
       if (secKey === "hotels") {
         const nightsPreview = hotelDraft.checkIn
-          ? `${escapeHtml(hotelDraft.checkIn)} ～ ${escapeHtml(hotelDraft.checkOut)}（${calcNightsBetween(hotelDraft.checkIn, hotelDraft.checkOut)} 晚）`
+          ? `${escapeHtml(hotelDraft.checkIn)} ～ ${escapeHtml(hotelDraft.checkOut)}（${hotelNightsLabel(hotelDraft.checkIn, hotelDraft.checkOut)}）`
           : "點選日曆入住～退房區段";
         return `
           <div class="space-y-2.5 text-xs">
@@ -5311,7 +5338,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
                   <div class="font-extrabold text-sm">${escapeHtml(h.name)}</div>
                   <div class="text-[11px] opacity-80">
                     📅 ${escapeHtml(h.checkIn || "未選入住")} (${escapeHtml(fmt12(h.checkInTime))}) → ${escapeHtml(h.checkOut || "未選退房")} (${escapeHtml(fmt12(h.checkOutTime))}) ·
-                    <strong style="color:${tokens.primary}">共 ${calcNightsBetween(h.checkIn, h.checkOut)} 晚</strong>
+                    <strong style="color:${tokens.primary}">共 ${hotelNightsLabel(h.checkIn, h.checkOut)}</strong>
                   </div>
                 </div>
                 <div class="flex items-center gap-1.5">
@@ -5411,7 +5438,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
                 );
                 const daySumTwd = dayExps.reduce(
                   (acc, e) =>
-                    acc + Math.round((Number(e.amount) || 0) * (CURRENCY_RATES[e.currency] || 1)),
+                    acc + (expenseTwd(e) ?? 0),
                   0
                 );
                 const isExpOpen = openDayExpenseId === day.id;
@@ -5510,6 +5537,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
                     <div class="pt-2 border-t flex items-center justify-between gap-2" style="border-color:${tokens.line}">
                       <span class="font-bold">
                         💰 這天的花費：<strong style="color:${tokens.primary}">$${daySumTwd.toLocaleString()} TWD</strong>
+                        ${unknownExpensesHtml(dayExps.filter((exp) => expenseTwd(exp) === null))}
                         ${dayExps.length > 0 ? ` (${dayExps.length} 筆)` : ""}
                       </span>
                       <button type="button" data-action="toggle-day-exp" data-day-id="${escapeHtml(day.id)}"
@@ -5745,7 +5773,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
                 </div>
                 <div>
                   <div class="text-[11px] opacity-70">總預算 (TWD)</div>
-                  <input type="number" value="${trip.budgetTotal || ""}" data-bind="budgetTotal" placeholder="輸入預算"
+                  <input type="number" min="0" value="${escapeHtml(trip.budgetTotal || "")}" data-bind="budgetTotal" placeholder="輸入預算"
                     class="w-full text-center font-mono font-bold px-1.5 py-0.5 rounded-lg border outline-none"
                     style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
                 </div>
@@ -5761,6 +5789,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
                     : ""
                 }
               </div>
+              ${unknownExpensesHtml(analytics.unknownExpenses)}
               <div class="h-28 flex items-end gap-2 pt-4 px-1">
                 ${analytics.dailyTotals
                   .map((val, idx) => {
@@ -5829,7 +5858,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
             <div class="space-y-1.5">
               ${filteredExps
                 .map((exp) => {
-                  const twd = Math.round((Number(exp.amount) || 0) * (CURRENCY_RATES[exp.currency] || 1));
+                  const twd = expenseTwd(exp);
                   return `
                     <div class="p-2.5 rounded-xl border flex items-center justify-between gap-2" style="background:${tokens.softBg};border-color:${tokens.line}">
                       <div>
@@ -5838,7 +5867,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
                       </div>
                       <div class="flex items-center gap-2">
                         <div class="text-right font-mono">
-                          <div class="font-extrabold">$${twd.toLocaleString()} TWD</div>
+                          <div class="font-extrabold">${twd === null ? "匯率未知" : "$" + twd.toLocaleString() + " TWD"}</div>
                           ${exp.currency !== "TWD" ? `<div class="text-[10px] opacity-75">${Number(exp.amount).toLocaleString()} ${escapeHtml(exp.currency)}</div>` : ""}
                         </div>
                         <button type="button" data-action="del-exp" data-exp-id="${escapeHtml(exp.id)}" class="text-rose-500 font-bold">✕</button>
@@ -7742,25 +7771,29 @@ button:not(:disabled),[role="button"]:not(:disabled) {
           openCalendarPicker("選取起飛日期", "single", flightDraft.depDate || trip.startDate, "", (s) => {
             flightDraft.depDate = s;
             if (!flightDraft.arrDate) flightDraft.arrDate = s;
-            renderApp();
+            const warning = flightOrderWarning(flightDraft);
+            if (warning) notify(warning); else renderApp();
           });
           break;
         case "pick-flight-arr-date":
           openCalendarPicker("選取抵達日期", "single", flightDraft.arrDate || flightDraft.depDate || trip.startDate, "", (s) => {
             flightDraft.arrDate = s;
-            renderApp();
+            const warning = flightOrderWarning(flightDraft);
+            if (warning) notify(warning); else renderApp();
           });
           break;
         case "pick-flight-dep-time":
           openTimePicker("起飛時間", flightDraft.depTime, (val) => {
             flightDraft.depTime = val;
-            renderApp();
+            const warning = flightOrderWarning(flightDraft);
+            if (warning) notify(warning); else renderApp();
           });
           break;
         case "pick-flight-arr-time":
           openTimePicker("抵達時間", flightDraft.arrTime, (val) => {
             flightDraft.arrTime = val;
-            renderApp();
+            const warning = flightOrderWarning(flightDraft);
+            if (warning) notify(warning); else renderApp();
           });
           break;
         case "add-flight": {
@@ -7768,6 +7801,8 @@ button:not(:disabled),[role="button"]:not(:disabled) {
             notify("請先輸入航班編號或出發機場");
             return;
           }
+          const warning = flightOrderWarning(flightDraft);
+          if (warning) { notify(warning); return; }
           const newFl = { ...flightDraft, id: uid() };
           updateActiveTrip((t) => ({ ...t, flights: [...(t.flights || []), newFl] }));
           flightDraft = {
@@ -7832,7 +7867,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
             hotelDraft.checkIn = s;
             hotelDraft.checkOut = end;
             renderApp();
-          });
+          }, true);
           break;
         case "pick-hotel-checkin-time":
           openTimePicker("入住時間", hotelDraft.checkInTime, (val) => {
@@ -7847,6 +7882,10 @@ button:not(:disabled),[role="button"]:not(:disabled) {
           });
           break;
         case "add-hotel": {
+          if (hotelDraft.checkIn && hotelDraft.checkOut && !calcNightsBetween(hotelDraft.checkIn, hotelDraft.checkOut)) {
+            notify("退房日期須晚於入住日期");
+            return;
+          }
           if (!hotelDraft.name.trim()) {
             notify("請輸入飯店或民宿名稱");
             return;
@@ -8428,9 +8467,15 @@ button:not(:disabled),[role="button"]:not(:disabled) {
         }
         case "cal-pick-day": {
           const dStr = actionEl.getAttribute("data-day-str") || "";
+          calModal.stayWarning = "";
           if (calModal.mode === "single") { calModal.selStart = dStr; calModal.selEnd = dStr; }
           else if (calModal.step !== 1) { calModal.selStart = dStr; calModal.selEnd = dStr; calModal.step = 1; }
           else {
+            if (calModal.orderedStay && !(calcNightsBetween(calModal.selStart, dStr) > 0)) {
+              calModal.stayWarning = "退房日期須晚於入住日期";
+              renderModalLayer();
+              break;
+            }
             if (dStr < calModal.selStart) { calModal.selEnd = calModal.selStart; calModal.selStart = dStr; } else calModal.selEnd = dStr;
             calModal.step = 0;
           }
@@ -8441,6 +8486,11 @@ button:not(:disabled),[role="button"]:not(:disabled) {
           const cb = calModal.onConfirm;
           const st = calModal.selStart;
           const en = calModal.selEnd || st;
+          if (calModal.orderedStay && (calModal.step === 1 || !calcNightsBetween(st, en))) {
+            calModal.stayWarning = "請選擇晚於入住日期的退房日期";
+            renderModalLayer();
+            break;
+          }
           calModal.open = false;
           renderModalLayer();
           if (st && typeof cb === "function") cb(st, en);
@@ -8637,9 +8687,13 @@ button:not(:disabled),[role="button"]:not(:disabled) {
         case "dayExpAmount":
           dayExpDraft.amount = val;
           break;
-        case "budgetTotal":
-          updateActiveTrip((t) => ({ ...t, budgetTotal: Number(val) || 0 }), true);
+        case "budgetTotal": {
+          const amount = Number(val);
+          const budgetTotal = Number.isFinite(amount) ? Math.max(0, amount) : 0;
+          if (e.target.validity.badInput || (val !== "" && budgetTotal !== amount)) e.target.value = String(budgetTotal);
+          updateActiveTrip((t) => ({ ...t, budgetTotal }), true);
           break;
+        }
         case "expTitle":
           expDraft.title = val;
           break;
