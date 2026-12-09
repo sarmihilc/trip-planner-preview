@@ -2604,9 +2604,9 @@ button:not(:disabled),[role="button"]:not(:disabled) {
     }
     function validateF4Import(state) {
       if (!state || !Array.isArray(state.trips) || !state.trips.length) throw new Error('bad format');
-      const arrays = new Set('trips companions flights hotels transport bookings days shopping checklist expenses sectionOrder files bullets items sheets columns rows cells bottomTabs'.split(' '));
+      const arrays = new Set('trips companions f6Removed f6Order flights hotels transport bookings days shopping checklist expenses sectionOrder files bullets items sheets columns rows cells bottomTabs'.split(' '));
       const objects = new Set('theme visa esim tracks A B extras sectionExtras settledTransfers collapsedSections'.split(' '));
-      const textArrays = new Set('companions sectionOrder columns cells bottomTabs'.split(' '));
+      const textArrays = new Set('companions f6Removed f6Order sectionOrder columns cells bottomTabs'.split(' '));
       const numbers = new Set('daysCount dayNumber budgetTotal amount size savedRatio'.split(' '));
       const strings = new Set('id name destination startDate richHtml type activeTripId compareTripId activeSheetId'.split(' '));
       function visit(obj, depth) {
@@ -3423,62 +3423,109 @@ button:not(:disabled),[role="button"]:not(:disabled) {
     function resolvedExpenseCurrency(draft) {
       return String(draft.currency === CUSTOM_CURRENCY ? (draft.customCurrency || "") : draft.currency).trim().toUpperCase();
     }
+    // F6: integer settlement, with stable companion order including retained people.
+    function f6People(trip) {
+      const active = trip.companions || ["我"];
+      const removed = trip.f6Removed || [];
+      const people = [...new Set([...(trip.f6Order || []), ...active, ...removed, ...(trip.expenses || []).map((e) => e.payer).filter(Boolean)])];
+      return people.filter((p) => active.includes(p) || removed.includes(p) || (trip.expenses || []).some((e) => e.payer === p));
+    }
+    function f6Name(trip, person) {
+      return (trip.companions || ["我"]).includes(person) ? person : person + "（已移除）";
+    }
+    function f6Allocate(total, weights) {
+      const sum = weights.reduce((a, b) => a + b, 0);
+      if (!sum) return weights.map(() => 0);
+      const quotas = weights.map((w) => total * w / sum);
+      const result = quotas.map(Math.floor);
+      const order = quotas.map((q, i) => ({ i, fraction: q - result[i] }))
+        .sort((a, b) => Math.abs(b.fraction - a.fraction) < 1e-10 ? a.i - b.i : b.fraction - a.fraction);
+      const remainder = total - result.reduce((a, b) => a + b, 0);
+      for (let i = 0; i < remainder; i++) result[order[i].i]++;
+      return result;
+    }
+    function f6Remove(trip, person, target) {
+      const order = f6People(trip);
+      const keep = target === null;
+      return {
+        ...trip,
+        f6Order: order,
+        f6Removed: keep ? [...new Set([...(trip.f6Removed || []), person])] : (trip.f6Removed || []).filter((p) => p !== person),
+        companions: (trip.companions || []).filter((p) => p !== person),
+        expenses: keep ? trip.expenses : (trip.expenses || []).map((e) => e.payer === person ? { ...e, payer: target } : e)
+      };
+    }
+    function f6DeleteChoice(trip, person) {
+      return new Promise((resolve) => {
+        const others = (trip.companions || []).filter((p) => p !== person);
+        const dialog = document.createElement("dialog");
+        dialog.style.cssText = "max-width:90%;padding:24px;border-radius:16px";
+        dialog.innerHTML = '<h3>刪除有付款紀錄的旅伴</h3><p>' + escapeHtml(person) + ' 有付款紀錄，請選擇處理方式。</p><p><button type="button" data-f6="keep">保留紀錄</button></p><label>改歸屬對象 <select>' + others.map((p) => '<option value="' + escapeHtml(p) + '">' + escapeHtml(p) + '</option>').join("") + '</select></label><p><button type="button" data-f6="assign" ' + (others.length ? '' : 'disabled') + '>改歸屬並移除</button></p><button type="button" data-f6="cancel">取消</button>';
+        const done = (value) => { dialog.close(); dialog.remove(); resolve(value); };
+        dialog.addEventListener("cancel", (e) => { e.preventDefault(); done({ cancel: true }); });
+        dialog.addEventListener("click", (e) => {
+          const action = e.target.closest("[data-f6]")?.dataset.f6;
+          if (action === "keep") done({ target: null });
+          if (action === "assign" && others.includes(dialog.querySelector("select").value)) done({ target: dialog.querySelector("select").value });
+          if (action === "cancel") done({ cancel: true });
+        });
+        document.body.append(dialog);
+        dialog.showModal();
+      });
+    }
+    function f6PayerOptions(trip, draft) {
+      const active = trip.companions || ["我"];
+      const choices = draft.id && !active.includes(draft.payer) ? [draft.payer, ...active] : active;
+      return '<option value="" ' + (!choices.includes(draft.payer) ? 'selected' : '') + ' disabled>請選擇付款人</option>' + choices.map((p) => '<option value="' + escapeHtml(p) + '" ' + (draft.payer === p ? 'selected' : '') + '>' + escapeHtml(f6Name(trip, p)) + '</option>').join("");
+    }
     function computeTripAnalytics(trip) {
       const expenses = trip.expenses || [];
-      const companions = trip.companions && trip.companions.length > 0 ? trip.companions : ["我"];
+      const companions = f6People(trip);
       const catTotals = {};
       Object.keys(EXPENSE_TREE).forEach((k) => (catTotals[k] = 0));
       let totalTwd = 0;
       let preTripTwd = 0;
       let onTripTwd = 0;
       const dailyTotals = Array.from({ length: trip.daysCount || 1 }, () => 0);
-      const paidBy = {};
-      companions.forEach((c) => (paidBy[c] = 0));
-
       const unknownExpenses = [];
+      const groups = new Map();
       expenses.forEach((exp) => {
         const twd = expenseTwd(exp);
         if (twd === null) { unknownExpenses.push(exp); return; }
-        totalTwd += twd;
         const cat = EXPENSE_TREE[exp.mainCat] ? exp.mainCat : "其他";
         catTotals[cat] = (catTotals[cat] || 0) + twd;
         if (exp.phase === "出發前預訂") preTripTwd += twd;
         else onTripTwd += twd;
         const dIdx = Math.max(0, Math.min(dailyTotals.length - 1, (Number(exp.dayNumber) || 1) - 1));
         dailyTotals[dIdx] += twd;
-        const payer = companions.includes(exp.payer) ? exp.payer : companions[0];
-        paidBy[payer] = (paidBy[payer] || 0) + twd;
+        if (!groups.has(exp.currency)) groups.set(exp.currency, companions.map(() => 0));
+        const idx = companions.indexOf(exp.payer);
+        if (idx >= 0) groups.get(exp.currency)[idx] += Number(exp.amount) || 0;
       });
-
-      const share = companions.length > 0 ? totalTwd / companions.length : totalTwd;
-      const balances = companions.map((person) => ({
-        person,
-        paid: paidBy[person] || 0,
-        net: Math.round((paidBy[person] || 0) - share)
-      }));
-
-      const debtors = balances.filter((b) => b.net < -1).map((b) => ({ person: b.person, amt: -b.net }));
-      const creditors = balances.filter((b) => b.net > 1).map((b) => ({ person: b.person, amt: b.net }));
+      const balances = companions.map((person) => ({ person, paid: 0, share: 0, net: 0 }));
+      const currencyTotals = [];
+      groups.forEach((weights, currency) => {
+        const subtotal = Math.round(weights.reduce((a, b) => a + b, 0) * CURRENCY_RATES[currency]);
+        const paid = f6Allocate(subtotal, weights);
+        const shares = f6Allocate(subtotal, companions.map(() => 1));
+        totalTwd += subtotal;
+        currencyTotals.push({ currency, subtotal, paid, shares });
+        balances.forEach((b, i) => { b.paid += paid[i]; b.share += shares[i]; b.net = b.paid - b.share; });
+      });
+      const debtors = balances.filter((b) => b.net < 0).map((b) => ({ person: b.person, amt: -b.net }));
+      const creditors = balances.filter((b) => b.net > 0).map((b) => ({ person: b.person, amt: b.net }));
       const transfers = [];
       let i = 0;
       let j = 0;
       while (i < debtors.length && j < creditors.length) {
         const pay = Math.min(debtors[i].amt, creditors[j].amt);
-        if (pay > 0) {
-          transfers.push({
-            key: `${debtors[i].person}->${creditors[j].person}`,
-            from: debtors[i].person,
-            to: creditors[j].person,
-            amount: Math.round(pay)
-          });
-        }
+        transfers.push({ key: debtors[i].person + "->" + creditors[j].person, from: debtors[i].person, to: creditors[j].person, amount: pay });
         debtors[i].amt -= pay;
         creditors[j].amt -= pay;
-        if (debtors[i].amt <= 1) i++;
-        if (creditors[j].amt <= 1) j++;
+        if (debtors[i].amt === 0) i++;
+        if (creditors[j].amt === 0) j++;
       }
-
-      return { totalTwd, preTripTwd, onTripTwd, catTotals, dailyTotals, balances, transfers, unknownExpenses };
+      return { totalTwd, preTripTwd, onTripTwd, catTotals, dailyTotals, balances, transfers, unknownExpenses, currencyTotals };
     }
 
     function computeWholeTripStats(trip) {
@@ -4427,7 +4474,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
                             <td class="border border-zinc-300 p-1.5 font-mono">Day ${exp.dayNumber}</td>
                             <td class="border border-zinc-300 p-1.5">${escapeHtml(exp.mainCat)} / ${escapeHtml(exp.subCat)}</td>
                             <td class="border border-zinc-300 p-1.5 font-bold">${escapeHtml(exp.title)}</td>
-                            <td class="border border-zinc-300 p-1.5">${escapeHtml(exp.phase)} · ${escapeHtml(exp.payer)}</td>
+                            <td class="border border-zinc-300 p-1.5">${escapeHtml(exp.phase)} · ${escapeHtml(f6Name(trip, exp.payer))}</td>
                             <td class="border border-zinc-300 p-1.5 text-right font-mono">${Number(exp.amount).toLocaleString()} ${escapeHtml(exp.currency)}</td>
                             <td class="border border-zinc-300 p-1.5 text-right font-mono font-bold">${twd === null ? "匯率未知" : "$" + twd.toLocaleString()}</td>
                           </tr>
@@ -4450,8 +4497,8 @@ button:not(:disabled),[role="button"]:not(:disabled) {
               ? `
             <section class="space-y-3 print-break-avoid">
               <h2 class="text-base font-extrabold px-3 py-1.5 rounded-xl bg-zinc-100 border border-zinc-300">
-                👥 四、旅伴分攤與轉帳結算明細（共 ${(trip.companions || ["我"]).length} 人）
-              </h2>
+                👥 四、旅伴分攤與轉帳結算明細（共 ${f6People(trip).length} 人）
+              </h2><p class="text-[11px]">尾差以 1 元為單位依旅伴順序分配，轉帳精確結清；結算按各幣別合計換算取整數，明細逐筆四捨五入，明細合計與結算小計可能相差 1 元（多筆累積亦可能更多）。</p>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-xl border border-zinc-300">
                 <div class="space-y-1.5">
@@ -4464,7 +4511,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
                             const settled = Boolean(trip.settledTransfers?.[tr.key]);
                             return `
                               <div class="p-2 rounded-lg border border-zinc-300 flex items-center justify-between">
-                                <span><strong>#${idx + 1}</strong> ${escapeHtml(tr.from)} → ${escapeHtml(tr.to)}</span>
+                                <span><strong>#${idx + 1}</strong> ${escapeHtml(f6Name(trip, tr.from))} → ${escapeHtml(f6Name(trip, tr.to))}</span>
                                 <span class="font-mono font-extrabold">$${tr.amount.toLocaleString()} TWD ${settled ? "（✓已轉）" : ""}</span>
                               </div>
                             `;
@@ -4481,7 +4528,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
                       const pos = b.net >= 0;
                       return `
                         <div class="flex items-center gap-2 text-[11px]">
-                          <span class="w-16 font-bold truncate">${escapeHtml(b.person)}</span>
+                          <span class="w-16 font-bold truncate">${escapeHtml(f6Name(trip, b.person))}</span>
                           <span class="w-16 font-mono text-zinc-500">付 $${b.paid.toLocaleString()}</span>
                           <div class="flex-1 grid grid-cols-2 items-center">
                             <div class="flex justify-end pr-1 border-r border-zinc-300">
@@ -5591,7 +5638,7 @@ ${customCurrencyInputHtml(dayExpDraft, "dayExpCustomCurrency")}
                           <div class="flex items-center gap-1.5">
                             <span>付款人：</span>
                             <select data-bind="dayExpPayer" class="px-2 py-1 rounded-lg border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}">
-                              ${(trip.companions || ["我"]).map((p) => `<option value="${escapeHtml(p)}" ${dayExpDraft.payer === p ? "selected" : ""}>${escapeHtml(p)}</option>`).join("")}
+                              ${f6PayerOptions(trip, dayExpDraft)}
                             </select>
                           </div>
                           <button type="button" data-action="add-day-exp" data-day-number="${day.dayNumber}"
@@ -5856,7 +5903,7 @@ ${customCurrencyInputHtml(expDraft, "expCustomCurrency")}
                 </div>
                 <div class="flex gap-1">
                   <select data-bind="expPayer" class="flex-1 px-2 py-1.5 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}">
-                    ${(trip.companions || ["我"]).map((p) => `<option value="${escapeHtml(p)}" ${expDraft.payer === p ? "selected" : ""}>${escapeHtml(p)}</option>`).join("")}
+                    ${f6PayerOptions(trip, expDraft)}
                   </select>
                   <button type="button" data-action="add-exp" class="px-3 py-1.5 rounded-xl font-extrabold text-white shrink-0"
                     style="background:${tokens.primary}">${expDraft.id ? "儲存修改" : "加入"}</button>
@@ -5874,7 +5921,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
               </select>
               <select data-bind="expFilterPayer" class="px-2 py-1.5 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}">
                 <option value="全部" ${expFilterPayer === "全部" ? "selected" : ""}>全部付款人</option>
-                ${(trip.companions || ["我"]).map((p) => `<option value="${escapeHtml(p)}" ${expFilterPayer === p ? "selected" : ""}>${escapeHtml(p)}</option>`).join("")}
+                ${f6People(trip).map((p) => `<option value="${escapeHtml(p)}" ${expFilterPayer === p ? "selected" : ""}>${escapeHtml(f6Name(trip, p))}</option>`).join("")}
               </select>
             </div>
 
@@ -5886,7 +5933,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
                     <div class="p-2.5 rounded-xl border flex items-center justify-between gap-2" style="background:${tokens.softBg};border-color:${tokens.line}">
                       <div>
                         <div class="font-extrabold">[${escapeHtml(exp.mainCat)} · ${escapeHtml(exp.subCat)}] ${escapeHtml(exp.title)}</div>
-                        <div class="text-[11px] opacity-75">Day ${exp.dayNumber} · ${escapeHtml(exp.phase)} · 付款人：${escapeHtml(exp.payer)}</div>
+                        <div class="text-[11px] opacity-75">Day ${exp.dayNumber} · ${escapeHtml(exp.phase)} · 付款人：${escapeHtml(f6Name(trip, exp.payer))}</div>
                       </div>
                       <div class="flex items-center gap-2">
                         <div class="text-right font-mono">
@@ -5916,7 +5963,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
                 <span class="px-2.5 py-1 rounded-full border font-bold inline-flex items-center gap-1.5" style="background:${tokens.softBg};border-color:${tokens.line}">
                   <span>👤 ${escapeHtml(c)}</span>
                   ${
-                    (trip.companions || []).length > 1
+                    (trip.companions || []).length > 0
                       ? `<button type="button" data-action="del-companion" data-name="${escapeHtml(c)}" class="text-rose-500">✕</button>`
                       : ""
                   }
@@ -5933,6 +5980,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
             </div>
 
             <div class="space-y-2">
+              <p class="text-[11px] opacity-75">尾差以 1 元為單位依旅伴順序分配，轉帳精確結清；結算按各幣別合計換算取整數，明細逐筆四捨五入，明細合計與結算小計可能相差 1 元（多筆累積亦可能更多）。</p>
               <div class="flex items-center justify-between">
                 <span class="font-extrabold text-sm">要這樣轉帳</span>
                 <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold" style="background:${tokens.primary}20;color:${tokens.primary}">${analytics.transfers.length} 筆就結清</span>
@@ -5950,7 +5998,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
                               <div class="flex items-center justify-between text-center">
                                 <div>
                                   <div class="w-9 h-9 mx-auto rounded-full border-2 flex items-center justify-center font-extrabold">${escapeHtml(tr.from.slice(0, 1))}</div>
-                                  <div class="text-[11px] font-bold mt-0.5">${escapeHtml(tr.from)}</div>
+                                  <div class="text-[11px] font-bold mt-0.5">${escapeHtml(f6Name(trip, tr.from))}</div>
                                 </div>
                                 <div>
                                   <div class="font-mono font-extrabold text-base">$${tr.amount.toLocaleString()}</div>
@@ -5958,7 +6006,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
                                 </div>
                                 <div>
                                   <div class="w-9 h-9 mx-auto rounded-full border-2 flex items-center justify-center font-extrabold">${escapeHtml(tr.to.slice(0, 1))}</div>
-                                  <div class="text-[11px] font-bold mt-0.5">${escapeHtml(tr.to)}</div>
+                                  <div class="text-[11px] font-bold mt-0.5">${escapeHtml(f6Name(trip, tr.to))}</div>
                                 </div>
                               </div>
                               <button type="button" data-action="toggle-transfer" data-tkey="${escapeHtml(tr.key)}"
@@ -5985,7 +6033,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
                   const pos = b.net >= 0;
                   return `
                     <div class="flex items-center gap-2">
-                      <span class="w-16 font-bold truncate">${escapeHtml(b.person)}</span>
+                      <span class="w-16 font-bold truncate">${escapeHtml(f6Name(trip, b.person))}</span>
                       <div class="flex-1 grid grid-cols-2 items-center">
                         <div class="flex justify-end pr-1 border-r" style="border-color:${tokens.line}">
                           ${!pos && b.net !== 0 ? `<div class="h-4 rounded-l bg-rose-400" style="width:${pct}%"></div>` : ""}
@@ -8088,6 +8136,9 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
             notify("請輸入有效金額");
             return;
           }
+          if (!(trip.companions || ["我"]).includes(dayExpDraft.payer) && !(dayExpDraft.id && (trip.expenses || []).some((e) => e.id === dayExpDraft.id && e.payer === dayExpDraft.payer))) {
+            notify("請選擇現有旅伴作為付款人"); return;
+          }
           const newE = {
             id: dayExpDraft.id || uid(),
             dayNumber: dNum,
@@ -8271,6 +8322,9 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
             notify("請輸入有效金額");
             return;
           }
+          if (!(trip.companions || ["我"]).includes(expDraft.payer) && !(expDraft.id && (trip.expenses || []).some((e) => e.id === expDraft.id && e.payer === expDraft.payer))) {
+            notify("請選擇現有旅伴作為付款人"); return;
+          }
           const newE = {
             id: expDraft.id || uid(),
             dayNumber: Number(expDraft.dayNumber) || 1,
@@ -8316,17 +8370,24 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
           const nm = newCompanionName.trim();
           if (!nm) return;
           if (!(trip.companions || []).includes(nm)) {
-            updateActiveTrip((t) => ({ ...t, companions: [...(t.companions || ["我"]), nm] }));
+            updateActiveTrip((t) => {
+              const order = [...new Set([...f6People(t), nm])];
+              const active = [...(t.companions || ["我"]), nm];
+              return { ...t, f6Order: order, f6Removed: (t.f6Removed || []).filter((p) => p !== nm), companions: order.filter((p) => active.includes(p)) };
+            });
           }
           newCompanionName = "";
           break;
         }
         case "del-companion": {
           const nm = actionEl.getAttribute("data-name");
-          updateActiveTrip((t) => ({
-            ...t,
-            companions: (t.companions || []).filter((c) => c !== nm)
-          }));
+          if ((trip.expenses || []).some((e) => e.payer === nm)) {
+            const choice = await f6DeleteChoice(trip, nm);
+            if (choice.cancel) return;
+            updateActiveTrip((t) => f6Remove(t, nm, choice.target));
+          } else {
+            updateActiveTrip((t) => ({ ...t, companions: (t.companions || []).filter((c) => c !== nm) }));
+          }
           break;
         }
         case "toggle-transfer": {
