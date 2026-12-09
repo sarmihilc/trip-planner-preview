@@ -3406,6 +3406,23 @@ button:not(:disabled),[role="button"]:not(:disabled) {
       return `<div class="p-2.5 rounded-xl border space-y-1 text-xs"><div class="font-extrabold text-rose-500">匯率未知（未納入統計）</div>${expenses.map((exp) => `<div>${escapeHtml(exp.title)} · ${Number(exp.amount).toLocaleString()} ${escapeHtml(exp.currency || "未填幣別")}</div>`).join("")}</div>`;
     }
 
+    // F5fix: custom codes stay in the existing unknown-rate path; no new rates.
+    const CUSTOM_CURRENCY = "__custom__";
+    function customCurrencySelected(draft) {
+      return !Object.prototype.hasOwnProperty.call(CURRENCY_RATES, draft.currency);
+    }
+    function currencyOptionsHtml(draft) {
+      return Object.keys(CURRENCY_RATES).map((cur) => `<option value="${cur}" ${draft.currency === cur ? "selected" : ""}>${cur}</option>`).join("") +
+        `<option value="${CUSTOM_CURRENCY}" ${customCurrencySelected(draft) ? "selected" : ""}>自訂幣別</option>`;
+    }
+    function customCurrencyInputHtml(draft, bind) {
+      if (!customCurrencySelected(draft)) return "";
+      const code = draft.currency === CUSTOM_CURRENCY ? (draft.customCurrency || "") : draft.currency;
+      return `<label class="block text-xs" style="flex-basis:100%;min-width:0">自訂幣別代碼<input type="text" data-bind="${bind}" value="${escapeHtml(code)}" aria-label="自訂幣別代碼" placeholder="例如 GBP、XYZ" autocomplete="off" autocapitalize="characters" spellcheck="false" class="w-full px-2 py-1.5 rounded-lg border" style="background:transparent;color:inherit" /></label>`;
+    }
+    function resolvedExpenseCurrency(draft) {
+      return String(draft.currency === CUSTOM_CURRENCY ? (draft.customCurrency || "") : draft.currency).trim().toUpperCase();
+    }
     function computeTripAnalytics(trip) {
       const expenses = trip.expenses || [];
       const companions = trip.companions && trip.companions.length > 0 ? trip.companions : ["我"];
@@ -5208,6 +5225,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
                 </div>
               </div>
 
+              ${flightOrderWarning(flightDraft) ? `<p data-flight-order-warning role="alert" style="color:#dc2626;font-weight:800;font-size:13px;margin:6px 0">⚠ ${escapeHtml(flightOrderWarning(flightDraft))}，請確認是否跨日。</p>` : ""}
               <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
                 <input type="text" value="${escapeHtml(flightDraft.depTerminal)}" data-bind="flightDepTerm" placeholder="出發航廈"
                   class="px-2 py-1.5 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
@@ -5560,12 +5578,13 @@ button:not(:disabled),[role="button"]:not(:disabled) {
                           </select>
                           <input type="text" value="${escapeHtml(dayExpDraft.title)}" data-bind="dayExpTitle" placeholder="消費項目名稱..."
                             class="px-2 py-1.5 rounded-lg border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
-                          <div class="flex gap-1">
+                          <div class="flex flex-wrap gap-1">
                             <input type="number" value="${escapeHtml(dayExpDraft.amount)}" data-bind="dayExpAmount" placeholder="金額"
-                              class="w-full px-2 py-1.5 rounded-lg border font-mono outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
+                              class="w-full px-2 py-1.5 rounded-lg border font-mono outline-none" style="min-width:0;flex:1;width:0;background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
                             <select data-bind="dayExpCur" class="px-1.5 py-1.5 rounded-lg border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}">
-                              ${Object.keys(CURRENCY_RATES).map((cur) => `<option value="${cur}" ${dayExpDraft.currency === cur ? "selected" : ""}>${cur}</option>`).join("")}
+                              ${currencyOptionsHtml(dayExpDraft)}
                             </select>
+${customCurrencyInputHtml(dayExpDraft, "dayExpCustomCurrency")}
                           </div>
                         </div>
                         <div class="flex items-center justify-between gap-2">
@@ -5577,8 +5596,9 @@ button:not(:disabled),[role="button"]:not(:disabled) {
                           </div>
                           <button type="button" data-action="add-day-exp" data-day-number="${day.dayNumber}"
                             class="px-3 py-1 rounded-lg font-extrabold text-white" style="background:${tokens.primary}">
-                            儲存這筆花費
+                            ${dayExpDraft.id ? "儲存修改" : "儲存這筆花費"}
                           </button>
+${dayExpDraft.id ? `<button type="button" data-action="cancel-day-exp-edit">取消編輯</button>` : ""}
                         </div>
                         ${
                           dayExps.length > 0
@@ -5589,7 +5609,8 @@ button:not(:disabled),[role="button"]:not(:disabled) {
                                 (de) => `
                               <div class="flex items-center justify-between">
                                 <span>• [${escapeHtml(de.mainCat)}] ${escapeHtml(de.title)}（${escapeHtml(de.payer)}）</span>
-                                <span class="font-mono font-bold">${Number(de.amount).toLocaleString()} ${escapeHtml(de.currency)}</span>
+                                <span class="font-mono font-bold">${Number(de.amount).toLocaleString()} ${escapeHtml(de.currency)}${expenseTwd(de) === null ? " · 匯率未知" : ""}</span>
+<button type="button" data-action="edit-day-exp" data-exp-id="${escapeHtml(de.id)}">編輯</button>
                               </div>
                             `
                               )
@@ -5825,19 +5846,21 @@ button:not(:disabled),[role="button"]:not(:disabled) {
               <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
                 <input type="text" value="${escapeHtml(expDraft.title)}" data-bind="expTitle" placeholder="項目說明（選填）"
                   class="col-span-2 px-2.5 py-1.5 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
-                <div class="flex gap-1">
+                <div class="flex flex-wrap gap-1">
                   <input type="number" value="${escapeHtml(expDraft.amount)}" data-bind="expAmount" placeholder="金額"
-                    class="w-full px-2.5 py-1.5 rounded-xl border font-mono outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
+                    class="w-full px-2.5 py-1.5 rounded-xl border font-mono outline-none" style="min-width:0;flex:1;width:0;background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
                   <select data-bind="expCur" class="px-1.5 py-1.5 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}">
-                    ${Object.keys(CURRENCY_RATES).map((cur) => `<option value="${cur}" ${expDraft.currency === cur ? "selected" : ""}>${cur}</option>`).join("")}
+                    ${currencyOptionsHtml(expDraft)}
                   </select>
+${customCurrencyInputHtml(expDraft, "expCustomCurrency")}
                 </div>
                 <div class="flex gap-1">
                   <select data-bind="expPayer" class="flex-1 px-2 py-1.5 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}">
                     ${(trip.companions || ["我"]).map((p) => `<option value="${escapeHtml(p)}" ${expDraft.payer === p ? "selected" : ""}>${escapeHtml(p)}</option>`).join("")}
                   </select>
                   <button type="button" data-action="add-exp" class="px-3 py-1.5 rounded-xl font-extrabold text-white shrink-0"
-                    style="background:${tokens.primary}">加入</button>
+                    style="background:${tokens.primary}">${expDraft.id ? "儲存修改" : "加入"}</button>
+${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編輯</button>` : ""}
                 </div>
               </div>
             </div>
@@ -5870,6 +5893,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
                           <div class="font-extrabold">${twd === null ? "匯率未知" : "$" + twd.toLocaleString() + " TWD"}</div>
                           ${exp.currency !== "TWD" ? `<div class="text-[10px] opacity-75">${Number(exp.amount).toLocaleString()} ${escapeHtml(exp.currency)}</div>` : ""}
                         </div>
+                        <button type="button" data-action="edit-exp" data-exp-id="${escapeHtml(exp.id)}">編輯</button>
                         <button type="button" data-action="del-exp" data-exp-id="${escapeHtml(exp.id)}" class="text-rose-500 font-bold">✕</button>
                       </div>
                     </div>
@@ -8048,6 +8072,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
         case "toggle-day-exp": {
           flushActiveRichEditors();
           const did = actionEl.getAttribute("data-day-id");
+          if (openDayExpenseId !== did && dayExpDraft.id) { delete dayExpDraft.id; dayExpDraft.title = ""; dayExpDraft.amount = ""; }
           openDayExpenseId = openDayExpenseId === did ? "" : did;
           renderApp();
           break;
@@ -8055,24 +8080,28 @@ button:not(:disabled),[role="button"]:not(:disabled) {
         case "add-day-exp": {
           flushActiveRichEditors();
           const dNum = Number(actionEl.getAttribute("data-day-number") || 1);
+          if (dayExpDraft.id && dayExpDraft.editTripId !== trip.id) { notify("請回原行程編輯，或取消編輯後新增"); return; }
+          const currency = resolvedExpenseCurrency(dayExpDraft);
+          if (!currency) { notify("請填寫自訂幣別代碼"); return; }
           const amt = Number(dayExpDraft.amount);
           if (!amt || amt <= 0) {
             notify("請輸入有效金額");
             return;
           }
           const newE = {
-            id: uid(),
+            id: dayExpDraft.id || uid(),
             dayNumber: dNum,
             mainCat: dayExpDraft.mainCat,
             subCat: dayExpDraft.subCat,
             title: dayExpDraft.title.trim() || dayExpDraft.subCat,
             amount: amt,
-            currency: dayExpDraft.currency,
+            currency,
             payer: dayExpDraft.payer,
             method: dayExpDraft.method,
             phase: "旅途中"
           };
-          updateActiveTrip((t) => ({ ...t, expenses: [...(t.expenses || []), newE] }));
+          updateActiveTrip((t) => ({ ...t, expenses: dayExpDraft.id ? (t.expenses || []).map((e) => e.id === dayExpDraft.id ? newE : e) : [...(t.expenses || []), newE] }));
+          delete dayExpDraft.id;
           dayExpDraft.title = "";
           dayExpDraft.amount = "";
           notify(`已記錄 Day ${dNum} 花費`);
@@ -8234,29 +8263,46 @@ button:not(:disabled),[role="button"]:not(:disabled) {
         }
 
         case "add-exp": {
+          if (expDraft.id && expDraft.editTripId !== trip.id) { notify("請回原行程編輯，或取消編輯後新增"); return; }
+          const currency = resolvedExpenseCurrency(expDraft);
+          if (!currency) { notify("請填寫自訂幣別代碼"); return; }
           const amt = Number(expDraft.amount);
           if (!amt || amt <= 0) {
             notify("請輸入有效金額");
             return;
           }
           const newE = {
-            id: uid(),
+            id: expDraft.id || uid(),
             dayNumber: Number(expDraft.dayNumber) || 1,
             mainCat: expDraft.mainCat,
             subCat: expDraft.subCat,
             title: expDraft.title.trim() || expDraft.subCat,
             amount: amt,
-            currency: expDraft.currency,
+            currency,
             payer: expDraft.payer,
             method: expDraft.method,
             phase: expDraft.phase
           };
-          updateActiveTrip((t) => ({ ...t, expenses: [...(t.expenses || []), newE] }));
+          updateActiveTrip((t) => ({ ...t, expenses: expDraft.id ? (t.expenses || []).map((e) => e.id === expDraft.id ? newE : e) : [...(t.expenses || []), newE] }));
+          delete expDraft.id;
           expDraft.title = "";
           expDraft.amount = "";
           notify("已新增消費明細");
           break;
         }
+        case "edit-exp":
+        case "edit-day-exp": {
+          const expense = (trip.expenses || []).find((e) => e.id === actionEl.getAttribute("data-exp-id"));
+          if (!expense) return;
+          if (actionEl.getAttribute("data-action") === "edit-day-exp") dayExpDraft = { ...expense, editTripId: trip.id };
+          else expDraft = { ...expense, editTripId: trip.id };
+          renderApp();
+          break;
+        }
+        case "cancel-day-exp-edit":
+          delete dayExpDraft.id; dayExpDraft.title = ""; dayExpDraft.amount = ""; renderApp(); break;
+        case "cancel-exp-edit":
+          delete expDraft.id; expDraft.title = ""; expDraft.amount = ""; renderApp(); break;
         case "del-exp": {
           const eid = actionEl.getAttribute("data-exp-id");
           updateActiveTrip((t) => ({
@@ -8600,6 +8646,14 @@ button:not(:disabled),[role="button"]:not(:disabled) {
         case "linkModalUrl":
           linkModal.url = val;
           break;
+        case "dayExpCustomCurrency":
+          dayExpDraft.customCurrency = val;
+          dayExpDraft.currency = CUSTOM_CURRENCY;
+          break;
+        case "expCustomCurrency":
+          expDraft.customCurrency = val;
+          expDraft.currency = CUSTOM_CURRENCY;
+          break;
         case "tripName":
           updateActiveTrip((t) => ({ ...t, name: val }), true);
           break;
@@ -8832,6 +8886,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
             break;
           case "dayExpCur":
             dayExpDraft.currency = val;
+            renderApp();
             break;
           case "dayExpPayer":
             dayExpDraft.payer = val;
@@ -8852,6 +8907,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
             break;
           case "expCur":
             expDraft.currency = val;
+            renderApp();
             break;
           case "expPayer":
             expDraft.payer = val;
