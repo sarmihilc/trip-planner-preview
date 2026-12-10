@@ -2365,7 +2365,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
     function setSaveStatus(text) {
       saveStatus = text;
       const badge = document.getElementById("workspace-save-status");
-      if (badge) badge.textContent = text;
+      if (badge) { badge.textContent = text; badge.style.color = /失敗/.test(text) ? "#dc2626" : ""; }
     }
 
     function persistWorkspace(state, onlyIfEmpty = false) {
@@ -2384,7 +2384,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
           if (revision === saveRevision) setSaveStatus("儲存失敗 · 請先匯出 JSON");
           if (!saveWarningShown) {
             saveWarningShown = true;
-            if (!onlyIfEmpty) window.alert("儲存失敗：目前資料仍保留在畫面中。請先從「檔案備份」匯出 JSON，再重新載入或關閉頁面。");
+            if (!onlyIfEmpty) f9Error("儲存失敗：目前資料仍保留在畫面中。請先從「檔案備份」匯出 JSON，再重新載入或關閉頁面。");
           }
           return false;
         }
@@ -3383,7 +3383,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
       return rows;
     }
 
-    function notify(msg) {
+    function f9SuccessToast(msg) {
       toastMessage = msg;
       if (toastTimer) clearTimeout(toastTimer);
       toastTimer = setTimeout(() => {
@@ -3394,6 +3394,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
     }
 
     function commitState(nextState, skipRender = false) {
+      f9BeforeCommit(nextState);
       appState = nextState;
       persistWorkspace(appState);
       if (!skipRender) renderApp();
@@ -3449,7 +3450,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
         return detail.length ? ["第 " + dayNumber + " 天：" + detail.join("、")] : [];
       });
       if (list.length) {
-        if (!window.confirm("縮減天數將移除以下內容：\n\n" + list.join("\n") + "\n\n確定後會先儲存整個工作台的保護副本。可在「檔案備份」還原。")) return;
+        if (!(await f9Confirm("縮減天數將移除以下內容：\n\n" + list.join("\n") + "\n\n確定後會先儲存整個工作台的保護副本。可在「檔案備份」還原。"))) return;
         resizePending = true;
         const before = appState;
         try {
@@ -4359,7 +4360,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
                   ${(trip.transport || [])
                     .map(
                       (tr) => `
-                    <div class="p-2 rounded-lg border border-zinc-300">[交通] <strong>${escapeHtml(tr.passName)}</strong> ｜ ${escapeHtml(tr.startDate || "")}${tr.endDate && tr.endDate !== tr.startDate ? ` ~ ${escapeHtml(tr.endDate)}` : ""} ${escapeHtml(fmt12(tr.depTime))}</div>
+                    <div class="p-2 rounded-lg border border-zinc-300">[交通] <strong>${escapeHtml(tr.passName)}</strong>${f9RangeHtml("transit", tr, trip)} ｜ ${escapeHtml(tr.startDate || "")}${tr.endDate && tr.endDate !== tr.startDate ? ` ~ ${escapeHtml(tr.endDate)}` : ""} ${escapeHtml(fmt12(tr.depTime))}</div>
                   `
                     )
                     .join("")}
@@ -5389,8 +5390,8 @@ button:not(:disabled),[role="button"]:not(:disabled) {
               <div class="flex flex-wrap items-center gap-2">
                 <button type="button" data-action="add-flight"
                   class="px-4 py-2 rounded-xl font-extrabold text-white" style="background:${tokens.primary}">
-                  ＋ 儲存航班資訊
-                </button>
+                  ${flightDraft.id ? "儲存編輯" : "＋ 儲存航班資訊"}
+                </button>${flightDraft.id ? `<button type="button" data-action="f9-cancel-flight">取消編輯</button>` : ""}
               </div>
             </div>
 
@@ -5401,7 +5402,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <div class="flex items-center gap-2">
                     <span class="px-2 py-0.5 rounded-lg text-[11px] font-extrabold text-white" style="background:${tokens.primary}">${escapeHtml(fl.leg)}</span>
-                    <span class="font-extrabold text-sm">${escapeHtml(fl.airline)} ${escapeHtml(fl.flightNo)}</span>
+                    <span class="font-extrabold text-sm">${escapeHtml(fl.airline)} ${escapeHtml(fl.flightNo)}</span>${f9RangeHtml("flight", fl, trip)}
                     <span class="px-2 py-0.5 rounded-full border text-[11px]">${escapeHtml(fl.status)}</span>
                   </div>
                   <div class="flex items-center gap-1.5">
@@ -5409,7 +5410,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
                       class="px-2 py-1 rounded-lg border text-[11px] font-bold" style="border-color:${tokens.primary};color:${tokens.primary}">
                       ↳ 同步至時間軸
                     </button>
-                    <button type="button" data-action="del-flight" data-flight-id="${escapeHtml(fl.id)}"
+                    <button type="button" data-action="f9-edit-flight" data-flight-id="${escapeHtml(fl.id)}">編輯</button><button type="button" data-action="del-flight" data-flight-id="${escapeHtml(fl.id)}"
                       class="text-rose-500 font-bold px-1.5">刪除</button>
                   </div>
                 </div>
@@ -5490,8 +5491,8 @@ button:not(:disabled),[role="button"]:not(:disabled) {
                 </button>
                 <button type="button" data-action="add-hotel"
                   class="col-span-2 w-full px-3.5 py-2 rounded-xl font-extrabold text-white text-center" style="background:${tokens.primary}">
-                  ＋ 加入
-                </button>
+                  ${hotelDraft.id ? "儲存編輯" : "＋ 加入"}
+                </button>${hotelDraft.id ? `<button type="button" data-action="f9-cancel-hotel">取消編輯</button>` : ""}
               </div>
             </div>
             ${(trip.hotels || [])
@@ -5499,7 +5500,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
                 (h) => `
               <div class="p-2.5 rounded-xl border flex flex-wrap items-center justify-between gap-2" style="background:${tokens.softBg};border-color:${tokens.line}">
                 <div>
-                  <div class="font-extrabold text-sm">${escapeHtml(h.name)}</div>
+                  <div class="font-extrabold text-sm">${escapeHtml(h.name)}</div>${f9RangeHtml("hotel", h, trip)}
                   <div class="text-[11px] opacity-80">
                     📅 ${escapeHtml(h.checkIn || "未選入住")} (${escapeHtml(fmt12(h.checkInTime))}) → ${escapeHtml(h.checkOut || "未選退房")} (${escapeHtml(fmt12(h.checkOutTime))}) ·
                     <strong style="color:${tokens.primary}">共 ${hotelNightsLabel(h.checkIn, h.checkOut)}</strong>
@@ -5508,7 +5509,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
                 <div class="flex items-center gap-1.5">
                   <button type="button" data-action="open-map" data-query="${escapeHtml(h.name)}"
                     class="px-2 py-1 rounded-lg border text-[11px]" style="border-color:${tokens.line}">📍 地圖</button>
-                  <button type="button" data-action="del-hotel" data-hotel-id="${escapeHtml(h.id)}"
+                  <button type="button" data-action="f9-edit-hotel" data-hotel-id="${escapeHtml(h.id)}">編輯</button><button type="button" data-action="del-hotel" data-hotel-id="${escapeHtml(h.id)}"
                     class="text-rose-500 font-bold px-1.5">✕</button>
                 </div>
               </div>
@@ -5541,7 +5542,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
                 (tr) => `
               <div class="px-3 py-2 rounded-xl border flex items-center justify-between gap-2" style="background:${tokens.softBg};border-color:${tokens.line}">
                 <div>
-                  <strong>${escapeHtml(tr.passName)}</strong>
+                  <strong>${escapeHtml(tr.passName)}</strong>${f9RangeHtml("transit", tr, trip)}
                   <span class="ml-2 opacity-75 font-mono">${escapeHtml(tr.startDate)}${tr.endDate && tr.endDate !== tr.startDate ? `~${escapeHtml(tr.endDate)}` : ""} ${escapeHtml(fmt12(tr.depTime))}</span>
                 </div>
                 <button type="button" data-action="del-transit" data-transit-id="${escapeHtml(tr.id)}" class="text-rose-500 font-bold">✕</button>
@@ -6269,7 +6270,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
     /* ========================================================================
      * 8. 主渲染函式（含 ErrorBoundary）
      * ====================================================================== */
-    function renderApp() {
+    function f9RenderBase() {
       const root = document.getElementById("root");
       if (!root) return;
 
@@ -7370,9 +7371,14 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
       }
 
       const action = actionEl.getAttribute("data-action");
+      f9Origin = { action, day: actionEl.dataset.dayId, track: actionEl.dataset.track, dayNumber: actionEl.dataset.dayNumber, scope: actionEl.dataset.scope };
       const trip = getActiveTrip();
 
       switch (action) {
+        case "f9-cancel-flight": delete flightDraft.id; renderApp(); break;
+        case "f9-cancel-hotel": delete hotelDraft.id; renderApp(); break;
+        case "f9-edit-flight": flightDraft = structuredClone(trip.flights.find(f => f.id === actionEl.dataset.flightId)); f9Invalidate(); renderApp(); break;
+        case "f9-edit-hotel": hotelDraft = structuredClone(trip.hotels.find(h => h.id === actionEl.dataset.hotelId)); f9Invalidate(); renderApp(); break;
         case "open-drawer":
           flushActiveRichEditors();
           drawerOpen = true;
@@ -7920,28 +7926,28 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
             flightDraft.depDate = s;
             if (!flightDraft.arrDate) flightDraft.arrDate = s;
             const warning = flightOrderWarning(flightDraft);
-            if (warning) notify(warning); else renderApp();
+            renderApp();
           });
           break;
         case "pick-flight-arr-date":
           openCalendarPicker("選取抵達日期", "single", flightDraft.arrDate || flightDraft.depDate || trip.startDate, "", (s) => {
             flightDraft.arrDate = s;
             const warning = flightOrderWarning(flightDraft);
-            if (warning) notify(warning); else renderApp();
+            renderApp();
           });
           break;
         case "pick-flight-dep-time":
           openTimePicker("起飛時間", flightDraft.depTime, (val) => {
             flightDraft.depTime = val;
             const warning = flightOrderWarning(flightDraft);
-            if (warning) notify(warning); else renderApp();
+            renderApp();
           });
           break;
         case "pick-flight-arr-time":
           openTimePicker("抵達時間", flightDraft.arrTime, (val) => {
             flightDraft.arrTime = val;
             const warning = flightOrderWarning(flightDraft);
-            if (warning) notify(warning); else renderApp();
+            renderApp();
           });
           break;
         case "add-flight": {
@@ -7951,10 +7957,12 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
           }
           const warning = flightOrderWarning(flightDraft);
           if (warning) { notify(warning); return; }
-          const newFl = { ...flightDraft, id: uid() };
-          updateActiveTrip((t) => ({ ...t, flights: [...(t.flights || []), newFl] }));
+          if (!await f9Guards("flight", flightDraft)) return;
+          const newFl = { ...flightDraft, id: flightDraft.id || uid() };
+          updateActiveTrip((t) => ({ ...t, flights: flightDraft.id ? (t.flights || []).map(f => f.id === flightDraft.id ? newFl : f) : [...(t.flights || []), newFl] }));
           flightDraft = {
             ...flightDraft,
+            id: undefined,
             flightNo: "",
             airline: "",
             depAirport: "",
@@ -7970,6 +7978,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
         }
         case "del-flight": {
           const fid = actionEl.getAttribute("data-flight-id");
+          f9Deleting = true;
           updateActiveTrip((t) => ({ ...t, flights: (t.flights || []).filter((f) => f.id !== fid) }));
           break;
         }
@@ -8038,13 +8047,16 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
             notify("請輸入飯店或民宿名稱");
             return;
           }
-          updateActiveTrip((t) => ({ ...t, hotels: [...(t.hotels || []), { ...hotelDraft, id: uid() }] }));
+          if (!await f9Guards("hotel", hotelDraft)) return;
+          updateActiveTrip((t) => ({ ...t, hotels: hotelDraft.id ? (t.hotels || []).map(h => h.id === hotelDraft.id ? {...hotelDraft} : h) : [...(t.hotels || []), { ...hotelDraft, id: uid() }] }));
+          delete hotelDraft.id;
           hotelDraft.name = "";
           notify("已新增住宿安排");
           break;
         }
         case "del-hotel": {
           const hid = actionEl.getAttribute("data-hotel-id");
+          f9Deleting = true;
           updateActiveTrip((t) => ({ ...t, hotels: (t.hotels || []).filter((h) => h.id !== hid) }));
           break;
         }
@@ -8067,6 +8079,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
             notify("請輸入交通工具或票券名稱");
             return;
           }
+          if (!await f9Guards("transit", transitDraft)) return;
           updateActiveTrip((t) => ({ ...t, transport: [...(t.transport || []), { ...transitDraft, id: uid() }] }));
           transitDraft.passName = "";
           notify("已新增當地交通");
@@ -8074,6 +8087,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
         }
         case "del-transit": {
           const trid = actionEl.getAttribute("data-transit-id");
+          f9Deleting = true;
           updateActiveTrip((t) => ({ ...t, transport: (t.transport || []).filter((x) => x.id !== trid) }));
           break;
         }
@@ -8103,6 +8117,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
         }
         case "del-booking": {
           const bkid = actionEl.getAttribute("data-booking-id");
+          f9Deleting = true;
           updateActiveTrip((t) => ({ ...t, bookings: (t.bookings || []).filter((x) => x.id !== bkid) }));
           break;
         }
@@ -8174,6 +8189,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
           const did = actionEl.getAttribute("data-day-id");
           const tk = actionEl.getAttribute("data-track");
           const iid = actionEl.getAttribute("data-item-id");
+          f9Deleting = true;
           updateActiveTrip((t) => ({
             ...t,
             days: t.days.map((d) =>
@@ -8208,7 +8224,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
           const currency = resolvedExpenseCurrency(dayExpDraft);
           if (!currency) { notify("請填寫自訂幣別代碼"); return; }
           const amt = Number(dayExpDraft.amount);
-          if (!amt || amt <= 0) {
+          if (!Number.isFinite(amt) || amt <= 0) {
             notify("請輸入有效金額");
             return;
           }
@@ -8248,13 +8264,14 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
           const sc = actionEl.getAttribute("data-scope");
           const fid = actionEl.getAttribute("data-file-id");
           const cur = getExtrasByScope(trip, sc);
+          f9Deleting = true;
           setExtrasByScope(sc, { ...cur, files: (cur.files || []).filter((f) => f.id !== fid) });
           break;
         }
         case "add-extra-bullet": {
           const sc = actionEl.getAttribute("data-scope");
           const txt = (bulletDrafts[sc] || "").trim();
-          if (!txt) return;
+          if (!txt) { notify("請輸入條列內容"); return; }
           const cur = getExtrasByScope(trip, sc);
           setExtrasByScope(sc, {
             ...cur,
@@ -8277,6 +8294,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
           const sc = actionEl.getAttribute("data-scope");
           const bid = actionEl.getAttribute("data-bullet-id");
           const cur = getExtrasByScope(trip, sc);
+          f9Deleting = true;
           setExtrasByScope(sc, { ...cur, bullets: (cur.bullets || []).filter((b) => b.id !== bid) });
           break;
         }
@@ -8326,7 +8344,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
           break;
         }
         case "add-check": {
-          if (!checkDraft.text.trim()) return;
+          if (!checkDraft.text.trim()) { notify("請輸入行前清單內容"); return; }
           updateActiveTrip((t) => ({
             ...t,
             checklist: [
@@ -8347,6 +8365,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
         }
         case "del-check": {
           const cid = actionEl.getAttribute("data-check-id");
+          f9Deleting = true;
           updateActiveTrip((t) => ({
             ...t,
             checklist: (t.checklist || []).filter((c) => c.id !== cid)
@@ -8354,7 +8373,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
           break;
         }
         case "add-shop": {
-          if (!shopDraft.name.trim()) return;
+          if (!shopDraft.name.trim()) { notify("請輸入購物項目名稱"); return; }
           updateActiveTrip((t) => ({
             ...t,
             shopping: [
@@ -8382,6 +8401,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
         }
         case "del-shop": {
           const sid = actionEl.getAttribute("data-shop-id");
+          f9Deleting = true;
           updateActiveTrip((t) => ({
             ...t,
             shopping: (t.shopping || []).filter((s) => s.id !== sid)
@@ -8394,7 +8414,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
           const currency = resolvedExpenseCurrency(expDraft);
           if (!currency) { notify("請填寫自訂幣別代碼"); return; }
           const amt = Number(expDraft.amount);
-          if (!amt || amt <= 0) {
+          if (!Number.isFinite(amt) || amt <= 0) {
             notify("請輸入有效金額");
             return;
           }
@@ -8435,6 +8455,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
           delete expDraft.id; expDraft.title = ""; expDraft.amount = ""; renderApp(); break;
         case "del-exp": {
           const eid = actionEl.getAttribute("data-exp-id");
+          f9Deleting = true;
           updateActiveTrip((t) => ({
             ...t,
             expenses: (t.expenses || []).filter((x) => x.id !== eid)
@@ -8444,7 +8465,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
 
         case "add-companion": {
           const nm = newCompanionName.trim();
-          if (!nm) return;
+          if (!nm) { notify("請輸入旅伴名稱"); return; }
           if (!(trip.companions || []).includes(nm)) {
             updateActiveTrip((t) => {
               const order = [...new Set([...f6People(t), nm])];
@@ -8460,8 +8481,10 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
           if ((trip.expenses || []).some((e) => e.payer === nm)) {
             const choice = await f6DeleteChoice(trip, nm);
             if (choice.cancel) return;
-            updateActiveTrip((t) => f6Remove(t, nm, choice.target));
+            f9Deleting = true;
+          updateActiveTrip((t) => f6Remove(t, nm, choice.target));
           } else {
+            f9Deleting = true;
             updateActiveTrip((t) => ({ ...t, companions: (t.companions || []).filter((c) => c !== nm) }));
           }
           break;
@@ -8527,6 +8550,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
           break;
         case "del-sheet-row": {
           const rid = actionEl.getAttribute("data-row-id");
+          f9Deleting = true;
           commitState({
             ...appState,
             sheets: appState.sheets.map((s) =>
@@ -9310,6 +9334,144 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
         renderApp();
       }
     });
+
+
+    // F9 · trip-planner-v20-f9. In-memory undo only; no persisted tombstones.
+    const F9_VERSION = "trip-planner-v20-f9";
+    let f9Undo = null, f9UndoTimer = null, f9Deleting = false, f9Restoring = false;
+    let f9Origin = null, f9Errors = [], f9DialogOpen = false;
+    const f9Clone = value => structuredClone(value);
+    function f9Invalidate() {
+      clearTimeout(f9UndoTimer); f9UndoTimer = null; f9Undo = null;
+      document.getElementById("f9-undo")?.remove();
+    }
+    function f9BeforeCommit(next) {
+      const dataChanged = JSON.stringify([appState.trips, appState.sheets]) !== JSON.stringify([next.trips, next.sheets]);
+      if (!dataChanged) { f9Deleting = false; return; }
+      const deleting = f9Deleting; f9Deleting = false;
+      f9Invalidate();
+      if (deleting && !f9Restoring) {
+        const trip = getActiveTrip();
+        f9Undo = { trip: f9Clone(trip), sheets: f9Clone(appState.sheets), expires: Date.now() + 8000 };
+        f9UndoTimer = setTimeout(() => { f9Invalidate(); }, 8000);
+      }
+    }
+    function f9Restore() {
+      if (!f9Undo || Date.now() >= f9Undo.expires) { f9Invalidate(); return; }
+      const saved = f9Undo.trip, savedSheets = f9Undo.sheets;
+      f9Invalidate(); f9Restoring = true;
+      try { commitState({...appState, trips: appState.trips.map(t => t.id === saved.id ? saved : t), sheets: savedSheets}); }
+      finally { f9Restoring = false; }
+      notify("已復原刪除");
+    }
+    function f9Dates(kind, draft) {
+      return kind === "flight" ? [draft.depDate, draft.arrDate] : kind === "hotel" ? [draft.checkIn, draft.checkOut] : [draft.startDate, draft.endDate];
+    }
+    function f9Range(trip) {
+      const n = Number(trip?.daysCount);
+      return trip?.startDate && Number.isInteger(n) && n > 0 ? [trip.startDate, addDaysToStr(trip.startDate, n - 1)] : null;
+    }
+    function f9Outside(kind, draft, trip) {
+      const range = f9Range(trip);
+      return !!range && f9Dates(kind, draft).some(d => d && (d < range[0] || d > range[1]));
+    }
+    function f9RangeHtml(kind, draft, trip) {
+      return f9Outside(kind, draft, trip) ? '<small style="display:block;color:#dc2626;font-weight:800">⚠ 日期不在行程期間（' + f9Range(trip).map(escapeHtml).join('～') + '）內</small>' : '';
+    }
+    function f9Confirm(message) {
+      if (f9DialogOpen) return Promise.resolve(false);
+      f9DialogOpen = true;
+      return new Promise(resolve => {
+        const previous = document.activeElement;
+        const layer = document.createElement('div');
+        layer.style.cssText = 'position:fixed;inset:0;z-index:100000;background:#0008;display:grid;place-items:center;padding:20px';
+        layer.innerHTML = '<section role="alertdialog" aria-modal="true" aria-labelledby="f9-confirm-text" style="background:white;border:1px solid #fca5a5;border-radius:16px;padding:20px;max-width:480px;color:#dc2626;font-weight:800;font-size:13px"><p id="f9-confirm-text" style="white-space:pre-wrap;margin-bottom:16px"></p><button type="button" data-f9-yes style="border:1px solid #dc2626;border-radius:8px;padding:8px 20px">確定</button> <button type="button" data-f9-no style="border:1px solid #dc2626;border-radius:8px;padding:8px 20px">取消</button></section>';
+        layer.querySelector('p').textContent = message;
+        const finish = value => { layer.remove(); f9DialogOpen = false; previous?.focus(); resolve(value); };
+        layer.querySelector('[data-f9-yes]').onclick = () => finish(true);
+        layer.querySelector('[data-f9-no]').onclick = () => finish(false);
+        layer.onkeydown = e => {
+          if (e.key === 'Escape') { e.preventDefault(); finish(false); }
+          if (e.key === 'Tab') { e.preventDefault(); (document.activeElement === layer.querySelector('[data-f9-no]') ? layer.querySelector('[data-f9-yes]') : layer.querySelector('[data-f9-no]')).focus(); }
+        };
+        document.body.append(layer); layer.querySelector('[data-f9-no]').focus();
+      });
+    }
+    async function f9Guards(kind, draft) {
+      if (f9DialogOpen) return false;
+      const trip = getActiveTrip(), signature = JSON.stringify(draft), tripId = trip.id;
+      const originals = kind === 'flight' ? trip.flights : kind === 'hotel' ? trip.hotels : [];
+      if (draft.id && !(originals || []).some(x => x.id === draft.id)) { f9Error('請回原行程編輯，或取消編輯後新增'); return false; }
+      if (f9Outside(kind, draft, trip)) {
+        const range = f9Range(trip);
+        if (!await f9Confirm('此日期不在行程期間（' + range.join('～') + '）內，確定儲存？')) return false;
+      }
+      const list = kind === 'flight' ? trip.flights : kind === 'hotel' ? trip.hotels : [];
+      const duplicate = (list || []).some(other => other.id !== draft.id && (kind === 'flight'
+        ? other.flightNo === draft.flightNo && other.depDate === draft.depDate
+        : String(other.name || '').trim().toLowerCase() === String(draft.name || '').trim().toLowerCase() && other.checkIn === draft.checkIn));
+      if (duplicate && !await f9Confirm('已有一筆相同資料，確定再新增？')) return false;
+      return getActiveTrip()?.id === tripId && signature === JSON.stringify(draft);
+    }
+    function f9FormError(origin) {
+      const t = getActiveTrip();
+      const action = origin?.action;
+      if (action === 'add-flight') return (!flightDraft.flightNo.trim() && !flightDraft.depAirport.trim()) ? '請先輸入航班編號或出發機場' : flightOrderWarning(flightDraft);
+      if (action === 'add-hotel') return !hotelDraft.name.trim() ? '請輸入飯店或民宿名稱' : hotelDraft.checkIn && hotelDraft.checkOut && !calcNightsBetween(hotelDraft.checkIn, hotelDraft.checkOut) ? '退房日期須晚於入住日期' : '';
+      if (action === 'add-transit') return transitDraft.passName.trim() ? '' : '請輸入交通工具或票券名稱';
+      if (action === 'add-exp' || action === 'add-day-exp') {
+        const d = action === 'add-exp' ? expDraft : dayExpDraft;
+        if (d.id && d.editTripId !== t.id) return '請回原行程編輯，或取消編輯後新增';
+        if (!resolvedExpenseCurrency(d)) return '請填寫自訂幣別代碼';
+        if (!Number.isFinite(Number(d.amount)) || Number(d.amount) <= 0) return '請輸入有效金額';
+        if (!(t.companions || ['我']).includes(d.payer) && !(d.id && (t.expenses || []).some(e => e.id === d.id && e.payer === d.payer))) return '請選擇現有旅伴作為付款人';
+        return '';
+      }
+      if (action === 'add-tl-item') return tlDrafts[origin.day + '_' + origin.track]?.title?.trim() ? '' : '請輸入景點或活動名稱';
+      if (action === 'add-check') return checkDraft.text.trim() ? '' : '請輸入行前清單內容';
+      if (action === 'add-shop') return shopDraft.name.trim() ? '' : '請輸入購物項目名稱';
+      if (action === 'add-extra-bullet') return (bulletDrafts[origin.scope] || '').trim() ? '' : '請輸入條列內容';
+      if (action === 'add-companion') return newCompanionName.trim() ? '' : '請輸入旅伴名稱';
+      if (action === 'add-booking') return bookingDraft.item?.trim() ? '' : '請輸入預約項目名稱';
+      return null;
+    }
+    function f9Error(message) {
+      const origin = f9Origin ? {...f9Origin} : null;
+      f9Errors = f9Errors.filter(e => JSON.stringify(e.origin) !== JSON.stringify(origin));
+      f9Errors.push({origin, message: String(message)}); f9Mount();
+    }
+    function notify(message) {
+      if (/^(?:已|成功|合併完成|[↩↪]|壓縮 PDF 中… \d+\/\d+$)/.test(String(message))) {
+        f9Errors = []; f9SuccessToast(message);
+      } else { f9Error(message); }
+    }
+    function f9Mount() {
+      document.querySelectorAll('[data-f9-error]').forEach(e => e.remove());
+      for (const error of f9Errors) {
+        const candidates = [...document.querySelectorAll('[data-action]')];
+        const anchor = candidates.find(e => e.dataset.action === error.origin?.action && (!error.origin.day || e.dataset.dayId === error.origin.day) && (!error.origin.track || e.dataset.track === error.origin.track) && (!error.origin.scope || e.dataset.scope === error.origin.scope) && (!error.origin.dayNumber || e.dataset.dayNumber === error.origin.dayNumber));
+        const p = document.createElement('p'); p.dataset.f9Error = ''; p.setAttribute('role', 'alert');
+        p.style.cssText = 'color:#dc2626;font-weight:800;font-size:13px;margin:6px 0'; p.textContent = error.message;
+        if (anchor) anchor.insertAdjacentElement('beforebegin', p);
+        else (document.getElementById('app') || document.body).prepend(p);
+      }
+      document.querySelectorAll('#workspace-save-status').forEach(e => e.style.color = /失敗/.test(e.textContent) ? '#dc2626' : '');
+      document.getElementById('f9-version')?.remove();
+      const version = document.createElement('small'); version.id = 'f9-version'; version.textContent = F9_VERSION; version.style.cssText = 'display:block;text-align:center;font-size:10px;opacity:.6;padding:4px'; document.body.append(version);
+      document.getElementById('f9-undo')?.remove();
+      if (f9Undo && Date.now() < f9Undo.expires) {
+        const bar = document.createElement('div'); bar.id = 'f9-undo'; bar.setAttribute('role','status');
+        bar.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:99998;background:#fff;color:#333;border:1px solid #aaa;border-radius:12px;padding:12px;box-shadow:0 3px 15px #0003';
+        bar.innerHTML = '已刪除（8 秒內可復原） <button type="button" style="color:#dc2626;font-weight:800">復原</button>'; bar.querySelector('button').onclick = f9Restore; document.body.append(bar);
+      }
+    }
+    function renderApp() { f9RenderBase(); f9Revalidate(); }
+    function f9Revalidate() {
+      f9Errors = f9Errors.filter(error => { const message = f9FormError(error.origin); if (message === null) return true; error.message = message; return !!message; }); f9Mount();
+    }
+    document.addEventListener('click', event => { const action = event.target.closest('[data-action]')?.dataset.action || ''; if (/^(add-|edit-|f9-edit-|del-|sync-|import-|save-|confirm-|apply-|pick-)/.test(action)) f9Invalidate(); }, true);
+    document.addEventListener('input', () => { f9Invalidate(); queueMicrotask(f9Revalidate); });
+    document.addEventListener('change', () => { f9Invalidate(); queueMicrotask(f9Revalidate); });
 
     /* ========================================================================
      * 10. 啟動流程：載入 IndexedDB 獨立資料並請求永久持久化儲存
