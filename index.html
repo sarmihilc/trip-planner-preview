@@ -3361,6 +3361,28 @@ button:not(:disabled),[role="button"]:not(:disabled) {
     let sheetSortDir = 1;
     let newColName = "";
 
+    function getVisibleSheetRows(sheet) {
+      let rows = (sheet.rows || []).filter((r) => {
+        if (!sheetSearch.trim()) return true;
+        return r.cells.join(" ").toLowerCase().includes(sheetSearch.trim().toLowerCase());
+      });
+
+      if (sheetSortCol >= 0) {
+        rows = [...rows].sort((a, b) => {
+          const va = a.cells[sheetSortCol] || "";
+          const vb = b.cells[sheetSortCol] || "";
+          const na = Number(String(va).replace(/,/g, ""));
+          const nb = Number(String(vb).replace(/,/g, ""));
+          if (!Number.isNaN(na) && !Number.isNaN(nb) && va !== "" && vb !== "") {
+            return (na - nb) * sheetSortDir;
+          }
+          return String(va).localeCompare(String(vb), "zh-Hant") * sheetSortDir;
+        });
+      }
+
+      return rows;
+    }
+
     function notify(msg) {
       toastMessage = msg;
       if (toastTimer) clearTimeout(toastTimer);
@@ -6137,23 +6159,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
           appState.sheets?.[0];
         if (!sheet) return "";
 
-        let rows = (sheet.rows || []).filter((r) => {
-          if (!sheetSearch.trim()) return true;
-          return r.cells.join(" ").toLowerCase().includes(sheetSearch.trim().toLowerCase());
-        });
-
-        if (sheetSortCol >= 0) {
-          rows = [...rows].sort((a, b) => {
-            const va = a.cells[sheetSortCol] || "";
-            const vb = b.cells[sheetSortCol] || "";
-            const na = Number(String(va).replace(/,/g, ""));
-            const nb = Number(String(vb).replace(/,/g, ""));
-            if (!Number.isNaN(na) && !Number.isNaN(nb) && va !== "" && vb !== "") {
-              return (na - nb) * sheetSortDir;
-            }
-            return String(va).localeCompare(String(vb), "zh-Hant") * sheetSortDir;
-          });
-        }
+        const rows = getVisibleSheetRows(sheet);
 
         const colStats = sheet.columns.map((_, cIdx) => {
           let sum = 0;
@@ -6184,7 +6190,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
                 .join("")}
               <button type="button" data-action="add-sheet" class="px-2.5 py-1 rounded-xl border font-bold" style="border-color:${tokens.line}">＋ 新分頁</button>
               <button type="button" data-action="export-sheet-csv" class="px-2.5 py-1 rounded-xl border font-bold ml-auto"
-                style="border-color:${tokens.primary};color:${tokens.primary}">📥 匯出 CSV</button>
+                style="border-color:${tokens.primary};color:${tokens.primary}">📥 匯出目前篩選結果（${rows.length} 筆）</button>
             </div>
 
             <div class="flex flex-wrap gap-1.5">
@@ -8542,13 +8548,15 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
           break;
         }
         case "export-sheet-csv": {
-          const sh = appState.sheets.find((s) => s.id === appState.activeSheetId);
+          const sh = (appState.sheets || []).find((s) => s.id === appState.activeSheetId) || appState.sheets?.[0];
           if (!sh) return;
-          const csvRows = [sh.columns, ...sh.rows.map((r) => r.cells)]
+          const rows = getVisibleSheetRows(sh);
+          if (!rows.length) { notify("目前篩選結果為 0 筆，未匯出 CSV。"); return; }
+          const csvRows = [sh.columns, ...rows.map((r) => r.cells)]
             .map((row) => row.map((c) => `"${String(c || "").replace(/"/g, '""')}"`).join(","))
             .join("\n");
           saveFile(`${sh.name}.csv`, "\uFEFF" + csvRows, "text/csv;charset=utf-8;");
-          notify("已匯出 CSV 試算表");
+          notify(`已匯出目前篩選結果（${rows.length} 筆）`);
           break;
         }
 
