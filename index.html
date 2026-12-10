@@ -2908,7 +2908,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
       transport: { icon: "🚆", title: "當地交通與票券", page: "overview" },
       bookings: { icon: "🎟️", title: "預約項目與票券狀態", page: "overview" },
       days: { icon: "🗓️", title: "每日行程時間軸（自動排序・平行雙案・當日記帳）", page: "days" },
-      shopping: { icon: "🛍️", title: "必買伴手禮與必吃美食", page: "checklist" },
+      shopping: { icon: "🛍️", title: "必買必吃必逛", page: "checklist" },
       checklist: { icon: "🧳", title: "一鍵行前準備清單", page: "checklist" },
       expenses: { icon: "👛", title: "消費分析與旅費記帳", page: "expenses" },
       split: { icon: "👥", title: "旅伴分攤與轉帳示意圖", page: "split" },
@@ -4387,7 +4387,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
                       .join("")}
                   </div>
                   <div class="p-2.5 rounded-lg border border-zinc-300 space-y-1">
-                    <div class="font-extrabold">🛍️ 必買伴手禮與必吃美食</div>
+                    <div class="font-extrabold">🛍️ 必買必吃必逛</div>
                     ${(trip.shopping || [])
                       .map((sp) => `<div>${sp.bought ? "☑" : "☐"} [${escapeHtml(sp.category)}] ${escapeHtml(sp.name)}${sp.place ? ` @ ${escapeHtml(sp.place)}` : ""}</div>`)
                       .join("")}
@@ -5827,39 +5827,7 @@ ${dayExpDraft.id ? `<button type="button" data-action="cancel-day-exp-edit">取�
         `;
       }
 
-      if (secKey === "shopping") {
-        return `
-          <div class="space-y-2 text-xs">
-            <div class="flex flex-wrap gap-1.5">
-              <select data-bind="shopCat" class="px-2 py-1.5 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}">
-                ${["伴手禮", "藥妝保養", "必吃美食", "代購清單"].map((c) => `<option value="${c}" ${shopDraft.category === c ? "selected" : ""}>${c}</option>`).join("")}
-              </select>
-              <input type="text" value="${escapeHtml(shopDraft.name)}" data-bind="shopName" placeholder="商品或餐廳名稱..."
-                class="flex-1 min-w-[120px] px-2.5 py-1.5 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
-              <input type="text" value="${escapeHtml(shopDraft.place)}" data-bind="shopPlace" placeholder="購買地點"
-                class="w-28 px-2.5 py-1.5 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
-              <button type="button" data-action="add-shop" class="px-3 py-1.5 rounded-xl font-bold text-white"
-                style="background:${tokens.primary}">＋ 加入</button>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-              ${(trip.shopping || [])
-                .map(
-                  (sp) => `
-                <div class="px-3 py-2 rounded-xl border flex items-center justify-between gap-2" style="background:${tokens.softBg};border-color:${tokens.line}">
-                  <label class="flex items-center gap-2 cursor-pointer flex-1 min-w-0">
-                    <input type="checkbox" ${sp.bought ? "checked" : ""} data-action="toggle-shop" data-shop-id="${escapeHtml(sp.id)}" />
-                    <span class="px-1.5 py-0.5 rounded border text-[10px]">${escapeHtml(sp.category)}</span>
-                    <span class="truncate ${sp.bought ? "line-through opacity-55" : ""}">${escapeHtml(sp.name)}${sp.place ? ` @ ${escapeHtml(sp.place)}` : ""}</span>
-                  </label>
-                  <button type="button" data-action="del-shop" data-shop-id="${escapeHtml(sp.id)}" class="text-rose-500 font-bold">✕</button>
-                </div>
-              `
-                )
-                .join("")}
-            </div>
-          </div>
-        `;
-      }
+      if (secKey === "shopping") return n1Render(trip, tokens);
 
       if (secKey === "expenses") {
         const total = analytics.totalTwd;
@@ -6271,6 +6239,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
      * 8. 主渲染函式（含 ErrorBoundary）
      * ====================================================================== */
     function f9RenderBase() {
+      n1Migrate();
       const root = document.getElementById("root");
       if (!root) return;
 
@@ -9336,8 +9305,8 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
     });
 
 
-    // F9 · trip-planner-v20-f9. In-memory undo only; no persisted tombstones.
-    const F9_VERSION = "trip-planner-v20-f9";
+    // F9 · trip-planner-v21-n1. In-memory undo only; no persisted tombstones.
+    const F9_VERSION = "trip-planner-v21-n1";
     let f9Undo = null, f9UndoTimer = null, f9Deleting = false, f9Restoring = false;
     let f9Origin = null, f9Errors = [], f9DialogOpen = false;
     const f9Clone = value => structuredClone(value);
@@ -9472,6 +9441,103 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
     document.addEventListener('click', event => { const action = event.target.closest('[data-action]')?.dataset.action || ''; if (/^(add-|edit-|f9-edit-|del-|sync-|import-|save-|confirm-|apply-|pick-)/.test(action)) f9Invalidate(); }, true);
     document.addEventListener('input', () => { f9Invalidate(); queueMicrotask(f9Revalidate); });
     document.addEventListener('change', () => { f9Invalidate(); queueMicrotask(f9Revalidate); });
+
+
+    // N1: per-item recommendations; migrate in memory before existing persistence.
+    const N1_CATS = ['必買','必吃','必逛'];
+    const N1_MAP = {'伴手禮':'必買','必吃美食':'必吃','藥妝保養':'必買','代購清單':'必買'};
+    const n1Unknown = new Set();
+    function n1Item(s) {
+      const x = {...s};
+      for (const k of ['mapUrl','image','rating','estimatedPrice','notes']) if (x[k] == null) x[k] = '';
+      if (!N1_CATS.includes(x.category)) {
+        const old = String(x.category ?? '');
+        if (old) x.notes = [x.notes, '原分類：' + old].filter(Boolean).join('\n');
+        if (!(old in N1_MAP)) n1Unknown.add(old || '（空白）');
+        x.category = N1_MAP[old] || '必買';
+      }
+      return x;
+    }
+    function n1Migrate() {
+      if (!appState || !Array.isArray(appState.trips)) return;
+      appState.trips.forEach(t => { if(Array.isArray(t.shopping)) t.shopping = t.shopping.map(n1Item); });
+    }
+    function n1Blank() { return {category:'必買',name:'',place:'',mapUrl:'',image:'',rating:'',estimatedPrice:'',notes:'',bought:false}; }
+    let n1D = n1Blank(), n1Trip = null, n1File = null, n1Candidate = null, n1Level = 'balanced', n1Error = '', n1Seq = 0, n1Busy = false;
+    function n1Reset() { n1Seq++; n1D=n1Blank(); n1File=null; n1Candidate=null; n1Busy=false; n1Error=''; }
+    function n1SafeUrl(v) { try { const u=new URL(v); return ['https:','http:'].includes(u.protocol) ? u.href : ''; } catch (_) { return ''; } }
+    function n1Render(trip, tokens) {
+      if(n1Trip !== trip.id) { n1Reset(); n1Trip=trip.id; }
+      const e=escapeHtml;
+      const field=(key,label,type='text',extra='') => '<label style="display:block">'+label+'<input style="display:block;width:100%;padding:8px;border:1px solid #999;border-radius:8px;background:transparent" data-n1-field="'+key+'" type="'+type+'" value="'+e(n1D[key])+'" '+extra+'></label>';
+      return '<div class="space-y-3 text-xs" style="overflow-wrap:anywhere">' +
+        (n1Unknown.size ? '<p style="color:#b45309">未列入對應表的舊分類（已保留於備註）：'+e([...n1Unknown].join('、'))+'</p>' : '') +
+        '<div role="group" aria-label="推薦分類" class="flex gap-2">'+N1_CATS.map(c=>'<button type="button" data-n1-action="category" data-value="'+c+'" aria-pressed="'+(n1D.category===c)+'" style="padding:8px;border:2px solid '+(n1D.category===c?'#2563eb':'#999')+';border-radius:10px">'+c+'</button>').join('')+'</div>'+
+        '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">'+field('name','名稱')+field('place','地點文字')+field('mapUrl','地圖連結（http / https）','url')+field('rating','評分（0–5，小數一位，可留空）','number','min="0" max="5" step="0.1"')+field('estimatedPrice','預估價格（自由文字）')+'</div>'+
+        '<label style="display:block">備註<textarea data-n1-field="notes" style="width:100%;display:block;padding:8px;border:1px solid #999;background:transparent">'+e(n1D.notes)+'</textarea></label>'+
+        '<label><input type="checkbox" data-n1-field="bought" '+(n1D.bought?'checked':'')+'> 已完成</label>'+
+        '<div class="space-y-2"><label>圖片（先選檔預覽，不會立即存入）<input type="file" accept="image/*" data-n1-file></label><label>壓縮程度 <select data-n1-level style="color:#111"><option value="light" '+(n1Level==='light'?'selected':'')+'>輕度 / 1600px</option><option value="balanced" '+(n1Level==='balanced'?'selected':'')+'>建議 / 1280px</option><option value="strong" '+(n1Level==='strong'?'selected':'')+'>高度 / 960px</option></select></label><p>建議每張壓縮後不超過 350 KB；單張資料內容上限 350 KiB，儲存為 base64 約增加三分之一。</p>'+
+        (n1Busy?'<p role="status">正在瀏覽器端壓縮，尚未儲存…</p>':'')+
+        (n1File?'<button type="button" data-n1-action="remove-image">捨棄待上傳圖片</button>':'')+
+        (n1Candidate?'<div><p role="status">原始 '+formatBytes(n1File.size)+' → 建議壓縮後 '+formatBytes(n1Candidate.size)+'（'+n1Candidate.width+'×'+n1Candidate.height+'）</p><img alt="待確認壓縮圖片" style="max-width:240px;max-height:180px" src="'+n1Candidate.data+'"><button type="button" data-n1-action="accept-image">確認使用壓縮圖片</button></div>':'')+
+        (n1D.image?'<img alt="推薦圖片" style="max-width:240px;max-height:180px" src="'+e(n1D.image)+'"><button type="button" data-n1-action="remove-image">移除圖片</button>':'')+'</div>'+
+        (n1Error?'<p role="alert" style="color:#dc2626;font-weight:800;font-size:13px;margin:6px 0">'+e(n1Error)+'</p>':'')+
+        '<button type="button" data-n1-action="save" style="padding:10px;background:#2563eb;color:white;border-radius:10px">'+(n1D.id?'儲存逐筆編輯':'＋ 加入推薦')+'</button> <button type="button" data-n1-action="cancel">取消 / 清空</button>'+
+        '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">'+(trip.shopping||[]).map(sp=>'<article class="p-3 rounded-xl border space-y-2"><label><input type="checkbox" data-action="toggle-shop" data-shop-id="'+e(sp.id)+'" '+(sp.bought?'checked':'')+'> <b>'+e(sp.category)+'</b> <span style="'+(sp.bought?'text-decoration:line-through':'')+'">'+e(sp.name)+'</span></label><p>'+e(sp.place||'')+'</p>'+(n1SafeUrl(sp.mapUrl)?'<a style="text-decoration:underline" href="'+e(n1SafeUrl(sp.mapUrl))+'" target="_blank" rel="noopener noreferrer">開啟地圖</a>':'')+(sp.image && /^data:image\/(jpeg|png|webp);base64,/.test(sp.image)?'<img loading="lazy" alt="'+e(sp.name)+'" style="max-width:100%;max-height:220px" src="'+e(sp.image)+'">':'')+'<p>評分：'+(sp.rating===''?'未填':e(Number(sp.rating).toFixed(1)))+' / 5 · 預估價格：'+e(sp.estimatedPrice||'未填')+'</p><p style="white-space:pre-wrap">'+e(sp.notes||'')+'</p><button type="button" data-n1-action="edit" data-id="'+e(sp.id)+'">編輯全部欄位</button> <button type="button" data-action="del-shop" data-shop-id="'+e(sp.id)+'" class="text-rose-500">刪除</button></article>').join('')+'</div></div>';
+    }
+    async function n1Compress() {
+      const seq=++n1Seq, file=n1File, tripId=n1Trip;
+      n1Candidate=null; n1Error=''; n1Busy=true; renderApp();
+      let objectUrl;
+      try {
+        if (!file || !file.type.startsWith('image/')) throw new Error('請選擇可讀取的圖片檔');
+        objectUrl=URL.createObjectURL(file);
+        const img=await new Promise((resolve,reject)=>{const i=new Image(); i.onload=()=>resolve(i); i.onerror=()=>reject(new Error('圖片解碼失敗，請改用 JPEG、PNG 或 WebP')); i.src=objectUrl;});
+        const profile={light:[1600,0.86],balanced:[1280,0.75],strong:[960,0.6]}[n1Level];
+        let edge=profile[0], quality=profile[1], blob, canvas;
+        for(let k=0;k<14;k++) {
+          const ratio=Math.min(1,edge/Math.max(img.width,img.height));
+          canvas=document.createElement('canvas'); canvas.width=Math.max(1,Math.round(img.width*ratio)); canvas.height=Math.max(1,Math.round(img.height*ratio));
+          const ctx=canvas.getContext('2d'); if(!ctx) throw new Error('無法建立圖片壓縮畫布');
+          ctx.fillStyle='#fff'; ctx.fillRect(0,0,canvas.width,canvas.height); ctx.drawImage(img,0,0,canvas.width,canvas.height);
+          blob=await new Promise((r,j)=>canvas.toBlob(b=>b?r(b):j(new Error('圖片壓縮失敗')),'image/jpeg',quality));
+          if(blob.size<=350*1024) break;
+          quality=Math.max(0.4,quality-0.08); edge=Math.round(edge*0.85);
+        }
+        if(!blob || blob.size>350*1024) throw new Error('壓縮後仍過大，請改用較小圖片');
+        const data=await new Promise((r,j)=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.onerror=()=>j(new Error('無法讀取壓縮圖片'));fr.readAsDataURL(blob);});
+        if(seq===n1Seq && tripId===n1Trip) n1Candidate={data,size:blob.size,width:canvas.width,height:canvas.height};
+      } catch(err) { if(seq===n1Seq) n1Error='圖片壓縮失敗：'+err.message+'。未寫入圖片，請重新選檔。'; }
+      finally { if(objectUrl) URL.revokeObjectURL(objectUrl); if(seq===n1Seq) {n1Busy=false; renderApp();} }
+    }
+    document.addEventListener('input', e=>{const k=e.target.dataset.n1Field;if(k) n1D[k]=k==='bought'?e.target.checked:e.target.value;});
+    document.addEventListener('change', e=>{
+      const k=e.target.dataset.n1Field; if(k) n1D[k]=k==='bought'?e.target.checked:e.target.value;
+      if(e.target.matches('[data-n1-file]')) {if(!e.target.files[0])return;n1File=e.target.files[0];void n1Compress();}
+      if(e.target.matches('[data-n1-level]')) {n1Level=e.target.value;if(n1File)void n1Compress();}
+    });
+    document.addEventListener('click', e=>{
+      const b=e.target.closest('[data-n1-action]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();
+      const a=b.dataset.n1Action, trip=getActiveTrip();
+      if(a==='category') n1D.category=b.dataset.value;
+      if(a==='cancel') n1Reset();
+      if(a==='edit') { const item=trip.shopping.find(x=>x.id===b.dataset.id); if(!item)return; n1Reset();n1D={...n1Item(item)}; }
+      if(a==='remove-image') {n1Seq++;n1Busy=false;n1D.image='';n1File=null;n1Candidate=null;}
+      if(a==='accept-image' && n1Candidate) {n1D.image=n1Candidate.data;n1Candidate=null;n1File=null;}
+      if(a==='save') {
+        n1Error='';
+        if(!n1D.name.trim()) n1Error='請輸入推薦名稱';
+        else if(n1Busy || n1Candidate) n1Error='請先完成圖片壓縮並確認使用，或移除圖片';
+        else if(n1D.mapUrl && !n1SafeUrl(n1D.mapUrl)) n1Error='地圖連結須為有效的 http 或 https 網址';
+        else if(n1D.rating!=='' && (!/^\d(?:\.\d)?$/.test(String(n1D.rating)) || Number(n1D.rating)>5 || Number(n1D.rating)<0)) n1Error='評分限 0 到 5 分，小數最多一位';
+        else if(n1D.id && !trip.shopping.some(x=>x.id===n1D.id)) n1Error='原項目已不存在，請取消後重新新增';
+        if(n1Error){renderApp();return;}
+        const item={...n1D,id:n1D.id||uid(),name:n1D.name.trim(),rating:n1D.rating===''?'':Number(n1D.rating).toFixed(1)};
+        const edit=!!n1D.id;n1Reset();
+        updateActiveTrip(t=>({...t,shopping:edit?t.shopping.map(x=>x.id===item.id?item:x):[...(t.shopping||[]),item]}));return;
+      }
+      renderApp();
+    },true);
 
     /* ========================================================================
      * 10. 啟動流程：載入 IndexedDB 獨立資料並請求永久持久化儲存
