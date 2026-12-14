@@ -1706,7 +1706,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
     .wheel-item{height:40px;line-height:40px;scroll-snap-align:center;font-weight:800;font-size:1.15rem;font-variant-numeric:tabular-nums}
     .wheel-band{position:absolute;left:6px;right:6px;top:80px;height:40px;border-radius:12px;pointer-events:none}
   </style>
-<style>[data-n2-today]{outline:3px solid #dc2626!important;outline-offset:-3px;font-weight:900!important;text-decoration:underline;text-underline-offset:4px} #f9-undo{bottom:calc(100px + env(safe-area-inset-bottom,0px))!important;max-width:calc(100% - 24px);z-index:100001!important}.n2-rates{border:1px solid currentColor;border-radius:12px;padding:12px;margin:8px 0;font-size:12px}.n2-rates input{width:100%;min-width:0;padding:5px;background:transparent;border:1px solid #999;border-radius:6px}.n2-rates table{width:100%;table-layout:fixed}.n2-rates td{padding:4px;overflow-wrap:anywhere}.n2-rates a{font-size:10px;opacity:.7;text-decoration:underline}.n2-native{display:block;font-size:13px}.n2-reference{font-size:11px;opacity:.75}</style></head>
+<style>[data-n2-today]{outline:3px solid #dc2626!important;outline-offset:-3px;font-weight:900!important;text-decoration:underline;text-underline-offset:4px} #f9-undo{bottom:calc(100px + env(safe-area-inset-bottom,0px))!important;max-width:calc(100% - 24px);z-index:100001!important}.n2-rates{border:1px solid currentColor;border-radius:12px;padding:12px;margin:8px 0;font-size:12px}.n2-rates input{width:100%;min-width:0;padding:5px;background:transparent;border:1px solid #999;border-radius:6px}.n2-rates table{width:100%;table-layout:fixed}.n2-rates td{padding:4px;overflow-wrap:anywhere}.n2-rates a{font-size:10px;opacity:.7;text-decoration:underline}.n2-native{display:block;font-size:13px}.n2-reference{font-size:11px;opacity:.75}</style><style> [data-n3-score-price] input{padding:5px!important;min-width:0;font-size:16px;min-height:34px} #n3-layer button{border:1px solid #888;border-radius:8px;padding:8px 12px;margin:4px 2px} #n3-layer select{max-width:100%;border:1px solid #888;padding:7px} #n3-layer [disabled]{opacity:.5} #n3-layer th,#n3-layer td{border:1px solid #ccc;padding:5px;vertical-align:top;overflow-wrap:anywhere} #n3-layer pre{white-space:pre-wrap;overflow-wrap:anywhere}</style></head>
 <body>
   <div id="root"></div>
 
@@ -1778,11 +1778,11 @@ button:not(:disabled),[role="button"]:not(:disabled) {
         if (value == null || value === "") return false;
         if (path.endsWith(".richHtml")) return hasMeaningfulRichContent(value);
         if (Array.isArray(value)) return defaults ? JSON.stringify(value) !== JSON.stringify(defaults) : value.length > 0;
-        if (isObj(value)) return Object.keys(value).some((key) => hasContent(value[key], defaults?.[key], path + "." + key));
+        if (isObj(value)) return Object.keys(value).filter(key => !n3Tech.has(key)).some((key) => hasContent(value[key], defaults?.[key], path + "." + key));
         return value !== defaults;
       }
       return !Object.keys(t).some((key) => {
-        if (key === "id" || key === "daysCount") return false;
+        if (n3Tech.has(key) || key === "daysCount") return false;
         if (key === "days") return (t.days || []).some(({ id, dayNumber, ...day }) => hasContent(day, createBlankDay(1), "day"));
         return hasContent(t[key], blank[key], "trip." + key);
       });
@@ -1819,7 +1819,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
         const expenses = [...(trips[i].expenses || [])];
         for (const expense of local.expenses) {
           const match = expenses.find((x) => expense.id != null && x.id === expense.id);
-          if (match && stableSig(match) !== stableSig(expense)) return null;
+          if (match && n3Sig(match) !== n3Sig(expense)) return null;
           if (!match && !expenses.some((x) => JSON.stringify(x) === JSON.stringify(expense))) expenses.push(expense);
         }
         trips[i] = { ...trips[i], expenses };
@@ -1843,7 +1843,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
           <button type="button" data-action="sync-overwrite" class="py-2 rounded-xl font-extrabold text-white" style="background:${syncArmed ? "#9f1239" : "#e11d48"}">${syncArmed ? "⚠️ 再按一次確認覆蓋" : "♻️ 完整覆蓋還原"}</button>
         </div>
         ${syncMsg ? `<div class="leading-relaxed font-bold" style="color:${t.primary}">${escapeHtml(syncMsg)}</div>` : ""}
-        <p class="opacity-60 text-[10px] leading-relaxed">智慧合併只會新增沒有的項目、補齊空白欄位，不會覆蓋你已有的內容；完整覆蓋會以備份為主，保留本機純記帳行程的支出；若同一筆支出有衝突則取消覆蓋。每次合併或覆蓋前都會自動存一份保護副本。</p>
+        <p class="opacity-60 text-[10px] leading-relaxed">智慧合併依 id 與修改時間比對，較新內容可更新，保留本地獨有紀錄；同時間衝突預設保留本地。先預覽、確認才套用；完整覆蓋會以備份為主，保留本機純記帳行程的支出；若同一筆支出有衝突則取消覆蓋。每次合併或覆蓋前都會自動存一份保護副本。</p>
       </div>`;
     }
 
@@ -2400,9 +2400,12 @@ button:not(:disabled),[role="button"]:not(:disabled) {
       try {
         const loaded = await loadStateFromIDB();
         if (loaded.empty) {
+          appState = n3Metadata(appState, null, "edit");
           if (!await persistWorkspace(appState, true)) throw new Error("無法安全初始化");
         } else {
           appState = { ...createInitialState(), ...loaded.record };
+          const migrated = n3Metadata(appState);
+          if (JSON.stringify(migrated) !== JSON.stringify(appState)) { appState = migrated; if (!await persistWorkspace(appState)) throw new Error("N3 舊資料遷移儲存失敗"); }
           setSaveStatus("已載入本機資料");
         }
       } catch (_) {
@@ -2682,9 +2685,9 @@ button:not(:disabled),[role="button"]:not(:disabled) {
     }
     function validateF4Import(state) {
       if (!state || !Array.isArray(state.trips) || !state.trips.length) throw new Error('bad format');
-      const arrays = new Set('trips companions f6Removed f6Order flights hotels transport bookings days shopping checklist expenses sectionOrder files bullets items sheets columns rows cells bottomTabs'.split(' '));
-      const objects = new Set('theme visa esim tracks A B extras sectionExtras settledTransfers collapsedSections'.split(' '));
-      const textArrays = new Set('companions f6Removed f6Order sectionOrder columns cells bottomTabs'.split(' '));
+      const arrays = new Set('sourceIds trips companions f6Removed f6Order flights hotels transport bookings days shopping checklist expenses sectionOrder files bullets items sheets columns rows cells bottomTabs'.split(' '));
+      const objects = new Set('exportMeta n3Settings theme visa esim tracks A B extras sectionExtras settledTransfers collapsedSections'.split(' '));
+      const textArrays = new Set('sourceIds companions f6Removed f6Order sectionOrder columns cells bottomTabs'.split(' '));
       const numbers = new Set('daysCount dayNumber budgetTotal amount size savedRatio'.split(' '));
       const strings = new Set('id name destination startDate richHtml type activeTripId compareTripId activeSheetId'.split(' '));
       function visit(obj, depth) {
@@ -2704,7 +2707,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
           if (val && typeof val === 'object') visit(val, depth + 1);
         }
       }
-      if (state.trips.some(t => !t || typeof t !== 'object' || Array.isArray(t) || typeof t.id !== 'string' || !t.id || !Array.isArray(t.days) || !Number.isInteger(t.daysCount))) throw new Error('bad trip');
+      if (state.trips.some(t => !t || typeof t !== 'object' || Array.isArray(t) || (t.id !== undefined && (typeof t.id !== 'string' || !t.id)) || !Array.isArray(t.days) || !Number.isInteger(t.daysCount))) throw new Error('bad trip');
       visit(state, 0);
       return state;
     }
@@ -3396,6 +3399,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
 
     function commitState(nextState, skipRender = false) {
       if (!f9Restoring) nextState = {...nextState, trips: nextState.trips.map(t => n2Reconcile(appState.trips.find(old => old.id === t.id), t))};
+      nextState = n3Metadata(nextState, appState, n3Importing ? "import" : "edit");
       f9BeforeCommit(nextState);
       appState = nextState;
       persistWorkspace(appState);
@@ -6299,23 +6303,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
               </section>
             </div>`;
           document.getElementById("workspace-retry").onclick = bootWorkspace;
-          document.getElementById("workspace-recovery-file").onchange = async (event) => {
-            const status = document.getElementById("workspace-recovery-result");
-            const file = event.target.files?.[0];
-            if (!file) return;
-            try {
-              const reader = new FileReader();
-              reader.onload = () => {
-                try {
-                  const data = JSON.parse(reader.result);
-                  if (!Array.isArray(data.trips) || !data.trips.length) throw new Error();
-                  status.textContent = "備份包含：" + data.trips.map((trip) => trip.name || "未命名行程").join("、") + "。未寫入本機；讀取恢復後可從「檔案備份」還原。";
-                } catch (_) { status.textContent = "無法辨識此 JSON 備份。"; }
-              };
-              reader.onerror = () => { status.textContent = "無法讀取備份檔。"; };
-              reader.readAsText(file);
-            } catch (_) { status.textContent = "無法讀取備份檔。"; }
-          };
+          document.getElementById("workspace-recovery-file").onchange = event => { const file=event.target.files?.[0];event.target.value="";void n3ReadFile(file,"merge",true); };
           return;
         }
 
@@ -6924,7 +6912,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
                       .map((sk, idx) => {
                         const m = SECTION_META[sk];
                         return `
-                          <button type="button" data-action="go-page" data-page="overview"
+                          <button type="button" data-action="n3-go-section" data-sec-key="${sk}"
                             class="w-full px-2.5 py-1.5 rounded-lg flex items-center gap-2 text-left">
                             <span class="font-mono text-[10px] opacity-60">${idx + 1}.</span>
                             <span class="truncate">${m?.icon} ${escapeHtml(m?.title)}</span>
@@ -7575,6 +7563,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
           renderApp();
           break;
 
+        case "n3-go-section": { n3JumpSection(actionEl.getAttribute("data-sec-key")); break; }
         case "go-page": {
           flushActiveRichEditors();
           activePage = actionEl.getAttribute("data-page") || "overview";
@@ -7846,8 +7835,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
           break;
         case "export-json": {
           flushActiveRichEditors();
-          saveFile(`旅遊行程完整備份_${toDateStr(new Date())}.json`, JSON.stringify(appState, null, 2), "application/json");
-          notify("已匯出完整 JSON 備份檔");
+          n3ShowExport();
           break;
         }
 
@@ -8593,36 +8581,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
           break;
         }
         case "sync-merge":
-        case "sync-overwrite": {
-          if (action === "sync-overwrite" && !syncArmed) {
-            syncArmed = true; syncMsg = "完整覆蓋以備份為主，會保留本機純記帳行程的支出，並先儲存保護副本。確定的話請再按一次。"; renderApp(); break;
-          }
-          syncArmed = false;
-          (async () => {
-            try {
-              const raw = (syncPending && syncPending.text) || "";
-              if (!raw) { syncMsg = "請先選擇 .json 備份檔。"; renderApp(); return; }
-              const parsed = validateF4Import(JSON.parse(raw));
-              if (!Array.isArray(parsed.trips) || !parsed.trips.length) throw new Error("bad format");
-              flushActiveRichEditors();
-              if (action === "sync-overwrite") {
-                if (!await protectSnapshot("完整覆蓋還原前保護副本")) { syncMsg = "未執行：無法確認保護副本已儲存，或工作台已變更。"; renderApp(); return; }
-                const next = overwriteBackup(parsed);
-                if (!next) { syncMsg = "未覆蓋：純記帳行程有同一筆支出的內容衝突。"; renderApp(); return; }
-                commitState({ ...createInitialState(), ...next }, true);
-                syncMsg = `已覆蓋還原，目前有 ${next.trips.length} 趟行程。`;
-              } else {
-                if (!await protectSnapshot("智慧合併前保護副本")) { syncMsg = "未執行：無法確認保護副本已儲存，或工作台已變更。"; renderApp(); return; }
-                const r = mergeState(appState, parsed);
-                commitState(r.state, true);
-                syncMsg = `合併完成：新增 ${r.added} 筆、補齊 ${r.filled} 個空白欄位、略過 ${r.skipped} 筆重複。`;
-              }
-              syncPending = null;
-            } catch (err) { console.error(err); syncMsg = "無法讀取：格式不正確，請選擇正確的 .json 備份檔。"; }
-            renderApp();
-          })();
-          break;
-        }
+        case "sync-overwrite": { n3PickMode(action === "sync-overwrite" ? "restore" : "merge"); break; }
         case "open-file-viewer": {
           const kind = actionEl.getAttribute("data-vk");
           const fid = actionEl.getAttribute("data-fid");
@@ -8720,7 +8679,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
             const parsed = JSON.parse(sn.json);
             if (!await protectSnapshot("還原前自動副本")) break;
             showExportModal = false;
-            commitState({ ...createInitialState(), ...parsed });
+            try { n3Importing = true; commitState({ ...createInitialState(), ...parsed }); } finally { n3Importing = false; }
             notify("已還原此副本");
           } catch (_) { notify("副本損毀，無法還原"); }
           break;
@@ -9185,38 +9144,9 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
             notify(`已將檔案「${file.name}」嵌入筆記`);
           }
         }
-      } else if (action === "sync-pick-file") {
-        const f = e.target.files && e.target.files[0];
-        if (!f) return;
-        const rd = new FileReader();
-        rd.onload = () => {
-          syncPending = { name: f.name, text: String(rd.result || "") };
-          const el = document.getElementById("sync-file-name");
-          if (el) el.textContent = `（已選：${f.name}）`;
-        };
-        rd.readAsText(f);
-      } else if (action === "import-json") {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = async () => {
-          try {
-            const parsed = validateF4Import(JSON.parse(String(reader.result || "{}")));
-            if (!Array.isArray(parsed.trips) || parsed.trips.length === 0) {
-              notify("無效的旅遊行程備份檔格式");
-              return;
-            }
-            if (!await protectSnapshot("匯入備份檔前保護副本")) return;
-            const next = overwriteBackup(parsed);
-            if (!next) { notify("未覆蓋：純記帳行程有同一筆支出的內容衝突。"); return; }
-            showExportModal = false;
-            commitState(next);
-            notify(`成功還原 ${parsed.trips.length} 趟行程備份！`);
-          } catch (_) {
-            notify("JSON 檔案解析失敗");
-          }
-        };
-        reader.readAsText(file);
+      } else if (action === "sync-pick-file" || action === "import-json") {
+        const file=e.target.files?.[0]; e.target.value="";
+        void n3ReadFile(file, action === "import-json" ? "restore" : "merge", loadFailed);
       }
     });
 
@@ -9556,7 +9486,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
       return '<div class="space-y-3 text-xs" style="overflow-wrap:anywhere">' +
         (n1Unknown.size ? '<p style="color:#b45309">未列入對應表的舊分類（已保留於備註）：'+e([...n1Unknown].join('、'))+'</p>' : '') +
         '<div role="group" aria-label="推薦分類" class="flex gap-2">'+N1_CATS.map(c=>'<button type="button" data-n1-action="category" data-value="'+c+'" aria-pressed="'+(n1D.category===c)+'" style="padding:8px;border:2px solid '+(n1D.category===c?'#2563eb':'#999')+';border-radius:10px">'+c+'</button>').join('')+'</div>'+
-        '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">'+field('name','名稱')+field('place','地點文字')+field('mapUrl','地圖連結（http / https）','url')+field('rating','評分（0–5，小數一位，可留空）','number','min="0" max="5" step="0.1"')+field('estimatedPrice','預估價格（自由文字）')+'</div>'+
+        '<div style="display:grid;grid-template-columns:minmax(0,1fr);gap:8px">'+field('name','名稱')+field('place','地點文字')+field('mapUrl','地圖連結（http / https）','url')+'</div><div data-n3-score-price style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;max-width:100%">'+field('rating','評分（0–5）','number','inputmode="decimal" min="0" max="5" step="0.1"')+field('estimatedPrice','預估價格','text','inputmode="decimal"')+'</div>'+
         '<label style="display:block">備註<textarea data-n1-field="notes" style="width:100%;display:block;padding:8px;border:1px solid #999;background:transparent">'+e(n1D.notes)+'</textarea></label>'+
         '<label><input type="checkbox" data-n1-field="bought" '+(n1D.bought?'checked':'')+'> 已完成</label>'+
         '<div class="space-y-2"><label style="display:block;border:2px dashed currentColor;padding:18px;text-align:center;border-radius:12px;cursor:pointer" tabindex="0" role="button" data-n2-upload>＋ 上傳圖片<input type="file" accept="image/*" data-n1-file style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden"></label><p>先選檔預覽，不會立即存入；請確認壓縮後再儲存。</p><label>壓縮程度 <select data-n1-level style="color:#111"><option value="light" '+(n1Level==='light'?'selected':'')+'>輕度 / 1600px</option><option value="balanced" '+(n1Level==='balanced'?'selected':'')+'>建議 / 1280px</option><option value="strong" '+(n1Level==='strong'?'selected':'')+'>高度 / 960px</option></select></label><p>建議每張壓縮後不超過 350 KB；單張資料內容上限 350 KiB，儲存為 base64 約增加三分之一。</p>'+
@@ -9621,6 +9551,330 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
       }
       renderApp();
     },true);
+
+
+
+
+
+    /* N3 — local-file candidate; export/import preview, stable record metadata. */
+    const N3_VERSION = 'trip-planner-v23-n3';
+    const N3_UNKNOWN = '1970-01-01T00:00:00.000Z';
+    const n3Tech = new Set(['id','modifiedAt','exportMeta','n3Migration','sourceIds']);
+    const n3View = new Set(['collapsedSections','activeTripId','compareTripId','activeSheetId','theme','bottomTabs','n3Settings']);
+    const n3Collections = new Set('trips days flights hotels transport bookings shopping checklist expenses files bullets items sheets rows'.split(' '));
+    let n3Importing = false, n3Preview = null, n3Sequence = 0;
+    const n3Copy = v => v === undefined ? undefined : JSON.parse(JSON.stringify(v));
+    const n3Obj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+    function n3Canonical(v, own = false) {
+      if (Array.isArray(v)) return v.map(x => n3Canonical(x));
+      if (!n3Obj(v)) return v;
+      const out = {};
+      for (const k of Object.keys(v).sort()) {
+        if (n3Tech.has(k) || n3View.has(k)) continue;
+        const x = v[k];
+        if (own && ((Array.isArray(x) && (n3Collections.has(k) || x.some(n3Obj))) || (n3Obj(x) && x.id))) continue;
+        if (own && n3Obj(x)) {
+          const y = n3Canonical(x, true);
+          if (Object.keys(y).length) out[k] = y;
+        } else out[k] = n3Canonical(x, own);
+      }
+      return out;
+    }
+    const n3Sig = v => JSON.stringify(n3Canonical(v));
+    const n3OwnSig = v => JSON.stringify(n3Canonical(v, true));
+    function n3Hash(text) {
+      let a = 2166136261, b = 2246822519;
+      for (let i = 0; i < text.length; i++) { a = Math.imul(a ^ text.charCodeAt(i), 16777619); b = Math.imul(b ^ text.charCodeAt(i), 3266489917); }
+      return (a >>> 0).toString(36) + '-' + (b >>> 0).toString(36);
+    }
+    function n3NewId() { return globalThis.crypto?.randomUUID?.() || uid() + '_' + uid(); }
+    function n3Time(v, now = Date.now()) {
+      if (v === N3_UNKNOWN || v === undefined || v === '') return {value:0, unknown:true};
+      if (typeof v !== 'string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,3})?Z$/.test(v)) return {value:0, bad:true};
+      const d = Date.parse(v);
+      const normalized=v.includes('.')?v.replace(/\.(\d{1,3})Z$/,(_,m)=>'.'+m.padEnd(3,'0')+'Z'):v.replace(/Z$/,'.000Z');
+      if(Number.isFinite(d)&&new Date(d).toISOString()!==normalized)return {value:0,bad:true};
+      return !Number.isFinite(d) || d > now + 300000 ? {value:0,bad:true} : {value:d};
+    }
+    function n3TimeLabel(v) { const t=n3Time(v); return t.bad ? '時間無效／異常未來，不能據此判新' : t.unknown ? '歷史時間未知' : new Date(t.value).toLocaleString('zh-TW',{timeZoneName:'short'}); }
+    function n3Metadata(input, previous = null, mode = 'legacy') {
+      const state=n3Copy(input), old=new Map(), seenFingerprint=new Map();
+      for(const trip of state.trips||[])if(Array.isArray(trip.shopping))trip.shopping=trip.shopping.map(n1Item);
+      const index=(v,parent='root',key='root')=>{if(Array.isArray(v)){v.forEach(x=>index(x,parent,key));return;}if(!n3Obj(v)||key==='exportMeta'||key==='n3Settings')return;if(v.id)old.set(parent+'|'+key+'|'+v.id,v);const scope=v.id||parent+':'+key;for(const [k,x]of Object.entries(v)){if(n3Tech.has(k)||n3View.has(k))continue;if(k==='sectionExtras'&&n3Obj(x)){for(const [sk,sx]of Object.entries(x))index(sx,scope,'sectionExtras:'+sk);}else index(x,scope,k);}};
+      if(previous)index(previous);
+      function walk(v, parent, key, record, occurrence=0) {
+        if (Array.isArray(v)) {
+          const occur=new Map();
+          v.forEach(x=>{const sg=n3Sig(x),i=occur.get(sg)||0;occur.set(sg,i+1);walk(x,parent,key,n3Obj(x),i);});
+          return;
+        }
+        if (!n3Obj(v) || key==='exportMeta' || key==='n3Settings') return;
+        record=record || !!v.id || key==='eticketFile' || 'dataUrl' in v || 'mimeType' in v || key==='extras' || key==='visa' || key==='esim' || key==='A' || key==='B' || key.startsWith('sectionExtras:');
+        if(record && !v.id) {
+          if(['extras','visa','esim','A','B','eticketFile'].includes(key) || key.startsWith('sectionExtras:')) v.id='fixed:'+parent+':'+key;
+          else if(mode==='edit') v.id=n3NewId();
+          else {
+            const text=n3Sig(v),hash=n3Hash(text), prev=seenFingerprint.get(hash);
+            if(prev!==undefined && prev!==text)throw new Error('內容指紋碰撞，無法無損辨識，未套用');
+            seenFingerprint.set(hash,text);v.id='legacy:'+n3Hash(parent+':'+key)+':'+hash+':'+occurrence;
+          }
+        }
+        const scope=v.id || parent+':'+key;
+        for(const [k,x] of Object.entries(v)) {
+          if(n3Tech.has(k)||n3View.has(k))continue;
+          if(k==='sectionExtras' && n3Obj(x)){for(const [sk,sx] of Object.entries(x))walk(sx,scope,'sectionExtras:'+sk,true);}
+          else walk(x,scope,k,false);
+        }
+        if(record) {
+          const before=old.get(parent+'|'+key+'|'+v.id);
+          if(mode==='edit' && (!before || n3OwnSig(v)!==n3OwnSig(before)))v.modifiedAt=new Date().toISOString();
+          else if(before && mode==='edit')v.modifiedAt=before.modifiedAt || N3_UNKNOWN;
+          else if(!Object.hasOwn(v,'modifiedAt') || v.modifiedAt==null || v.modifiedAt==='')v.modifiedAt=N3_UNKNOWN;
+        }
+      }
+      walk(state,'root','root',false);
+      state.n3Migration=1;
+      return state;
+    }
+    function n3CleanCopy(input) {
+      const result=n3Copy(input);let cleaned=0;
+      function walk(v){if(Array.isArray(v))v.forEach(walk);else if(n3Obj(v)){for(const [k,x] of Object.entries(v)){if(k==='richHtml'&&typeof x==='string'){const s=sanitizeRichHtml(x);if(s!==x){v[k]=s;cleaned++;}}else walk(x);}}}
+      walk(result);return {state:result,cleaned};
+    }
+    function n3Warnings(state) {
+      const warnings=[];
+      function walk(v,path){if(Array.isArray(v)){
+        const ids=new Map();for(const x of v){if(n3Obj(x)&&x.id){if(ids.has(x.id)&&n3Sig(ids.get(x.id))!==n3Sig(x))throw new Error(path+' 有同 id 不同內容的重複紀錄；請先修正來源，無法無損解析，未套用');ids.set(x.id,x);}walk(x,path+'/'+(x?.id||''));}
+      }else if(n3Obj(v)){if(v.id&&n3Time(v.modifiedAt).bad)warnings.push(path+'：'+n3TimeLabel(v.modifiedAt));for(const [k,x] of Object.entries(v)){if(k!=='exportMeta')walk(x,path+'/'+k);}}}
+      walk(state,'備份');return warnings;
+    }
+    function n3Parse(text) {
+      const raw=JSON.parse(text);
+      const checked=validateF4Import(raw);
+      const clean=n3CleanCopy(checked), state=n3Metadata(clean.state,null,'legacy');
+      const warnings=n3Warnings(state);n3Deduplicate(state);return {state,cleaned:clean.cleaned,warnings};
+    }
+    function n3FileMeta(state,file) {
+      const meta=n3Obj(state.exportMeta)?state.exportMeta:{};
+      return {name:file?.name || '未提供',size:file?.size ?? null,exporter:typeof meta.exporterName==='string'&&meta.exporterName.trim()?meta.exporterName:'未提供',time:typeof meta.exportedAt==='string'&&Number.isFinite(Date.parse(meta.exportedAt))?new Date(meta.exportedAt).toLocaleString('zh-TW',{timeZoneName:'short'}):'未提供',version:typeof meta.version==='string'?meta.version:'未提供',trips:state.trips.length};
+    }
+    function n3DefaultExporter(){return typeof appState.n3Settings?.exporterName==='string'?appState.n3Settings.exporterName:'';}
+    function n3ExportState(name) {
+      const clean=n3CleanCopy(n3Metadata(appState,null,'legacy'));
+      clean.state.exportMeta={version:N3_VERSION,exporterName:String(name||'').trim(),exportedAt:new Date().toISOString()};
+      return clean;
+    }
+    function n3Layer(title,html) {
+      document.getElementById('n3-layer')?.remove();
+      const layer=document.createElement('div');layer.id='n3-layer';layer.className='no-print';
+      layer.style.cssText='position:fixed;inset:0;z-index:110000;background:#0009;display:flex;align-items:center;justify-content:center;padding:12px';
+      const panel=document.createElement('section');panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-label',title);panel.tabIndex=-1;
+      panel.style.cssText='background:#fff;color:#18181b;width:min(900px,100%);max-height:92dvh;overflow:auto;padding:16px;border-radius:16px;overflow-wrap:anywhere;font-size:13px;box-sizing:border-box';
+      const h=document.createElement('h2');h.textContent=title;h.style.fontWeight='900';panel.append(h);
+      const body=document.createElement('div');body.innerHTML=html;panel.append(body);layer.append(panel);document.body.append(layer);panel.focus();
+      return panel;
+    }
+    function n3ShowExport() {
+      flushActiveRichEditors();
+      const e=escapeHtml, val=n3DefaultExporter();
+      const p=n3Layer('匯出 JSON 備份', '<p>匯出者為自填來源標記，不作身分驗證；可留空（未提供）。</p><label style="display:block;margin:12px 0">設定：預設匯出者<input data-n3-default maxlength="120" style="display:block;width:100%;border:1px solid;padding:8px" value="'+e(val)+'"></label><button type="button" data-n3-save-default>儲存預設</button><label style="display:block;margin:12px 0">這次匯出者（匯出前可改）<input data-n3-exporter maxlength="120" style="display:block;width:100%;border:1px solid;padding:8px" value="'+e(val)+'"></label><p data-n3-export-status role="status"></p><button type="button" data-n3-download>下載 JSON</button> <button type="button" data-n3-close>取消</button>');
+      p.querySelector('[data-n3-save-default]').onclick=()=>{const v=p.querySelector('[data-n3-default]').value.trim();commitState({...appState,n3Settings:{...appState.n3Settings,exporterName:v}},true);p.querySelector('[data-n3-export-status]').textContent='已儲存預設；本次名稱仍可修改。';};
+      p.querySelector('[data-n3-download]').onclick=()=>{flushActiveRichEditors();const out=n3ExportState(p.querySelector('[data-n3-exporter]').value);saveFile('旅遊行程完整備份_'+toDateStr(new Date())+'.json',JSON.stringify(out.state,null,2),'application/json');p.querySelector('[data-n3-export-status]').textContent='已匯出；副本淨化 '+out.cleaned+' 處，未回寫本地。';};
+      p.querySelector('[data-n3-close]').onclick=()=>document.getElementById('n3-layer')?.remove();
+    }
+    function n3Path(path,key){return path+'/'+encodeURIComponent(String(key));}
+    function n3SummaryValue(v,key) {
+      if(v===undefined)return '（缺欄位）';
+      if(key==='richHtml')return String(v).replace(/data:[^\"'\s>]+/g,'〔附件內容已隱藏〕');
+      if(/^(dataUrl|image)$/.test(key))return v?'〔附件內容，'+String(v).length+' 字元；不顯示編碼〕':'（空）';
+      if(n3Obj(v)||Array.isArray(v)){
+        const red=x=>Array.isArray(x)?x.map(red):n3Obj(x)?(('dataUrl'in x||'mimeType'in x)?{名稱:String(x.name||'未提供'),大小:Number.isFinite(x.size)?x.size+' bytes':'未提供',是否變更:'僅檔案內容預覽，無本地比較'}:Object.fromEntries(Object.entries(x).filter(([k])=>!n3Tech.has(k)).map(([k,y])=>[k,/^(dataUrl|image)$/.test(k)?(y?'〔附件內容，'+new Blob([String(y)]).size+' bytes〕':'（空）'):k==='richHtml'?n3SummaryValue(y,k):red(y)]))):x;
+        return JSON.stringify(red(v));
+      }
+      return String(v)===''?'（空）':String(v);
+    }
+    function n3OwnDiff(a,b) {
+      const aa=n3Canonical(a,true), bb=n3Canonical(b,true), rows=[];
+      for(const k of new Set([...Object.keys(aa||{}),...Object.keys(bb||{})]))if(JSON.stringify(aa?.[k])!==JSON.stringify(bb?.[k]))rows.push({key:k,local:n3SummaryValue(aa?.[k],k),incoming:n3SummaryValue(bb?.[k],k),missing:!Object.hasOwn(bb||{},k)});
+      return rows;
+    }
+    function n3Build(local,incoming,mapping={},choices={},mode='merge') {
+      const rows=[], matches=[], warnings=[], src=n3Copy(incoming), now=Date.now();
+      let newTrips=0;
+      for(const it of src.trips){
+        const alias=local.trips.find(lt=>(lt.sourceIds||[]).includes(it.id));
+        const same=local.trips.find(lt=>lt.id===it.id) || alias;
+        if(same){if(it.id!==same.id){it.sourceIds=[...new Set([...(it.sourceIds||[]),it.id])];it.id=same.id;}continue;}
+        const candidates=local.trips.filter(lt=>String(lt.name||'').trim()===String(it.name||'').trim()&&it.startDate&&lt.startDate===it.startDate);
+        if(candidates.length){matches.push({id:it.id,name:it.name,date:it.startDate,candidates});const selected=candidates.find(x=>x.id===mapping[it.id]);if(selected){it.sourceIds=[...new Set([...(it.sourceIds||[]),it.id])];it.id=selected.id;}}
+      }
+      const labelOf=(v,path)=>String(v?.name||v?.title||v?.text||v?.item||v?.fileName||v?.id||path).slice(0,180);
+      function addTree(v,path,trip,block,status,why){
+        if(Array.isArray(v)){v.forEach(x=>addTree(x,n3Path(path,x?.id||'item'),trip,block,status,why));return;}
+        if(!n3Obj(v))return;
+        if(v.id)rows.push({path,trip,block,label:labelOf(v,path),status,why,diffs:n3OwnDiff(status==='新增'?{}:v,status==='新增'?v:{}),tripRoot:block==='旅程基本資料',file:n3Obj(v)&&('dataUrl'in v||'mimeType'in v),attachment:n3Attachment(status==='新增'?null:v,status==='新增'?v:null),localTime:status==='新增'?null:v.modifiedAt,incomingTime:status==='新增'?v.modifiedAt:null});
+        for(const [k,x]of Object.entries(v)){if(n3Tech.has(k)||n3View.has(k))continue;addTree(x,n3Path(path,k),trip,block==='旅程基本資料'?k:block,status,why);}
+      }
+      function merge(a,b,path,trip,block,parentWin=false){
+        if(Array.isArray(a)&&Array.isArray(b)){
+          if(!a.some(n3Obj)&&!b.some(n3Obj))return [...a,...b.filter(x=>!a.some(y=>JSON.stringify(y)===JSON.stringify(x)))];
+          const out=n3Copy(a),byId=new Map();out.forEach((x,i)=>{if(x?.id)byId.set(String(x.id),i);});
+          for(const x of b){
+            const key=x?.id==null?null:String(x.id);
+            const idx=key!==null&&byId.has(key)?byId.get(key):-1;
+            if(idx>=0){out[idx]=merge(out[idx],x,n3Path(path,key),trip,block);continue;}
+            const duplicate=block!=='trips'&&out.find(y=>n3Sig(y)===n3Sig(x));
+            if(duplicate){addTree(x,n3Path(path,key||'item'),trip,block,'相同','相同');continue;}
+            out.push(n3Copy(x));if(key!==null)byId.set(key,out.length-1);addTree(x,n3Path(path,key||'item'),trip,block,'新增','對方有我沒有');
+          }
+          return out;
+        }
+        if(n3Obj(a)&&n3Obj(b)){
+          const rec=!!(a.id&&b.id),diffs=rec?n3OwnDiff(a,b):[],ta=n3Time(a.modifiedAt,now),tb=n3Time(b.modifiedAt,now);
+          let win=parentWin,why='',status='相同',conflict=false;
+          const effectiveDiffs=diffs.filter(d=>!d.missing);
+          if(rec){
+            if(!effectiveDiffs.length){win=false;why='相同';}
+            else if(ta.bad||tb.bad){win=choices[path]==='file';why='未解衝突：時間無效／異常未來';conflict=true;}
+            else if(tb.value>ta.value){win=true;why='檔案較新';status='變更';}
+            else if(tb.value<ta.value){win=false;why='檔案較舊';status='略過';}
+            else{win=choices[path]==='file';why='未解衝突：同時間不同內容';conflict=true;}
+            if(conflict){status=win?'變更':'略過';if(win)why='已明確選檔案版';}
+          }
+          const out=n3Copy(a);
+          for(const [k,x]of Object.entries(b)){
+            if(n3View.has(k)||k==='exportMeta'||k==='n3Migration'||k==='modifiedAt'||k==='id')continue;
+            if(k==='sourceIds'){out[k]=[...new Set([...(out[k]||[]),...x])];continue;}
+            const nextBlock=block==='旅程基本資料'?k:block;
+            if(!Object.hasOwn(a,k)){out[k]=n3Copy(x);if(n3Obj(x)||Array.isArray(x))addTree(x,n3Path(path,k),trip,nextBlock,'新增','缺欄位補齊');}
+            else if(Array.isArray(x)&&Array.isArray(a[k]))out[k]=merge(a[k],x,n3Path(path,k),trip,nextBlock,win);
+            else if(n3Obj(x)&&n3Obj(a[k]))out[k]=merge(a[k],x,n3Path(path,k),trip,nextBlock,win);
+            else if(win)out[k]=n3Copy(x);
+          }
+          if(rec){
+            const actual=n3OwnSig(out)!==n3OwnSig(a);
+            if(actual){status='變更';if(!win)why+='；僅補缺欄位';}
+            if(win&&diffs.length)out.modifiedAt=b.modifiedAt;
+            rows.push({path,trip,block,label:labelOf(a,path),status,why,diffs,conflict,choice:choices[path]||'local',tripRoot:block==='旅程基本資料',file:('dataUrl'in a||'mimeType'in a||'dataUrl'in b||'mimeType'in b),attachment:n3Attachment(a,b),localTime:a.modifiedAt,incomingTime:b.modifiedAt});
+          }
+          return out;
+        }
+        return parentWin?n3Copy(b):n3Copy(a);
+      }
+      const result=n3Copy(local),outTrips=n3Copy(local.trips);
+      for(const it of src.trips){
+        const i=outTrips.findIndex(lt=>lt.id===it.id),name=(it.name||'未命名行程')+' ／ '+(it.startDate||'未提供日期')+' ['+it.id+']',path=n3Path('trips',it.id);
+        if(i<0){outTrips.push(it);newTrips++;addTree(it,path,name,'旅程基本資料','新增','新增整趟');}
+        else outTrips[i]=merge(outTrips[i],it,path,name,'旅程基本資料');
+      }
+      result.trips=outTrips;
+      if(Array.isArray(src.sheets))result.sheets=merge(result.sheets||[],src.sheets,'sheets','共用比價表','sheets');
+      if(mode==='restore'){
+        const restored=overwriteBackup(src);
+        if(!restored)throw new Error('純記帳行程有同一筆支出的內容衝突，無法完整還原。');
+        const root={...createInitialState(),...restored,n3Settings:n3Copy(local.n3Settings||{})};
+        if(!root.trips.some(t=>t.id===root.activeTripId))root.activeTripId=root.trips[0]?.id||'';
+        rows.length=0;
+        function diffRestore(a,b,path,trip,block){
+          if(Array.isArray(a)||Array.isArray(b)){
+            const aa=Array.isArray(a)?a:[],bb=Array.isArray(b)?b:[];
+            const ids=new Set([...aa,...bb].filter(n3Obj).map(x=>x.id));
+            ids.forEach(id=>diffRestore(aa.find(x=>x?.id===id),bb.find(x=>x?.id===id),n3Path(path,id),trip,block));return;
+          }
+          if(!n3Obj(a)&&!n3Obj(b))return;
+          if(!a){addTree(b,path,trip,block,'新增','完整還原新增');return;}
+          if(!b){addTree(a,path,trip,block,'移除','完整還原會移除此本地紀錄（非智慧合併）');return;}
+          if(a.id||b.id){const diffs=n3OwnDiff(a,b);rows.push({path,trip,block,label:labelOf(b,path),status:diffs.length?'變更':'相同',why:diffs.length?'完整還原以檔案為主':'相同',diffs,tripRoot:block==='旅程基本資料',file:('dataUrl'in a||'mimeType'in a||'dataUrl'in b||'mimeType'in b),attachment:n3Attachment(a,b),localTime:a.modifiedAt,incomingTime:b.modifiedAt});}
+          for(const k of new Set([...Object.keys(a),...Object.keys(b)])){if(n3Tech.has(k)||n3View.has(k))continue;diffRestore(a[k],b[k],n3Path(path,k),trip,block==='旅程基本資料'?k:block);}
+        }
+        const ids=new Set([...local.trips,...root.trips].map(x=>x.id));
+        ids.forEach(id=>{const a=local.trips.find(x=>x.id===id),b=root.trips.find(x=>x.id===id);diffRestore(a,b,n3Path('trips',id),(b?.name||a?.name||'未命名行程')+' ['+id+']','旅程基本資料');});
+        diffRestore(local.sheets,root.sheets,'sheets','共用比價表','sheets');
+        const settingsDiffs=['theme','bottomTabs','activeTripId','compareTripId','activeSheetId'].filter(k=>JSON.stringify(local[k])!==JSON.stringify(root[k])).map(k=>({key:k,local:n3SummaryValue(local[k],k),incoming:n3SummaryValue(root[k],k)}));
+        if(settingsDiffs.length)rows.push({path:'root/settings',trip:'全域設定',block:'完整還原設定',label:'主題與導覽設定',status:'變更',why:'完整還原以檔案為主',diffs:settingsDiffs});
+        return {state:root,rows,matches,warnings,newTrips:root.trips.filter(x=>!local.trips.some(y=>y.id===x.id)).length};
+      }
+      if(!result.trips.some(x=>x.id===result.activeTripId))result.activeTripId=result.trips[0]?.id||'';
+      return {state:result,rows,matches,warnings,newTrips};
+    }
+    function n3Counts(rows) {
+      const r=rows.filter(x=>!(x.tripRoot&&x.status==='新增'));return {added:r.filter(x=>x.status==='新增').length,updated:r.filter(x=>x.status==='變更').length,skipped:r.filter(x=>x.status==='相同'||x.status==='略過').length,same:r.filter(x=>x.why==='相同').length,older:r.filter(x=>x.why.startsWith('檔案較舊')).length,conflicts:r.filter(x=>x.conflict&&x.choice!=='file').length,removed:r.filter(x=>x.status==='移除').length};
+    }
+    async function n3ReadFile(file,mode='merge',recovery=false){
+      if(!file)return;const seq=++n3Sequence;
+      try{const text=await file.text();if(seq!==n3Sequence)return;const parsed=n3Parse(text);n3Preview={...parsed,file:{name:file.name,size:file.size},mapping:{},choices:{},mode,base:JSON.stringify(appState),recovery:recovery||loadFailed,busy:false};syncPending={name:file.name,text};n3DrawPreview();}
+      catch(err){if(seq===n3Sequence){n3Preview=null;const p=n3Layer('匯入未套用','<p role="alert">'+escapeHtml(err.message||'檔案無法讀取')+'</p><button type="button" data-n3-close>關閉</button>');p.querySelector('button').onclick=()=>document.getElementById('n3-layer')?.remove();}}
+    }
+    function n3DrawPreview(message='') {
+      const p=n3Preview;if(!p)return;const e=escapeHtml,meta=n3FileMeta(p.state,p.file);let built=null,error='';
+      try{if(!p.recovery&&!loadFailed)built=n3Build(appState,p.state,p.mapping,p.choices,p.mode);}catch(err){error=err.message;}
+      p.built=built;
+      const counts=built?n3Counts(built.rows):null;
+      const group=new Map();for(const row of built?.rows||[]){const key=row.trip+' / '+row.block;if(!group.has(key))group.set(key,[]);group.get(key).push(row);}
+      let html='<p role="status">'+e(message)+'</p><dl><dt>檔名／大小</dt><dd>'+e(meta.name)+' ／ '+e(meta.size==null?'未提供':formatBytes(meta.size))+'</dd><dt>匯出者（自填、非身分驗證）</dt><dd>'+e(meta.exporter)+'</dd><dt>匯出時間（本地時間與時區）</dt><dd>'+e(meta.time)+'</dd><dt>版本／旅程數</dt><dd>'+e(meta.version)+' ／ '+meta.trips+'</dd></dl><p>richHtml 已淨化 '+p.cleaned+' 處；尚未套用、尚未建立快照。缺修改時間：歷史時間未知。</p>';
+      if(p.warnings.length)html+='<details><summary>時間警告 '+p.warnings.length+' 筆</summary><ul>'+p.warnings.map(x=>'<li>'+e(x)+'</li>').join('')+'</ul></details>';
+      html+='<label>模式 <select data-n3-mode '+(p.busy?'disabled':'')+'><option value="merge" '+(p.mode==='merge'?'selected':'')+'>智慧合併（永不刪除本地紀錄）</option><option value="restore" '+(p.mode==='restore'?'selected':'')+'>完整還原（以檔案為主，可能移除本地紀錄）</option></select></label>';
+      if(p.recovery||loadFailed){html+='<p role="alert">本地資料未讀取，無法比較。確認套用已停用；待資料庫讀取恢復後，重新選檔預覽才可套用。</p><details open><summary>檔案內容預覽</summary>'+p.state.trips.map(x=>'<details><summary>'+e(x.name||'未命名行程')+' ／ '+e(x.startDate||'未提供日期')+' ／ '+e(x.id)+'</summary><pre>'+e(n3SummaryValue(x,'trip'))+'</pre></details>').join('')+'</details>';}
+      if(error)html+='<p role="alert">'+e(error)+'</p>';
+      if(built){
+        for(const m of built.matches){html+='<label style="display:block;margin:10px 0">同名同日：'+e(m.name)+' '+e(m.date)+'<select data-n3-match="'+e(m.id)+'"><option value="">各自保留（預設）</option>'+m.candidates.map(c=>'<option value="'+e(c.id)+'" '+(p.mapping[m.id]===c.id?'selected':'')+'>視為同一趟合併：'+e(c.name||'未命名')+' ['+e(c.id)+']</option>').join('')+'</select></label>';}
+        html+='<p>新增整趟 '+built.newTrips+' 趟；獨立紀錄：新增 '+counts.added+'、變更 '+counts.updated+'、相同 '+counts.same+'。略過 '+counts.skipped+'（相同 '+counts.same+'／檔案較舊 '+counts.older+'／未解衝突 '+counts.conflicts+'）。'+(p.mode==='restore'?'完整還原另會移除 '+counts.removed+' 筆。':'')+'</p><p>旅程基本資料視為獨立紀錄；新增整趟的旅程本體不再重複計入新增筆數；缺欄位不等於清空，缺紀錄不等於刪除。共用比價表亦列於下方。</p>';
+        for(const [key,rows]of group){html+='<details open><summary>'+e(key)+'：新增 '+rows.filter(x=>x.status==='新增').length+'／變更 '+rows.filter(x=>x.status==='變更').length+'／相同 '+rows.filter(x=>x.status==='相同').length+'</summary>';
+          for(const row of rows){html+='<div style="border:1px solid #aaa;margin:8px 0;padding:8px"><strong>'+e(row.status+'｜'+row.label)+'</strong><p>'+e(row.why)+'</p>';
+            if(row.file){const f=row.attachment;html+='<p>本機附件：'+e(f.local)+'<br>檔案附件：'+e(f.incoming)+'<br>是否變更：'+e(f.changed?'有變更':'相同')+'</p>';}else if(row.diffs.length){html+='<details><summary>欄位差異 '+row.diffs.length+' 項</summary><p>本機時間：'+e(row.localTime?n3TimeLabel(row.localTime):'無')+' ／ 檔案時間：'+e(row.incomingTime?n3TimeLabel(row.incomingTime):'無')+'</p><table style="width:100%;table-layout:fixed"><thead><tr><th>欄位</th><th>本機</th><th>檔案</th></tr></thead><tbody>'+row.diffs.map(d=>'<tr><td>'+e(d.key)+'</td><td style="white-space:pre-wrap">'+e(d.local)+'</td><td style="white-space:pre-wrap">'+e(d.incoming)+(d.missing?'（合併保留本地）':'')+'</td></tr>').join('')+'</tbody></table></details>';}
+            if(row.conflict)html+='<label>衝突處理<select data-n3-choice="'+e(row.path)+'"><option value="local" '+(row.choice!=='file'?'selected':'')+'>保留本地（預設）</option><option value="file" '+(row.choice==='file'?'selected':'')+'>明確選用檔案版</option></select></label>';
+            html+='</div>';
+          }html+='</details>';
+        }
+      }
+      html+='<p data-n3-status role="status"></p><button type="button" data-n3-confirm '+(!built||error||p.recovery||loadFailed||p.busy?'disabled':'')+'>確認'+(p.mode==='restore'?'完整還原':'合併')+'</button> <button type="button" data-n3-cancel '+(p.busy?'disabled':'')+'>取消（不變更資料）</button>';
+      const panel=n3Layer('JSON 匯入預覽 — 尚未套用',html);
+      panel.querySelector('[data-n3-mode]').onchange=ev=>{p.mode=ev.target.value;n3DrawPreview();};
+      panel.querySelectorAll('[data-n3-match]').forEach(el=>el.onchange=()=>{p.mapping[el.dataset.n3Match]=el.value;p.choices={};n3DrawPreview();});
+      panel.querySelectorAll('[data-n3-choice]').forEach(el=>el.onchange=()=>{p.choices[el.dataset.n3Choice]=el.value;n3DrawPreview();});
+      panel.querySelector('[data-n3-cancel]').onclick=()=>{if(p.busy)return;n3Sequence++;n3Preview=null;syncPending=null;document.getElementById('n3-layer')?.remove();};
+      panel.querySelector('[data-n3-confirm]').onclick=n3Apply;
+      if(p.busy)panel.querySelectorAll('input,select,button').forEach(el=>el.disabled=true);
+    }
+    async function n3Apply(){
+      const p=n3Preview;if(!p||p.busy||p.recovery||loadFailed||!p.built)return;
+      flushActiveRichEditors();
+      if(JSON.stringify(appState)!==p.base){p.base=JSON.stringify(appState);p.choices={};n3DrawPreview('本地資料已變更，已重新計算；請重新檢查後確認。');return;}
+      let built;try{built=n3Build(appState,p.state,p.mapping,p.choices,p.mode);}catch(err){n3DrawPreview(err.message);return;}
+      if(n3OperationalSig(built.state,p.mode==='restore')===n3OperationalSig(appState,p.mode==='restore')){n3Preview=null;syncPending=null;document.getElementById('n3-layer')?.remove();notify('無變更：未新增快照、未套用資料');return;}
+      p.busy=true;n3DrawPreview('正在儲存合併前保護副本…');
+      if(!await protectSnapshot(p.mode==='restore'?'N3 完整還原前保護副本':'N3 智慧合併前保護副本')){p.busy=false;n3DrawPreview('保護副本未成功或本地已變更，零套用。請重新確認。');return;}
+      if(JSON.stringify(appState)!==p.base){p.busy=false;p.base=JSON.stringify(appState);n3DrawPreview('本地資料已變更，已取消套用，請重新確認。');return;}
+      try{n3Importing=true;commitState(built.state,true);}finally{n3Importing=false;}
+      const c=n3Counts(built.rows);syncMsg='合併完成：新增 '+c.added+'、更新 '+c.updated+'、略過 '+c.skipped+'（相同 '+c.same+'／檔案較舊 '+c.older+'／未解衝突 '+c.conflicts+'）；新增旅程 '+built.newTrips+' 趟。';
+      if(p.mode==='restore')syncMsg='完整還原完成：新增 '+c.added+'、更新 '+c.updated+'、相同 '+c.same+'、移除 '+c.removed+'；快照已儲存。';
+      const ok=await saveQueue;n3Preview=null;syncPending=null;showExportModal=false;document.getElementById('n3-layer')?.remove();renderApp();notify(ok?syncMsg:'套用後儲存失敗：畫面資料仍在，請立即匯出 JSON；可用保護副本還原。');
+    }
+    function n3PickMode(mode){
+      if(n3Preview){n3Preview.mode=mode;n3DrawPreview();return;}
+      if(syncPending?.text){try{const parsed=n3Parse(syncPending.text);n3Preview={...parsed,file:{name:syncPending.name,size:new Blob([syncPending.text]).size},mapping:{},choices:{},mode,base:JSON.stringify(appState),recovery:loadFailed,busy:false};n3DrawPreview();}catch(err){notify(err.message);}return;}
+      const input=document.createElement('input');input.type='file';input.accept='.json,application/json';input.onchange=()=>n3ReadFile(input.files[0],mode,loadFailed);input.click();
+    }
+    function n3JumpSection(sk){
+      if(!SECTION_META[sk])return;flushActiveRichEditors();activePage='overview';drawerOpen=false;
+      const trip=getActiveTrip();if(trip.collapsedSections?.[sk])commitState({...appState,trips:appState.trips.map(t=>t.id===trip.id?{...t,collapsedSections:{...t.collapsedSections,[sk]:false}}:t)},true);
+      renderApp();requestAnimationFrame(()=>requestAnimationFrame(()=>{const el=document.getElementById('sec-'+sk);if(el){el.style.scrollMarginTop='90px';el.scrollIntoView({behavior:'smooth',block:'start'});el.tabIndex=-1;el.focus({preventScroll:true});}}));
+    }
+
+    function n3OperationalSig(v,includeView=false){
+      const walk=x=>Array.isArray(x)?x.map(walk):n3Obj(x)?Object.fromEntries(Object.keys(x).sort().filter(k=>!['modifiedAt','exportMeta','n3Migration'].includes(k)&&(includeView||!n3View.has(k))).map(k=>[k,walk(x[k])])):x;
+      return JSON.stringify(walk(v));
+    }
+    function n3Deduplicate(v,path='備份'){
+      if(Array.isArray(v)){
+        const ids=new Map(), result=[];
+        for(const x of v){if(n3Obj(x)&&x.id){if(ids.has(x.id)){if(n3Sig(ids.get(x.id))!==n3Sig(x))throw new Error(path+' 有同 id 不同內容的重複紀錄；無法無損解析，未套用');continue;}ids.set(x.id,x);}n3Deduplicate(x,path);result.push(x);}
+        v.splice(0,v.length,...result);
+      }else if(n3Obj(v)){for(const [k,x]of Object.entries(v)){if(k!=='exportMeta')n3Deduplicate(x,path+'/'+k);}}
+      return v;
+    }
+
+    function n3Attachment(a,b){const label=x=>!x?'無':String(x.name||'未提供名稱')+' ／ '+(Number.isFinite(x.size)?formatBytes(x.size):'大小未提供');return {local:label(a),incoming:label(b),changed:n3Sig(a)!==n3Sig(b)};}
 
     /* ========================================================================
      * 10. 啟動流程：載入 IndexedDB 獨立資料並請求永久持久化儲存
