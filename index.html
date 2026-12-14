@@ -1706,7 +1706,18 @@ button:not(:disabled),[role="button"]:not(:disabled) {
     .wheel-item{height:40px;line-height:40px;scroll-snap-align:center;font-weight:800;font-size:1.15rem;font-variant-numeric:tabular-nums}
     .wheel-band{position:absolute;left:6px;right:6px;top:80px;height:40px;border-radius:12px;pointer-events:none}
   </style>
-<style>[data-n2-today]{outline:3px solid #dc2626!important;outline-offset:-3px;font-weight:900!important;text-decoration:underline;text-underline-offset:4px} #f9-undo{bottom:calc(100px + env(safe-area-inset-bottom,0px))!important;max-width:calc(100% - 24px);z-index:100001!important}.n2-rates{border:1px solid currentColor;border-radius:12px;padding:12px;margin:8px 0;font-size:12px}.n2-rates input{width:100%;min-width:0;padding:5px;background:transparent;border:1px solid #999;border-radius:6px}.n2-rates table{width:100%;table-layout:fixed}.n2-rates td{padding:4px;overflow-wrap:anywhere}.n2-rates a{font-size:10px;opacity:.7;text-decoration:underline}.n2-native{display:block;font-size:13px}.n2-reference{font-size:11px;opacity:.75}</style><style> [data-n3-score-price] input{padding:5px!important;min-width:0;font-size:16px;min-height:34px} #n3-layer button{border:1px solid #888;border-radius:8px;padding:8px 12px;margin:4px 2px} #n3-layer select{max-width:100%;border:1px solid #888;padding:7px} #n3-layer [disabled]{opacity:.5} #n3-layer th,#n3-layer td{border:1px solid #ccc;padding:5px;vertical-align:top;overflow-wrap:anywhere} #n3-layer pre{white-space:pre-wrap;overflow-wrap:anywhere}</style></head>
+<style>[data-n2-today]{outline:3px solid #dc2626!important;outline-offset:-3px;font-weight:900!important;text-decoration:underline;text-underline-offset:4px} #f9-undo{bottom:calc(100px + env(safe-area-inset-bottom,0px))!important;max-width:calc(100% - 24px);z-index:100001!important}.n2-rates{border:1px solid currentColor;border-radius:12px;padding:12px;margin:8px 0;font-size:12px}.n2-rates input{width:100%;min-width:0;padding:5px;background:transparent;border:1px solid #999;border-radius:6px}.n2-rates table{width:100%;table-layout:fixed}.n2-rates td{padding:4px;overflow-wrap:anywhere}.n2-rates a{font-size:10px;opacity:.7;text-decoration:underline}.n2-native{display:block;font-size:13px}.n2-reference{font-size:11px;opacity:.75}</style><style> [data-n3-score-price] input{padding:5px!important;min-width:0;font-size:16px;min-height:34px} #n3-layer button{border:1px solid #888;border-radius:8px;padding:8px 12px;margin:4px 2px} #n3-layer select{max-width:100%;border:1px solid #888;padding:7px} #n3-layer [disabled]{opacity:.5} #n3-layer th,#n3-layer td{border:1px solid #ccc;padding:5px;vertical-align:top;overflow-wrap:anywhere} #n3-layer pre{white-space:pre-wrap;overflow-wrap:anywhere}</style><style id="n26-compact">/* N26 compact controls: presentation only; no schema/storage changes. */
+:where(.drag-handle,.cursor-pointer,[data-drag-start-scope],.rich-check-box,button,a[href],summary,[role="button"],[data-action],select,input[type="file"],input[type="color"],label:has(>input[type="checkbox"]),label:has(>input[type="radio"]),label:has(>input[type="file"])){border:1px solid currentColor;border-radius:6px;}
+:where(button,a[href],summary,[role="button"]){padding:3px 7px;}
+:where(button,a[href],summary,[role="button"],select):focus-visible{outline:2px solid #2563eb;outline-offset:2px;}
+a.n26-link{display:inline-block;white-space:nowrap;margin:2px 3px 2px 0;text-decoration:none;}
+.n26-form> :not([hidden])~ :not([hidden]){margin-block:0!important;}
+.n26-form input:not([type="checkbox"]),.n26-form select{min-width:0;min-height:34px;padding:5px!important;font-size:16px;box-sizing:border-box;}
+.n26-form summary{display:inline-block;cursor:pointer;list-style:none;}
+.n26-upload>label:not([data-n2-upload]){display:inline-flex;align-items:center;gap:4px;margin-left:6px;}
+.n26-upload>p,.n26-upload-help{font-size:11px;line-height:1.3;}
+.n26-form> :not([hidden]){margin-block:0!important}.n26-form{display:flex;flex-wrap:wrap;gap:6px}.n26-form>div,.n26-form>details,.n26-form>p{flex-basis:100%;min-width:0}.n26-media-row{display:flex;align-items:start;gap:6px}.n26-media-row>label{white-space:nowrap;padding:4px}.n26-upload{flex:1;min-width:0}.n26-upload>label:not([data-n2-upload]){margin-left:0}.n26-upload select{font-size:12px;min-height:28px}.n26-upload>:not([hidden]){margin-block:0!important}.n26-upload-help{display:block}.n26-form>button{align-self:center}.n26-form [data-n1-action="save"]{padding:6px 8px!important}@media print{h3>[data-action="toggle-collapse"]{display:inline!important;border:0;padding:0}}</style>
+</head>
 <body>
   <div id="root"></div>
 
@@ -1722,7 +1733,7 @@ button:not(:disabled),[role="button"]:not(:disabled) {
           bar.style.cssText = 'position:fixed;top:8px;left:12px;right:12px;z-index:120000;padding:12px;border:2px solid #2563eb;border-radius:12px;background:#fff;color:#111;font-size:14px';
           bar.append(document.createTextNode('發現新版。請先儲存目前編輯，再重新整理以使用新版。 '));
           const reload = document.createElement('button');
-          reload.type = 'button'; reload.textContent = '重新整理'; reload.onclick = () => location.reload();
+          reload.style.cssText='border:1px solid #1d4ed8;border-radius:8px;padding:6px 10px;background:#2563eb;color:white'; reload.type = 'button'; reload.textContent = '重新整理'; reload.onclick = () => location.reload();
           const later = document.createElement('button');
           later.type = 'button'; later.textContent = '稍後'; later.style.marginLeft = '16px'; later.onclick = () => bar.remove();
           bar.append(reload, later); document.body.append(bar);
@@ -6701,7 +6712,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
                             <span data-drag-start-scope="section" data-drag-start-idx="${fullIdx}"
                               class="drag-handle px-1 py-0.5 text-sm opacity-70 hover:opacity-100"
                               style="color:${tokens.mute}">⋮⋮</span>
-                            <h3 class="font-extrabold text-sm truncate">${meta?.icon} ${escapeHtml(meta?.title)}</h3>
+                            <h3 class="font-extrabold text-sm truncate"><button type="button" data-action="toggle-collapse" data-sec-key="${secKey}" aria-expanded="${!collapsed}">${meta?.icon} ${escapeHtml(meta?.title)}</button></h3>
                           </div>
                           <button type="button" data-action="toggle-collapse" data-sec-key="${secKey}"
                             class="px-2.5 py-1 rounded-xl border text-[11px] font-bold shrink-0"
@@ -6940,16 +6951,16 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
                   </div>
 
                   <div class="space-y-1 pt-2 border-t" style="border-color:${tokens.line}">
-                    <div class="text-[11px] font-bold opacity-60 px-1">區塊排序目錄（跟隨總覽排序）</div>
+                    <div class="text-[11px] font-bold opacity-60 px-1">區塊排序目錄（跟隨總覽排序）</div><div class="flex gap-2"><button type="button" data-action="n26-sections-all" data-collapsed="false">全選</button><button type="button" data-action="n26-sections-all" data-collapsed="true">全收起</button></div>
                     ${orderedSections
                       .map((sk, idx) => {
                         const m = SECTION_META[sk];
                         return `
-                          <button type="button" data-action="n3-go-section" data-sec-key="${sk}"
+                          <div class="flex items-center gap-2"><input type="checkbox" data-action="toggle-collapse" data-sec-key="${sk}" aria-label="顯示 ${escapeHtml(m?.title)}" ${trip.collapsedSections?.[sk] ? "" : "checked"}><button type="button" data-action="n3-go-section" data-sec-key="${sk}"
                             class="w-full px-2.5 py-1.5 rounded-lg flex items-center gap-2 text-left">
                             <span class="font-mono text-[10px] opacity-60">${idx + 1}.</span>
                             <span class="truncate">${m?.icon} ${escapeHtml(m?.title)}</span>
-                          </button>
+                          </button></div>
                         `;
                       })
                       .join("")}
@@ -7596,6 +7607,12 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
           renderApp();
           break;
 
+        case "n26-sections-all": {
+          flushActiveRichEditors();
+          const collapsed = actionEl.getAttribute("data-collapsed") === "true";
+          updateActiveTrip(t => ({...t, collapsedSections: Object.fromEntries(getOrderedSections(t).map(sk => [sk,collapsed]))}));
+          break;
+        }
         case "n3-go-section": { n3JumpSection(actionEl.getAttribute("data-sec-key")); break; }
         case "go-page": {
           flushActiveRichEditors();
@@ -9510,7 +9527,18 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
     }
     function n1Blank() { return {category:'必買',name:'',place:'',mapUrl:'',image:'',rating:'',estimatedPrice:'',estimatedCurrency:'',notes:'',bought:false}; }
     let n1D = n1Blank(), n1Trip = null, n1File = null, n1Candidate = null, n1Level = 'balanced', n1Error = '', n1Seq = 0, n1Busy = false;
-    function n1Reset() { n1Seq++; n1D=n1Blank(); n1File=null; n1Candidate=null; n1Busy=false; n1Error=''; }
+    let n26NotesOpen = false;
+    function n1Reset() { n26NotesOpen=false; n1Seq++; n1D=n1Blank(); n1File=null; n1Candidate=null; n1Busy=false; n1Error=''; }
+    function n26NoteLinks(value) {
+      return String(value).split(/(https?:\/\/[^\s<>"']+)/gi).map((part,i)=>{
+        if(i%2===0)return escapeHtml(part);
+        const tail=part.match(/[.,!?:;，。！？；：、）】》]+$/)?.[0]||'';
+        const raw=tail?part.slice(0,-tail.length):part;
+        const url=n1SafeUrl(raw);
+        return url?'<a class="n26-link" href="'+escapeHtml(url)+'" target="_blank" rel="noopener noreferrer" aria-label="開啟連結：'+escapeHtml(raw)+'">🔗 連結</a>'+escapeHtml(tail):escapeHtml(part);
+      }).join('');
+    }
+    document.addEventListener('toggle',event=>{if(event.target.matches?.('[data-n26-notes]'))n26NotesOpen=event.target.open;},true);
     function n1SafeUrl(v) { try { const u=new URL(v); return ['https:','http:'].includes(u.protocol) ? u.href : ''; } catch (_) { return ''; } }
     function n1Render(trip, tokens) {
       if(n1Trip !== trip.id) { n1Reset(); n1Trip=trip.id; }
@@ -9519,20 +9547,20 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
       const priceCurrency = n1D.estimatedCurrency || '';
       const priceDraft = {currency: priceCurrency, customCurrency: n1D.estimatedCustomCurrency || ''};
       const currencyField = '<label style="display:block;min-width:0">幣別<select data-n1-field="estimatedCurrency" style="display:block;width:100%;min-width:0;padding:8px;background:transparent;border:1px solid #999;border-radius:8px"><option value="" '+(!priceCurrency?'selected':'')+'>未指定</option>'+(priceCurrency?currencyOptionsHtml(priceDraft):currencyOptionsHtml(priceDraft).replaceAll('selected',''))+'</select></label>' + (priceCurrency && customCurrencySelected(priceDraft) ? '<label style="display:block">自訂幣別代碼<input data-n1-field="estimatedCustomCurrency" value="'+e(priceCurrency===CUSTOM_CURRENCY?priceDraft.customCurrency:priceCurrency)+'" autocomplete="off" autocapitalize="characters" spellcheck="false" style="width:100%;min-width:0;padding:8px;background:transparent;border:1px solid #999;border-radius:8px"></label>' : '');
-      return '<div class="space-y-3 text-xs" style="overflow-wrap:anywhere">' +
+      return '<div class="space-y-3 text-xs n26-form" style="overflow-wrap:anywhere">' +
         (n1Unknown.size ? '<p style="color:#b45309">未列入對應表的舊分類（已保留於備註）：'+e([...n1Unknown].join('、'))+'</p>' : '') +
-        '<div role="group" aria-label="推薦分類" class="flex gap-2">'+N1_CATS.map(c=>'<button type="button" data-n1-action="category" data-value="'+c+'" aria-pressed="'+(n1D.category===c)+'" style="padding:8px;border:2px solid '+(n1D.category===c?'#2563eb':'#999')+';border-radius:10px">'+c+'</button>').join('')+'</div>'+
-        '<div style="display:grid;grid-template-columns:minmax(0,1fr);gap:8px">'+field('name','名稱')+field('place','地點文字')+field('mapUrl','地圖連結（http / https）','url')+'</div><div data-n3-score-price style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;max-width:100%">'+field('rating','評分（0–5）','number','inputmode="decimal" min="0" max="5" step="0.1"')+'<div data-n25-price style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;min-width:0;align-items:start">'+field('estimatedPrice','預估價格','text','inputmode="decimal"')+'<div style="min-width:0">'+currencyField+'</div></div></div>'+
-        '<label style="display:block">備註<textarea data-n1-field="notes" style="width:100%;display:block;padding:8px;border:1px solid #999;background:transparent">'+e(n1D.notes)+'</textarea></label>'+
-        '<label><input type="checkbox" data-n1-field="bought" '+(n1D.bought?'checked':'')+'> 已完成</label>'+
-        '<div class="space-y-2"><label style="display:block;border:2px dashed currentColor;padding:18px;text-align:center;border-radius:12px;cursor:pointer" tabindex="0" role="button" data-n2-upload>＋ 上傳圖片<input type="file" accept="image/*" data-n1-file style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden"></label><p>先選檔預覽，不會立即存入；請確認壓縮後再儲存。</p><label>壓縮程度 <select data-n1-level style="color:#111"><option value="light" '+(n1Level==='light'?'selected':'')+'>輕度 / 1600px</option><option value="balanced" '+(n1Level==='balanced'?'selected':'')+'>建議 / 1280px</option><option value="strong" '+(n1Level==='strong'?'selected':'')+'>高度 / 960px</option></select></label><p>建議每張壓縮後不超過 350 KB；單張資料內容上限 350 KiB，儲存為 base64 約增加三分之一。</p>'+
+        '<div data-n26-name style="display:grid;grid-template-columns:90px minmax(0,1fr);gap:6px"><label>分類<select data-n1-field="category" style="display:block;width:100%;min-height:34px;background:transparent">'+N1_CATS.map(c=>'<option value="'+e(c)+'" '+(n1D.category===c?'selected':'')+'>'+e(c)+'</option>').join('')+'</select></label>'+field('name','名稱')+'</div>'+
+        '<div data-n3-score-price style="display:grid;grid-template-columns:minmax(0,0.8fr) minmax(0,2fr);gap:6px;max-width:100%">'+field('rating','評分（0–5）','number','inputmode="decimal" min="0" max="5" step="0.1"')+'<div data-n25-price style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;min-width:0;align-items:start">'+field('estimatedPrice','預估價格','text','inputmode="decimal"')+'<div style="min-width:0">'+currencyField+'</div></div></div>'+
+        '<div>'+field('place','地點文字')+'</div><details data-n26-notes '+(n26NotesOpen?'open':'')+'><summary>＋備註／連結</summary><div style="display:grid;gap:6px;padding-top:6px">'+field('mapUrl','地圖連結（http / https）','url')+'<label style="display:block">備註<textarea data-n1-field="notes" style="width:100%;display:block;padding:6px;border:1px solid #999;background:transparent">'+e(n1D.notes)+'</textarea></label></div></details>'+
+        '<div class="n26-media-row"><label><input type="checkbox" data-n1-field="bought" '+(n1D.bought?'checked':'')+'> 已完成</label>'+
+        '<div class="space-y-2 n26-upload"><label style="display:inline-flex;align-items:center;border:1px solid currentColor;padding:6px 8px;border-radius:8px;cursor:pointer" tabindex="0" role="button" data-n2-upload>＋ 上傳圖片<input type="file" accept="image/*" data-n1-file style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden"></label><label>壓縮程度 <select data-n1-level style="color:#111"><option value="light" '+(n1Level==='light'?'selected':'')+'>輕度 / 1600px</option><option value="balanced" '+(n1Level==='balanced'?'selected':'')+'>建議 / 1280px</option><option value="strong" '+(n1Level==='strong'?'selected':'')+'>高度 / 960px</option></select></label><details><summary>圖片說明</summary><p>先選檔預覽，不會立即存入；請確認壓縮後再儲存。建議每張壓縮後不超過 350 KB；單張資料內容上限 350 KiB，儲存為 base64 約增加三分之一。</p></details>'+
         (n1Busy?'<p role="status">正在瀏覽器端壓縮，尚未儲存…</p>':'')+
         (n1File?'<button type="button" data-n1-action="remove-image">捨棄待上傳圖片</button>':'')+
         (n1Candidate?'<div><p role="status">原始 '+formatBytes(n1File.size)+' → 建議壓縮後 '+formatBytes(n1Candidate.size)+'（'+n1Candidate.width+'×'+n1Candidate.height+'）</p><img alt="待確認壓縮圖片" style="max-width:240px;max-height:180px" src="'+n1Candidate.data+'"><button type="button" data-n1-action="accept-image">確認使用壓縮圖片</button></div>':'')+
-        (n1D.image?'<img alt="推薦圖片" style="max-width:240px;max-height:180px" src="'+e(n1D.image)+'"><button type="button" data-n1-action="remove-image">移除圖片</button>':'')+'</div>'+
+        (n1D.image?'<img alt="推薦圖片" style="max-width:240px;max-height:180px" src="'+e(n1D.image)+'"><button type="button" data-n1-action="remove-image">移除圖片</button>':'')+'</div></div>'+
         (n1Error?'<p role="alert" style="color:#dc2626;font-weight:800;font-size:13px;margin:6px 0">'+e(n1Error)+'</p>':'')+
         '<button type="button" data-n1-action="save" style="padding:10px;background:#2563eb;color:white;border-radius:10px">'+(n1D.id?'儲存':'＋ 加入推薦')+'</button> <button type="button" data-n1-action="cancel">取消 / 清空</button>'+
-        '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">'+(trip.shopping||[]).map(sp=>'<article class="p-3 rounded-xl border space-y-2"><label><input type="checkbox" data-action="toggle-shop" data-shop-id="'+e(sp.id)+'" '+(sp.bought?'checked':'')+'> <b>'+e(sp.category)+'</b> <span style="'+(sp.bought?'text-decoration:line-through':'')+'">'+e(sp.name)+'</span></label><p>'+e(sp.place||'')+'</p>'+(n1SafeUrl(sp.mapUrl)?'<a style="text-decoration:underline" href="'+e(n1SafeUrl(sp.mapUrl))+'" target="_blank" rel="noopener noreferrer">開啟地圖</a>':'')+(sp.image && /^data:image\/(jpeg|png|webp);base64,/.test(sp.image)?'<img loading="lazy" alt="'+e(sp.name)+'" style="max-width:100%;max-height:220px" src="'+e(sp.image)+'">':'')+'<p>評分：'+(sp.rating===''?'未填':e(Number(sp.rating).toFixed(1)))+' / 5 · 預估價格：'+e(sp.estimatedPrice === '' || sp.estimatedPrice == null ? '未填' : sp.estimatedPrice)+(sp.estimatedCurrency?' '+e(sp.estimatedCurrency):'')+'</p><p style="white-space:pre-wrap">'+e(sp.notes||'')+'</p><button type="button" data-n1-action="edit" data-id="'+e(sp.id)+'">編輯全部欄位</button> <button type="button" data-action="del-shop" data-shop-id="'+e(sp.id)+'" class="text-rose-500">刪除</button></article>').join('')+'</div></div>';
+        '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">'+(trip.shopping||[]).map(sp=>'<article class="p-3 rounded-xl border space-y-2"><label><input type="checkbox" data-action="toggle-shop" data-shop-id="'+e(sp.id)+'" '+(sp.bought?'checked':'')+'> <b>'+e(sp.category)+'</b> <span style="'+(sp.bought?'text-decoration:line-through':'')+'">'+e(sp.name)+'</span></label><p>'+e(sp.place||'')+'</p>'+(n1SafeUrl(sp.mapUrl)?'<a style="text-decoration:underline" href="'+e(n1SafeUrl(sp.mapUrl))+'" target="_blank" rel="noopener noreferrer">開啟地圖</a>':'')+(sp.image && /^data:image\/(jpeg|png|webp);base64,/.test(sp.image)?'<img loading="lazy" alt="'+e(sp.name)+'" style="max-width:100%;max-height:220px" src="'+e(sp.image)+'">':'')+'<p>評分：'+(sp.rating===''?'未填':e(Number(sp.rating).toFixed(1)))+' / 5 · 預估價格：'+e(sp.estimatedPrice === '' || sp.estimatedPrice == null ? '未填' : sp.estimatedPrice)+(sp.estimatedCurrency?' '+e(sp.estimatedCurrency):'')+'</p><p style="white-space:pre-wrap">'+n26NoteLinks(sp.notes||'')+'</p><button type="button" data-n1-action="edit" data-id="'+e(sp.id)+'">編輯全部欄位</button> <button type="button" data-action="del-shop" data-shop-id="'+e(sp.id)+'" class="text-rose-500">刪除</button></article>').join('')+'</div></div>';
     }
     async function n1Compress() {
       const seq=++n1Seq, file=n1File, tripId=n1Trip;
@@ -9600,7 +9628,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
 
 
     /* N3 — local-file candidate; export/import preview, stable record metadata. */
-    const N3_VERSION = 'trip-planner-v24-n3fix';
+    const N3_VERSION = 'trip-planner-v26-compact';
     const N3_UNKNOWN = '1970-01-01T00:00:00.000Z';
     const n3Tech = new Set(['id','modifiedAt','exportMeta','n3Migration','sourceIds']);
     const n3View = new Set(['collapsedSections','activeTripId','compareTripId','activeSheetId','theme','bottomTabs','n3Settings']);
