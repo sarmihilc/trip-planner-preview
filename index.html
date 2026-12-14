@@ -1712,7 +1712,33 @@ button:not(:disabled),[role="button"]:not(:disabled) {
 
   <script>
     if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-      window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+      window.addEventListener("load", () => {
+        let shown = false;
+        const promptUpdate = () => {
+          if (shown) return;
+          shown = true;
+          const bar = document.createElement('div');
+          bar.setAttribute('role', 'status');
+          bar.style.cssText = 'position:fixed;top:8px;left:12px;right:12px;z-index:120000;padding:12px;border:2px solid #2563eb;border-radius:12px;background:#fff;color:#111;font-size:14px';
+          bar.append(document.createTextNode('發現新版。請先儲存目前編輯，再重新整理以使用新版。 '));
+          const reload = document.createElement('button');
+          reload.type = 'button'; reload.textContent = '重新整理'; reload.onclick = () => location.reload();
+          const later = document.createElement('button');
+          later.type = 'button'; later.textContent = '稍後'; later.style.marginLeft = '16px'; later.onclick = () => bar.remove();
+          bar.append(reload, later); document.body.append(bar);
+        };
+        const hadController = !!navigator.serviceWorker.controller;
+        navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController) promptUpdate(); });
+        navigator.serviceWorker.register('sw.js').then(reg => {
+          if (reg.waiting && hadController) promptUpdate();
+          reg.addEventListener('updatefound', () => {
+            const worker = reg.installing;
+            worker?.addEventListener('statechange', () => {
+              if (worker.state === 'installed' && hadController) promptUpdate();
+            });
+          });
+        }).catch(() => {});
+      });
     }
   </script>
 
@@ -2704,7 +2730,14 @@ button:not(:disabled),[role="button"]:not(:disabled) {
             if (val.some(x => textArrays.has(key) ? typeof x !== 'string' : !x || typeof x !== 'object' || Array.isArray(x))) throw new Error('bad member');
           }
           if (key === 'daysCount' && (!Number.isInteger(val) || val < 1)) throw new Error('bad days');
-          if (val && typeof val === 'object') visit(val, depth + 1);
+          if (key === 'collapsedSections' || key === 'settledTransfers') {
+            if (Object.entries(val).some(([k,v]) => ['__proto__','constructor','prototype'].includes(k) || typeof v !== 'boolean')) throw new Error('bad boolean map');
+          } else if (key === 'sectionExtras') {
+            for (const [k,v] of Object.entries(val)) {
+              if (['__proto__','constructor','prototype'].includes(k) || !v || typeof v !== 'object' || Array.isArray(v)) throw new Error('bad section extras');
+              visit(v, depth + 1);
+            }
+          } else if (val && typeof val === 'object') visit(val, depth + 1);
         }
       }
       if (state.trips.some(t => !t || typeof t !== 'object' || Array.isArray(t) || (t.id !== undefined && (typeof t.id !== 'string' || !t.id)) || !Array.isArray(t.days) || !Number.isInteger(t.daysCount))) throw new Error('bad trip');
@@ -9475,7 +9508,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
       if (!appState || !Array.isArray(appState.trips)) return;
       appState.trips.forEach(t => { if(Array.isArray(t.shopping)) t.shopping = t.shopping.map(n1Item); });
     }
-    function n1Blank() { return {category:'必買',name:'',place:'',mapUrl:'',image:'',rating:'',estimatedPrice:'',notes:'',bought:false}; }
+    function n1Blank() { return {category:'必買',name:'',place:'',mapUrl:'',image:'',rating:'',estimatedPrice:'',estimatedCurrency:'',notes:'',bought:false}; }
     let n1D = n1Blank(), n1Trip = null, n1File = null, n1Candidate = null, n1Level = 'balanced', n1Error = '', n1Seq = 0, n1Busy = false;
     function n1Reset() { n1Seq++; n1D=n1Blank(); n1File=null; n1Candidate=null; n1Busy=false; n1Error=''; }
     function n1SafeUrl(v) { try { const u=new URL(v); return ['https:','http:'].includes(u.protocol) ? u.href : ''; } catch (_) { return ''; } }
@@ -9483,10 +9516,13 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
       if(n1Trip !== trip.id) { n1Reset(); n1Trip=trip.id; }
       const e=escapeHtml;
       const field=(key,label,type='text',extra='') => '<label style="display:block">'+label+'<input style="display:block;width:100%;padding:8px;border:1px solid #999;border-radius:8px;background:transparent" data-n1-field="'+key+'" type="'+type+'" value="'+e(n1D[key])+'" '+extra+'></label>';
+      const priceCurrency = n1D.estimatedCurrency || '';
+      const priceDraft = {currency: priceCurrency, customCurrency: n1D.estimatedCustomCurrency || ''};
+      const currencyField = '<label style="display:block;min-width:0">幣別<select data-n1-field="estimatedCurrency" style="display:block;width:100%;min-width:0;padding:8px;background:transparent;border:1px solid #999;border-radius:8px"><option value="" '+(!priceCurrency?'selected':'')+'>未指定</option>'+(priceCurrency?currencyOptionsHtml(priceDraft):currencyOptionsHtml(priceDraft).replaceAll('selected',''))+'</select></label>' + (priceCurrency && customCurrencySelected(priceDraft) ? '<label style="display:block">自訂幣別代碼<input data-n1-field="estimatedCustomCurrency" value="'+e(priceCurrency===CUSTOM_CURRENCY?priceDraft.customCurrency:priceCurrency)+'" autocomplete="off" autocapitalize="characters" spellcheck="false" style="width:100%;min-width:0;padding:8px;background:transparent;border:1px solid #999;border-radius:8px"></label>' : '');
       return '<div class="space-y-3 text-xs" style="overflow-wrap:anywhere">' +
         (n1Unknown.size ? '<p style="color:#b45309">未列入對應表的舊分類（已保留於備註）：'+e([...n1Unknown].join('、'))+'</p>' : '') +
         '<div role="group" aria-label="推薦分類" class="flex gap-2">'+N1_CATS.map(c=>'<button type="button" data-n1-action="category" data-value="'+c+'" aria-pressed="'+(n1D.category===c)+'" style="padding:8px;border:2px solid '+(n1D.category===c?'#2563eb':'#999')+';border-radius:10px">'+c+'</button>').join('')+'</div>'+
-        '<div style="display:grid;grid-template-columns:minmax(0,1fr);gap:8px">'+field('name','名稱')+field('place','地點文字')+field('mapUrl','地圖連結（http / https）','url')+'</div><div data-n3-score-price style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;max-width:100%">'+field('rating','評分（0–5）','number','inputmode="decimal" min="0" max="5" step="0.1"')+field('estimatedPrice','預估價格','text','inputmode="decimal"')+'</div>'+
+        '<div style="display:grid;grid-template-columns:minmax(0,1fr);gap:8px">'+field('name','名稱')+field('place','地點文字')+field('mapUrl','地圖連結（http / https）','url')+'</div><div data-n3-score-price style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;max-width:100%">'+field('rating','評分（0–5）','number','inputmode="decimal" min="0" max="5" step="0.1"')+'<div style="min-width:0">'+field('estimatedPrice','預估價格','text','inputmode="decimal"')+currencyField+'</div></div>'+
         '<label style="display:block">備註<textarea data-n1-field="notes" style="width:100%;display:block;padding:8px;border:1px solid #999;background:transparent">'+e(n1D.notes)+'</textarea></label>'+
         '<label><input type="checkbox" data-n1-field="bought" '+(n1D.bought?'checked':'')+'> 已完成</label>'+
         '<div class="space-y-2"><label style="display:block;border:2px dashed currentColor;padding:18px;text-align:center;border-radius:12px;cursor:pointer" tabindex="0" role="button" data-n2-upload>＋ 上傳圖片<input type="file" accept="image/*" data-n1-file style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden"></label><p>先選檔預覽，不會立即存入；請確認壓縮後再儲存。</p><label>壓縮程度 <select data-n1-level style="color:#111"><option value="light" '+(n1Level==='light'?'selected':'')+'>輕度 / 1600px</option><option value="balanced" '+(n1Level==='balanced'?'selected':'')+'>建議 / 1280px</option><option value="strong" '+(n1Level==='strong'?'selected':'')+'>高度 / 960px</option></select></label><p>建議每張壓縮後不超過 350 KB；單張資料內容上限 350 KiB，儲存為 base64 約增加三分之一。</p>'+
@@ -9496,7 +9532,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
         (n1D.image?'<img alt="推薦圖片" style="max-width:240px;max-height:180px" src="'+e(n1D.image)+'"><button type="button" data-n1-action="remove-image">移除圖片</button>':'')+'</div>'+
         (n1Error?'<p role="alert" style="color:#dc2626;font-weight:800;font-size:13px;margin:6px 0">'+e(n1Error)+'</p>':'')+
         '<button type="button" data-n1-action="save" style="padding:10px;background:#2563eb;color:white;border-radius:10px">'+(n1D.id?'儲存':'＋ 加入推薦')+'</button> <button type="button" data-n1-action="cancel">取消 / 清空</button>'+
-        '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">'+(trip.shopping||[]).map(sp=>'<article class="p-3 rounded-xl border space-y-2"><label><input type="checkbox" data-action="toggle-shop" data-shop-id="'+e(sp.id)+'" '+(sp.bought?'checked':'')+'> <b>'+e(sp.category)+'</b> <span style="'+(sp.bought?'text-decoration:line-through':'')+'">'+e(sp.name)+'</span></label><p>'+e(sp.place||'')+'</p>'+(n1SafeUrl(sp.mapUrl)?'<a style="text-decoration:underline" href="'+e(n1SafeUrl(sp.mapUrl))+'" target="_blank" rel="noopener noreferrer">開啟地圖</a>':'')+(sp.image && /^data:image\/(jpeg|png|webp);base64,/.test(sp.image)?'<img loading="lazy" alt="'+e(sp.name)+'" style="max-width:100%;max-height:220px" src="'+e(sp.image)+'">':'')+'<p>評分：'+(sp.rating===''?'未填':e(Number(sp.rating).toFixed(1)))+' / 5 · 預估價格：'+e(sp.estimatedPrice||'未填')+'</p><p style="white-space:pre-wrap">'+e(sp.notes||'')+'</p><button type="button" data-n1-action="edit" data-id="'+e(sp.id)+'">編輯全部欄位</button> <button type="button" data-action="del-shop" data-shop-id="'+e(sp.id)+'" class="text-rose-500">刪除</button></article>').join('')+'</div></div>';
+        '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">'+(trip.shopping||[]).map(sp=>'<article class="p-3 rounded-xl border space-y-2"><label><input type="checkbox" data-action="toggle-shop" data-shop-id="'+e(sp.id)+'" '+(sp.bought?'checked':'')+'> <b>'+e(sp.category)+'</b> <span style="'+(sp.bought?'text-decoration:line-through':'')+'">'+e(sp.name)+'</span></label><p>'+e(sp.place||'')+'</p>'+(n1SafeUrl(sp.mapUrl)?'<a style="text-decoration:underline" href="'+e(n1SafeUrl(sp.mapUrl))+'" target="_blank" rel="noopener noreferrer">開啟地圖</a>':'')+(sp.image && /^data:image\/(jpeg|png|webp);base64,/.test(sp.image)?'<img loading="lazy" alt="'+e(sp.name)+'" style="max-width:100%;max-height:220px" src="'+e(sp.image)+'">':'')+'<p>評分：'+(sp.rating===''?'未填':e(Number(sp.rating).toFixed(1)))+' / 5 · 預估價格：'+e(sp.estimatedPrice === '' || sp.estimatedPrice == null ? '未填' : sp.estimatedPrice)+(sp.estimatedCurrency?' '+e(sp.estimatedCurrency):'')+'</p><p style="white-space:pre-wrap">'+e(sp.notes||'')+'</p><button type="button" data-n1-action="edit" data-id="'+e(sp.id)+'">編輯全部欄位</button> <button type="button" data-action="del-shop" data-shop-id="'+e(sp.id)+'" class="text-rose-500">刪除</button></article>').join('')+'</div></div>';
     }
     async function n1Compress() {
       const seq=++n1Seq, file=n1File, tripId=n1Trip;
@@ -9525,7 +9561,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
     }
     document.addEventListener('input', e=>{const k=e.target.dataset.n1Field;if(k) n1D[k]=k==='bought'?e.target.checked:e.target.value;});
     document.addEventListener('change', e=>{
-      const k=e.target.dataset.n1Field; if(k) n1D[k]=k==='bought'?e.target.checked:e.target.value;
+      const k=e.target.dataset.n1Field; if(k) { n1D[k]=k==='bought'?e.target.checked:e.target.value; if(k==='estimatedCurrency') { n1D.estimatedCustomCurrency=''; renderApp(); } }
       if(e.target.matches('[data-n1-file]')) {if(!e.target.files[0])return;n1File=e.target.files[0];void n1Compress();}
       if(e.target.matches('[data-n1-level]')) {n1Level=e.target.value;if(n1File)void n1Compress();}
     });
@@ -9545,7 +9581,14 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
         else if(n1D.rating!=='' && (!/^\d(?:\.\d)?$/.test(String(n1D.rating)) || Number(n1D.rating)>5 || Number(n1D.rating)<0)) n1Error='評分限 0 到 5 分，小數最多一位';
         else if(n1D.id && !trip.shopping.some(x=>x.id===n1D.id)) n1Error='原項目已不存在，請取消後重新新增';
         if(n1Error){renderApp();return;}
-        const item={...n1D,id:n1D.id||uid(),name:n1D.name.trim(),rating:n1D.rating===''?'':Number(n1D.rating).toFixed(1)};
+        const item={...n1D,id:n1D.id||uid(),name:n1D.name.trim()};
+        if (item.estimatedCurrency === CUSTOM_CURRENCY) {
+          const code = String(item.estimatedCustomCurrency || '').trim().toUpperCase();
+          if (!code) { n1Error='請輸入自訂幣別代碼，或選未指定'; renderApp(); return; }
+          item.estimatedCurrency = code;
+        }
+        delete item.estimatedCustomCurrency;
+        if (!item.estimatedCurrency) delete item.estimatedCurrency;
         const edit=!!n1D.id;n1Reset();
         updateActiveTrip(t=>({...t,shopping:edit?t.shopping.map(x=>x.id===item.id?item:x):[...(t.shopping||[]),item]}));return;
       }
@@ -9557,7 +9600,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
 
 
     /* N3 — local-file candidate; export/import preview, stable record metadata. */
-    const N3_VERSION = 'trip-planner-v23-n3';
+    const N3_VERSION = 'trip-planner-v24-n3fix';
     const N3_UNKNOWN = '1970-01-01T00:00:00.000Z';
     const n3Tech = new Set(['id','modifiedAt','exportMeta','n3Migration','sourceIds']);
     const n3View = new Set(['collapsedSections','activeTripId','compareTripId','activeSheetId','theme','bottomTabs','n3Settings']);
