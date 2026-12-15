@@ -1732,40 +1732,34 @@ button.n28-add.n28-add{box-sizing:border-box!important;width:120px!important;min
 .n26-form [data-n3-score-price]>label{flex-basis:82px!important}
 .n28-day-drop{outline:2px dashed #64748b}
 </style>
-</head>
+<style id="n29-layout-css">
+.n29-layout{position:relative;flex-shrink:0}.n29-layout>summary{white-space:nowrap;cursor:pointer;padding:6px 10px;font-weight:600}.n29-panel{position:fixed;right:8px;top:64px;width:min(300px,calc(100% - 16px));max-height:75dvh;overflow:auto;border:1px solid;border-radius:10px;padding:8px;z-index:120000;box-shadow:0 3px 12px #0003}.n29-panel>label{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:5px 0;white-space:nowrap}.n29-panel select{width:180px;max-width:65%;min-width:0;border:1px solid currentColor;border-radius:6px;padding:5px;font:inherit;white-space:nowrap}.n29-update-row{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto}.n29-update-row button{flex:1 0 auto;border:1px solid currentColor;border-radius:6px;white-space:nowrap;padding:5px;font:inherit}.n29-panel [hidden]{display:none!important}.n29-panel p{font-size:11px;overflow-wrap:anywhere}input,select,textarea,button{font-family:inherit}@media print{.n29-layout{display:none!important}}
+</style></head>
 <body>
   <div id="root"></div>
 
   <script>
-    if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-      window.addEventListener("load", () => {
-        let shown = false;
-        const promptUpdate = () => {
-          if (shown) return;
-          shown = true;
-          const bar = document.createElement('div');
-          bar.setAttribute('role', 'status');
-          bar.style.cssText = 'position:fixed;top:8px;left:12px;right:12px;z-index:120000;padding:12px;border:2px solid #2563eb;border-radius:12px;background:#fff;color:#111;font-size:14px';
-          bar.append(document.createTextNode('發現新版。請先儲存目前編輯，再重新整理以使用新版。 '));
-          const reload = document.createElement('button');
-          reload.style.cssText='border:1px solid #1d4ed8;border-radius:8px;padding:6px 10px;background:#2563eb;color:white'; reload.type = 'button'; reload.textContent = '重新整理'; reload.onclick = () => location.reload();
-          const later = document.createElement('button');
-          later.type = 'button'; later.textContent = '稍後'; later.style.marginLeft = '16px'; later.onclick = () => bar.remove();
-          bar.append(reload, later); document.body.append(bar);
-        };
-        const hadController = !!navigator.serviceWorker.controller;
-        navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController) promptUpdate(); });
-        navigator.serviceWorker.register('sw.js').then(reg => {
-          if (reg.waiting && hadController) promptUpdate();
-          reg.addEventListener('updatefound', () => {
-            const worker = reg.installing;
-            worker?.addEventListener('statechange', () => {
-              if (worker.state === 'installed' && hadController) promptUpdate();
-            });
-          });
-        }).catch(() => {});
-      });
-    }
+    // v29: explicit update checks; never deletes workspace storage.
+    window.n29Updater = (()=>{
+      let registration=null,boot=null,reloading=false,hadController=!!navigator.serviceWorker?.controller;
+      const u={phase:'idle',message:'',fail(err){set('error','檢查失敗：'+(err?.message||String(err)));},
+        async check(){if(u.phase==='checking')return;set('checking','正在檢查更新…');try{
+          if(!('serviceWorker'in navigator))throw Error('此瀏覽器不支援 Service Worker');
+          if(!navigator.onLine)throw Error('目前離線，請連線後重試；已快取內容仍可使用');
+          const reg=registration||await boot;if(!reg)throw Error('Service Worker 尚未註冊');
+          await reg.update();
+          const w=reg.installing;
+          if(w)await new Promise((resolve,reject)=>{const timer=setTimeout(()=>{w.removeEventListener('statechange',done);reject(Error('更新安裝逾時'));},30000);function done(){if(w.state==='installed'||w.state==='activated'||w.state==='redundant'){clearTimeout(timer);w.removeEventListener('statechange',done);w.state==='redundant'?reject(Error('新版安裝失敗')):resolve();}}w.addEventListener('statechange',done);done();});
+          if(reg.waiting||u.phase==='available')set('available','發現新版，請先儲存編輯後重新整理');else set('latest','已是最新版');
+        }catch(err){u.fail(err);}},
+        reload(){const w=registration?.waiting;if(w){reloading=true;set('checking','正在啟用新版…');w.postMessage({type:'SKIP_WAITING'});setTimeout(()=>{if(reloading){reloading=false;u.fail(Error('啟用逾時，請重試'));}},15000);}else location.reload();}};
+      function set(phase,message){u.phase=phase;u.message=message;document.dispatchEvent(new Event('n29-update'));}
+      if('serviceWorker'in navigator){
+        navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloading){reloading=false;location.reload();}else if(hadController)set('available','發現新版，重新整理即可使用');hadController=true;});
+        window.addEventListener('load',()=>{boot=navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{registration=reg;function watch(w){w?.addEventListener('statechange',()=>{if(w.state==='installed'&&hadController)set('available','發現新版，請先儲存編輯後重新整理');});}if(reg.waiting&&hadController)set('available','發現新版，請先儲存編輯後重新整理');watch(reg.installing);reg.addEventListener('updatefound',()=>watch(reg.installing));return reg;}).catch(err=>{u.fail(err);return null;});});
+      }
+      return u;
+    })();
   </script>
 
   <script>
@@ -2735,9 +2729,9 @@ button.n28-add.n28-add{box-sizing:border-box!important;width:120px!important;min
     function validateF4Import(state) {
       if (!state || !Array.isArray(state.trips) || !state.trips.length) throw new Error('bad format');
       const arrays = new Set('sourceIds trips companions f6Removed f6Order flights hotels transport bookings days shopping checklist expenses sectionOrder files bullets items sheets columns rows cells bottomTabs'.split(' '));
-      const objects = new Set('exportMeta n3Settings theme visa esim tracks A B extras sectionExtras settledTransfers collapsedSections'.split(' '));
+      const objects = new Set('exportMeta n3Settings layout theme visa esim tracks A B extras sectionExtras settledTransfers collapsedSections'.split(' '));
       const textArrays = new Set('sourceIds companions f6Removed f6Order sectionOrder columns cells bottomTabs'.split(' '));
-      const numbers = new Set('daysCount dayNumber budgetTotal amount size savedRatio'.split(' '));
+      const numbers = new Set('daysCount dayNumber budgetTotal amount size savedRatio scale'.split(' '));
       const strings = new Set('id name destination startDate richHtml type activeTripId compareTripId activeSheetId'.split(' '));
       function visit(obj, depth) {
         if (depth > 64) throw new Error('bad format');
@@ -3049,9 +3043,44 @@ button.n28-add.n28-add{box-sizing:border-box!important;width:120px!important;min
       ];
     }
 
+
+    // v29 layout: confirmed system-only font candidates; no font downloads.
+    const N29_FONTS = [["system","系統預設","-apple-system, 'PingFang TC', 'Noto Sans TC', BlinkMacSystemFont, sans-serif"],["sans","無襯線","system-ui, sans-serif"],["serif","襯線","ui-serif, serif"],["mono","等寬","ui-monospace, monospace"]];
+    function n29Layout(value) {
+      const scale=Number(value?.scale);
+      return {scale:Number.isInteger(scale)&&scale>=80&&scale<=130?scale:100,
+        font:N29_FONTS.some(f=>f[0]===value?.font)?value.font:'system'};
+    }
+    function n29Apply(){
+      const value=n29Layout(appState.layout);
+      document.documentElement.style.zoom=value.scale===100?'':String(value.scale/100);
+      document.documentElement.style.setProperty('--font-sans',N29_FONTS.find(f=>f[0]===value.font)[2]);
+      document.body.style.fontFamily='var(--font-sans)';
+    }
+    function n29Status(){
+      const updater=window.n29Updater;
+      document.querySelectorAll('[data-n29-status]').forEach(el=>el.textContent=updater?.message||'');
+      document.querySelectorAll('[data-n29-check]').forEach(el=>{el.disabled=updater?.phase==='checking';el.textContent=updater?.phase==='error'?'重試':'檢查更新';});
+      document.querySelectorAll('[data-n29-reload]').forEach(el=>el.hidden=updater?.phase!=='available');
+    }
+    document.addEventListener('n29-update',n29Status);
+    document.addEventListener('change',event=>{
+      const key=event.target.dataset.n29Layout;if(!key)return;
+      flushActiveRichEditors();
+      commitState({...appState,layout:n29Layout({...n29Layout(appState.layout),[key]:event.target.value})});
+    });
+    document.addEventListener('click',async event=>{
+      if(event.target.closest('[data-n29-check]'))window.n29Updater?.check();
+      if(event.target.closest('[data-n29-reload]')){
+        try{flushActiveRichEditors();await saveQueue;if(!await persistWorkspace(appState))throw Error('資料儲存失敗，未重新整理');await saveQueue;window.n29Updater?.reload();}
+        catch(error){window.n29Updater?.fail(error);}
+      }
+    });
+
     function createInitialState() {
       const firstTrip = createBlankTrip();
       return {
+        layout: {scale:100,font:"system"},
         trips: [firstTrip],
         activeTripId: firstTrip.id,
         compareTripId: "",
@@ -3457,7 +3486,9 @@ button.n28-add.n28-add{box-sizing:border-box!important;width:120px!important;min
       if (!f9Restoring) nextState = {...nextState, trips: nextState.trips.map(t => n2Reconcile(appState.trips.find(old => old.id === t.id), t))};
       nextState = n3Metadata(nextState, appState, n3Importing ? "import" : "edit");
       f9BeforeCommit(nextState);
+      nextState.layout=n29Layout(nextState.layout);
       appState = nextState;
+      n29Apply();
       persistWorkspace(appState);
       if (!skipRender) renderApp();
     }
@@ -6448,7 +6479,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
                       </span>`
                 }
 
-                <select data-bind="themeMode"
+<details class="n29-layout"><summary>版面配置</summary><div class="n29-panel" style="background:${tokens.cardBg||tokens.softBg};color:${tokens.ink};border-color:${tokens.line}"><label>主題                 <select data-bind="themeMode"
                   class="px-2.5 py-1.5 rounded-xl border text-xs font-semibold outline-none shrink-0"
                   style="background:${tokens.softBg};border-color:${tokens.line};color:${tokens.ink}">
                   ${Object.entries(THEME_PRESETS)
@@ -6458,7 +6489,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
                     )
                     .join("")}
                   <option value="custom" ${appState.theme?.mode === "custom" ? "selected" : ""}>✨ 自訂調色盤...</option>
-                </select>
+                </select></label><label>顯示比例 <select aria-label="顯示比例" data-n29-layout="scale">${Array.from({length:51},(_,i)=>i+80).map(value=>`<option value="${value}" ${n29Layout(appState.layout).scale===value?'selected':''}>${value}%</option>`).join('')}</select></label><label>字體選擇 <select aria-label="字體選擇" data-n29-layout="font">${N29_FONTS.map(font=>`<option value="${font[0]}" ${n29Layout(appState.layout).font===font[0]?'selected':''}>${font[1]}</option>`).join('')}</select></label><div class="n29-update-row"><button type="button" data-n29-check>檢查更新</button><button type="button" data-n29-reload hidden>發現新版，重新整理</button></div><p data-n29-status role="status" aria-live="polite"></p></div></details>
 
                 <button type="button" data-action="open-export"
                   class="px-2.5 py-1.5 rounded-xl border text-xs font-semibold shrink-0"
@@ -9517,7 +9548,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
       document.getElementById('n2-settlement-notice')?.remove();if(n2SettlementNotice){const p=document.createElement('p');p.id='n2-settlement-notice';p.setAttribute('role','alert');p.style.cssText='padding:12px;border:2px solid #dc2626;color:#dc2626;font-size:13px;font-weight:800;white-space:pre-wrap';p.textContent=n2SettlementNotice;const close=document.createElement('button');close.type='button';close.textContent=' 關閉';close.onclick=()=>{n2SettlementNotice='';p.remove();};p.append(close);document.querySelector('#root header')?.after(p);}
     }
 
-    function renderApp() { f9RenderBase(); f9Revalidate(); n2Mount(); n27Mount(); }
+    function renderApp() { n29Apply(); f9RenderBase(); f9Revalidate(); n2Mount(); n27Mount(); n29Status(); }
     function f9Revalidate() {
       f9Errors = f9Errors.filter(error => { const message = f9FormError(error.origin); if (message === null) return true; error.message = message; return !!message; }); f9Mount();
     }
@@ -9650,10 +9681,10 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
 
 
     /* N3 — local-file candidate; export/import preview, stable record metadata. */
-    const N3_VERSION = 'trip-planner-v28-uifix';
+    const N3_VERSION = 'trip-planner-v29-scale';
     const N3_UNKNOWN = '1970-01-01T00:00:00.000Z';
     const n3Tech = new Set(['id','modifiedAt','exportMeta','n3Migration','sourceIds']);
-    const n3View = new Set(['collapsedSections','activeTripId','compareTripId','activeSheetId','theme','bottomTabs','n3Settings']);
+    const n3View = new Set(['collapsedSections','activeTripId','compareTripId','activeSheetId','theme','bottomTabs','n3Settings','layout']);
     const n3Collections = new Set('trips days flights hotels transport bookings shopping checklist expenses files bullets items sheets rows'.split(' '));
     let n3Importing = false, n3Preview = null, n3Sequence = 0;
     const n3Copy = v => v === undefined ? undefined : JSON.parse(JSON.stringify(v));
@@ -9744,6 +9775,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
     function n3Parse(text) {
       const raw=JSON.parse(text);
       const checked=validateF4Import(raw);
+      checked.layout=n29Layout(checked.layout);
       const clean=n3CleanCopy(checked), state=n3Metadata(clean.state,null,'legacy');
       const warnings=n3Warnings(state);n3Deduplicate(state);return {state,cleaned:clean.cleaned,warnings};
     }
@@ -9865,7 +9897,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
       if(mode==='restore'){
         const restored=overwriteBackup(src);
         if(!restored)throw new Error('純記帳行程有同一筆支出的內容衝突，無法完整還原。');
-        const root={...createInitialState(),...restored,n3Settings:n3Copy(local.n3Settings||{})};
+        const root={...createInitialState(),...restored,layout:n29Layout(src.layout),n3Settings:n3Copy(local.n3Settings||{})};
         if(!root.trips.some(t=>t.id===root.activeTripId))root.activeTripId=root.trips[0]?.id||'';
         rows.length=0;
         function diffRestore(a,b,path,trip,block){
@@ -9883,11 +9915,13 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
         const ids=new Set([...local.trips,...root.trips].map(x=>x.id));
         ids.forEach(id=>{const a=local.trips.find(x=>x.id===id),b=root.trips.find(x=>x.id===id);diffRestore(a,b,n3Path('trips',id),(b?.name||a?.name||'未命名行程')+' ['+id+']','旅程基本資料');});
         diffRestore(local.sheets,root.sheets,'sheets','共用比價表','sheets');
-        const settingsDiffs=['theme','bottomTabs','activeTripId','compareTripId','activeSheetId'].filter(k=>JSON.stringify(local[k])!==JSON.stringify(root[k])).map(k=>({key:k,local:n3SummaryValue(local[k],k),incoming:n3SummaryValue(root[k],k)}));
+        const settingsDiffs=['theme','bottomTabs','activeTripId','compareTripId','activeSheetId','layout'].filter(k=>JSON.stringify(local[k])!==JSON.stringify(root[k])).map(k=>({key:k,local:n3SummaryValue(local[k],k),incoming:n3SummaryValue(root[k],k)}));
         if(settingsDiffs.length)rows.push({path:'root/settings',trip:'全域設定',block:'完整還原設定',label:'主題與導覽設定',status:'變更',why:'完整還原以檔案為主',diffs:settingsDiffs});
         return {state:root,rows,matches,warnings,newTrips:root.trips.filter(x=>!local.trips.some(y=>y.id===x.id)).length};
       }
       if(!result.trips.some(x=>x.id===result.activeTripId))result.activeTripId=result.trips[0]?.id||'';
+      if(JSON.stringify(n29Layout(local.layout))!==JSON.stringify(n29Layout(src.layout)))rows.push({path:'root/layout',trip:'全域設定',block:'版面配置',label:'比例與字體',status:'變更',why:'使用匯入檔設定；舊檔預設100%與系統字體',diffs:[{key:'layout',local:JSON.stringify(n29Layout(local.layout)),incoming:JSON.stringify(n29Layout(src.layout))}]});
+      result.layout=n29Layout(src.layout);
       return {state:result,rows,matches,warnings,newTrips};
     }
     function n3Counts(rows) {
