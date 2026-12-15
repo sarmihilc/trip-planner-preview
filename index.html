@@ -1724,6 +1724,14 @@ section[id^="sec-"],[id^="day-card-"]{border:0!important;box-shadow:none!importa
 @media(max-width:480px){.n26-form{font-size:11px!important}.n27-record{min-width:0}.n26-form>div:last-child{grid-template-columns:minmax(0,1fr)!important}}
 </style>
 <style id="n27-refine">div.border:not(.n27-record),article.border:not(.n27-record){border:0!important;box-shadow:none!important}.n27-record.n27-record{border:1px solid #80808040!important}button,[role="button"],summary{border-color:#80808040!important}.n27-primary.n27-primary{border-color:#2563eb!important}.n27-equal-buttons>button{flex:1 1 0;min-height:30px;align-self:stretch}.n27-tools>button{border-color:#80808040!important}.n27-supplement>summary{display:none!important}html body button:not([data-n27-primary]):not(.n27-primary){border-color:#80808040!important}.n27-info{display:block;border:0!important;margin:2px 0;font-size:10px!important;min-width:0}.n27-info>summary{display:inline-flex;align-items:center;justify-content:center;list-style:none;cursor:pointer;min-width:24px;min-height:24px;padding:0 3px;border:1px solid #80808040;border-radius:5px;font-size:12px!important}.n27-info>summary::-webkit-details-marker{display:none}.n27-info p,.n27-info div,.n27-info small{font-size:10px!important;line-height:1.5}.n27-info[open]{margin-bottom:4px}.n27-info:not([open])>:not(summary){display:none!important}.n26-form input:not([type="checkbox"]),.n26-form select{font-size:12px!important}.text-2xl{font-size:14px!important}.wheel-item{font-size:1rem!important}.rich-note-editor{border:1px solid #80808040!important;border-radius:6px}.n27-info>summary{font-size:12px!important}@media(max-width:600px){.n26-form [data-n26-name]{display:grid!important;grid-template-columns:74px minmax(0,1fr)!important;flex-basis:100%}}</style>
+<style id="n28-uifix">
+/* v28: single-line controls; no truncation of content. */
+button,[role="button"],summary,label{white-space:nowrap;overflow-wrap:normal;word-break:normal}
+button.n28-add.n28-add{box-sizing:border-box!important;width:120px!important;min-width:120px!important;max-width:120px!important;height:36px!important;min-height:36px!important;padding:4px 8px!important;flex:0 0 120px!important;justify-self:start;align-self:start;line-height:1.2!important;font-size:12px!important}
+.n27-tools{grid-template-columns:minmax(0,1fr) minmax(0,.9fr) minmax(0,1.8fr) minmax(0,.9fr)}
+.n26-form [data-n3-score-price]>label{flex-basis:82px!important}
+.n28-day-drop{outline:2px dashed #64748b}
+</style>
 </head>
 <body>
   <div id="root"></div>
@@ -3470,12 +3478,16 @@ section[id^="sec-"],[id^="day-card-"]{border:0!important;box-shadow:none!importa
       );
     }
 
+    // Day dates are startDate + chronological array offset; keep all day-owned data on its stable id.
+    function n28DayNumber(t,days,number){const id=t.days.find(d=>Number(d.dayNumber)===Number(number))?.id;const i=days.findIndex(d=>d.id===id);return i<0?number:i+1;}
+    function n28Days(t,days){return {...t,days:days.map((d,i)=>({...d,dayNumber:i+1})),expenses:(t.expenses||[]).map(e=>({...e,dayNumber:n28DayNumber(t,days,e.dayNumber)}))};}
     let resizePending = false;
     async function resizeActiveTrip(tripId, startDate, daysCount) {
       if (resizePending || loadFailed) return;
       flushActiveRichEditors();
-      const trip = getActiveTrip();
-      if (trip?.id !== tripId) return;
+      const sourceTrip=getActiveTrip();
+      if (sourceTrip?.id !== tripId) return;
+      const trip=n28Days(sourceTrip,[...sourceTrip.days].sort((a,b)=>Number(a.dayNumber)-Number(b.dayNumber)));
       if (!Number.isInteger(daysCount) || daysCount < 1 || daysCount > Math.max(TRIP_DAY_LIMIT, Number(trip.daysCount) || 0)) {
         notify("請選擇有效的旅程日期（新行程最多 60 天）");
         return;
@@ -3517,10 +3529,11 @@ section[id^="sec-"],[id^="day-card-"]{border:0!important;box-shadow:none!importa
           resizePending = false;
         }
       }
+      expDraft.dayNumber=n28DayNumber(sourceTrip,trip.days,expDraft.dayNumber);
       if (removed.length && removedNumbers.has(Number(expDraft.dayNumber))) expDraft.dayNumber = 1;
       updateActiveTrip((t) => ({
         ...t, startDate, daysCount,
-        days: Array.from({ length: daysCount }, (_, i) => t.days[i] || createBlankDay(i + 1)),
+        days: Array.from({ length: daysCount }, (_, i) => ({...(trip.days[i] || createBlankDay(i + 1)),dayNumber:i+1})),
         expenses: expenses.filter((expense) => !removedNumbers.has(Number(expense.dayNumber)))
       }));
       if (list.length) notify("已縮減天數；可在「檔案備份」還原保護副本");
@@ -4979,7 +4992,7 @@ section[id^="sec-"],[id^="day-card-"]{border:0!important;box-shadow:none!importa
 
       return `
         <div id="extra-box-${escapeHtml(scopeKey)}" class="mt-2.5 pt-2 border-t border-dashed space-y-2" style="border-color:${tokens.line}">
-          <div class="n27-tools flex flex-wrap items-center gap-1.5 no-print">
+          ${scopeKey === "shopping" ? "" : `<div class="n27-tools flex flex-wrap items-center gap-1.5 no-print">
             <button type="button" data-n27-file="${escapeHtml(scopeKey)}" data-scope="${escapeHtml(scopeKey)}" data-kind="files"
               class="px-2 py-1 rounded-lg border text-[11px] font-semibold transition-all"
               style="background:${showFiles ? `${tokens.primary}18` : tokens.softBg};border-color:${showFiles ? tokens.primary : tokens.line};color:${showFiles ? tokens.primary : tokens.mute}">
@@ -4996,7 +5009,7 @@ section[id^="sec-"],[id^="day-card-"]{border:0!important;box-shadow:none!importa
               ＋ 自由文字補充
             </button>
             <button type="button" data-n27-link="${escapeHtml(scopeKey)}">🔗 連結</button>
-          </div>
+          </div>`}
 
           ${
             showFiles
@@ -5717,9 +5730,9 @@ section[id^="sec-"],[id^="day-card-"]{border:0!important;box-shadow:none!importa
                     class="p-3.5 rounded-2xl border space-y-2.5 transition-all"
                     style="background:${tokens.softBg};border-color:${isOverDay ? tokens.primary : tokens.line}">
                     <div class="flex flex-wrap items-center gap-2">
-                      <span data-drag-start-scope="day" data-drag-start-idx="${dIdx}"
+                      <button type="button" aria-label="拖移整天排序" data-drag-start-scope="day" data-drag-start-idx="${dIdx}"
                         class="drag-handle px-1 py-0.5 text-sm opacity-70 hover:opacity-100"
-                        style="color:${tokens.mute}">⋮⋮</span>
+                        style="color:${tokens.mute};min-width:28px;min-height:28px">⋮⋮</button>
                       <span class="px-2.5 py-1 rounded-xl font-extrabold text-white shrink-0" style="background:${tokens.primary}">Day ${day.dayNumber}</span>
                       <span class="font-bold opacity-75 shrink-0">${escapeHtml(formatOffsetDate(trip.startDate, dIdx))}</span>
                       <input type="text" value="${escapeHtml(day.cityTheme || "")}"
@@ -9250,8 +9263,8 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
       flushActiveRichEditors();
       const scope = handle.getAttribute("data-drag-start-scope");
       const fromIdx = Number(handle.getAttribute("data-drag-start-idx"));
-      dragState = { scope, fromIdx, overIdx: fromIdx };
-      renderApp();
+      dragState = { scope, fromIdx, overIdx: fromIdx, pointerId:e.pointerId };
+      if(scope === "day"){handle.setPointerCapture?.(e.pointerId);}else renderApp();
     });
 
     document.addEventListener("pointermove", (e) => {
@@ -9282,18 +9295,22 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
       }
 
       if (!dragState) return;
+      if(dragState.scope === "day"){if(e.pointerId!==dragState.pointerId)return;e.preventDefault();if(e.clientY<70)window.scrollBy(0,-12);else if(e.clientY>innerHeight-70)window.scrollBy(0,12);}
       const el = document.elementFromPoint(e.clientX, e.clientY);
       const card = el?.closest(`[data-drag-scope="${dragState.scope}"]`);
       if (card) {
         const idx = Number(card.getAttribute("data-drag-idx"));
         if (!Number.isNaN(idx) && idx !== dragState.overIdx) {
           dragState.overIdx = idx;
-          renderApp();
+          if(dragState.scope === "day"){document.querySelectorAll(".n28-day-drop").forEach(x=>x.classList.remove("n28-day-drop"));card.classList.add("n28-day-drop");}else renderApp();
         }
       }
     });
 
-    document.addEventListener("pointerup", () => {
+    document.addEventListener("pointercancel", e=>{if(dragState?.scope==="day"&&e.pointerId===dragState.pointerId){dragState=null;document.querySelectorAll(".n28-day-drop").forEach(x=>x.classList.remove("n28-day-drop"));}});
+    document.addEventListener("pointerup", (e) => {
+      if(dragState?.scope==="day"&&e.pointerId!==dragState.pointerId)return;
+      document.querySelectorAll(".n28-day-drop").forEach(x=>x.classList.remove("n28-day-drop"));
       if (sketchModal.open && sketchModal.isDrawing) {
         sketchModal.isDrawing = false;
       }
@@ -9311,11 +9328,9 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
           notify("已更新區塊排序（同步更新目錄與總覽）");
         } else if (scope === "day") {
           updateActiveTrip((t) => {
-            const moved = arrayMove(t.days || [], fromIdx, overIdx).map((d, i) => ({
-              ...d,
-              dayNumber: i + 1
-            }));
-            return { ...t, days: moved };
+            const moved = arrayMove(t.days || [], fromIdx, overIdx);
+            expDraft.dayNumber=n28DayNumber(t,moved,expDraft.dayNumber);
+            return n28Days(t,moved);
           });
           notify("已調整天數順序並自動重編 Day 編號");
         }
@@ -9635,7 +9650,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
 
 
     /* N3 — local-file candidate; export/import preview, stable record metadata. */
-    const N3_VERSION = 'trip-planner-v27-ui';
+    const N3_VERSION = 'trip-planner-v28-uifix';
     const N3_UNKNOWN = '1970-01-01T00:00:00.000Z';
     const n3Tech = new Set(['id','modifiedAt','exportMeta','n3Migration','sourceIds']);
     const n3View = new Set(['collapsedSections','activeTripId','compareTripId','activeSheetId','theme','bottomTabs','n3Settings']);
@@ -9980,12 +9995,17 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
     function n3Attachment(a,b){const label=x=>!x?'無':String(x.name||'未提供名稱')+' ／ '+(Number.isFinite(x.size)?formatBytes(x.size):'大小未提供');return {local:label(a),incoming:label(b),changed:n3Sig(a)!==n3Sig(b)};}
 
 
+/* v28: fit controls without wrapping or changing their text. */
+function n28FitLabels(){requestAnimationFrame(()=>{document.querySelectorAll("button,summary").forEach(el=>{if(!el.getClientRects().length)return;el.style.removeProperty("font-size");let size=parseFloat(getComputedStyle(el).fontSize);while(el.scrollWidth>el.clientWidth+1&&size>9){size-=.5;el.style.setProperty("font-size",size+"px","important");}});});}
+window.addEventListener("resize",n28FitLabels);
 /* v27 UI: existing arrays are the persistent order; additive n27Done on timeline items. */
 function n27List(t,kind,day,track){return kind==='shopping'?t.shopping:t.days.find(d=>d.id===day)?.tracks?.[track]?.items;}
 function n27Move(kind,id,target,day,track){flushActiveRichEditors();updateActiveTrip(t=>{const n=n3Copy(t),a=n27List(n,kind,day,track),i=a?.findIndex(x=>x.id===id),j=a?.findIndex(x=>x.id===target);if(i==null||i<0||j<0||i===j)return t;const [v]=a.splice(i,1);a.splice(j,0,v);return n;});}
 function n27Mount(){
+ document.querySelectorAll('button[data-action^="add-"],[data-n1-action="save"]').forEach(b=>b.classList.add('n28-add'));
+ n28FitLabels();
  document.querySelectorAll('.flex').forEach(g=>{const bs=[...g.children].filter(e=>e.matches('button'));if(bs.length>1&&bs.length===g.children.length){g.classList.add('n27-equal-buttons');}});
- document.querySelectorAll('[data-n27-kind]').forEach(el=>{const bar=document.createElement('div');bar.className='n27-reorder';bar.innerHTML='<button type="button" class="n27-grip" aria-label="拖移此筆排序" data-n27-grip>⋮⋮</button><button type="button" data-n27-step="-1" aria-label="上移此筆">↑</button><button type="button" data-n27-step="1" aria-label="下移此筆">↓</button>';const first=el.firstElementChild;if(first)first.after(bar);else el.prepend(bar);});
+ document.querySelectorAll('[data-n27-kind]').forEach(el=>{const bar=document.createElement('div');bar.className='n27-reorder';bar.innerHTML='<button type="button" class="n27-grip" aria-label="拖移此筆排序" data-n27-grip>⋮⋮</button>';const first=el.firstElementChild;if(first)first.after(bar);else el.prepend(bar);});
  document.querySelectorAll('[data-n1-action="save"],button[data-action^="add-"],button[data-action^="save-"],button[data-action*="refresh"]').forEach(b=>{b.classList.add('n27-primary');b.dataset.n27Primary='';});
  document.querySelectorAll('.n27-record').forEach(el=>{const buttons=[...el.children].filter(c=>c.matches('button'));if(buttons.length>1){const group=document.createElement('div');group.className='n27-inline-buttons';el.append(group);buttons.forEach(b=>group.append(b));}});
  document.querySelectorAll('[data-kind="rich"]').forEach(b=>b.parentElement.classList.add('n27-tools'));
@@ -9993,11 +10013,10 @@ function n27Mount(){
 }
 document.addEventListener('click',ev=>{
  const b=ev.target.closest('button');if(!b)return;const row=b.closest('[data-n27-kind]');
- if(b.hasAttribute('data-n27-step')&&row){const a=n27List(getActiveTrip(),row.dataset.n27Kind,row.dataset.n27Day,row.dataset.n27Track),i=a.findIndex(x=>x.id===row.dataset.n27Id),other=a[i+Number(b.dataset.n27Step)];if(other)n27Move(row.dataset.n27Kind,row.dataset.n27Id,other.id,row.dataset.n27Day,row.dataset.n27Track);return;}
  if(b.hasAttribute('data-n27-remove-file')){n1D.files=(n1D.files||[]).filter(f=>f.id!==b.dataset.n27RemoveFile);renderApp();return;}
  if(b.hasAttribute('data-n27-file')){const sc=b.dataset.n27File;flushActiveRichEditors();openExtrasMap[sc+'_files']=true;renderApp();document.querySelector('[data-action="upload-extra-files"][data-scope="'+CSS.escape(sc)+'"]')?.click();return;}
  if(b.hasAttribute('data-n27-link')){const sc=b.dataset.n27Link,url=prompt('連結網址（http / https）');if(!url)return;const safe=n1SafeUrl(url);if(!safe){notify('請輸入有效的 http / https 網址');return;}flushActiveRichEditors();const cur=getExtrasByScope(getActiveTrip(),sc);openExtrasMap[sc+'_rich']=true;setExtrasByScope(sc,{...cur,richHtml:(cur.richHtml||'')+'<p><a href="'+escapeHtml(safe)+'" target="_blank" rel="noopener noreferrer">'+escapeHtml(safe)+'</a></p>'});return;}
- if([...b.attributes].some(a=>a.name.startsWith('data-n27-shop-'))){const d=document.querySelector('.n27-supplement');if(!d)return;d.open=!b.hasAttribute('data-n27-shop-rich')||!d.open;n27SupplementOpen=d.open;if(b.hasAttribute('data-n27-shop-file'))d.querySelector('[data-n1-file]')?.click();if(b.hasAttribute('data-n27-shop-bullet')){n1D.notes=(n1D.notes||'')+(n1D.notes?'\n':'')+'• ';const area=d.querySelector('textarea');area.value=n1D.notes;area.focus();}if(b.hasAttribute('data-n27-shop-link')){d.querySelector('[data-n26-notes]').open=true;d.querySelector('[data-n1-field="mapUrl"]')?.focus();}}
+ if([...b.attributes].some(a=>a.name.startsWith('data-n27-shop-'))){const d=document.querySelector('.n27-supplement');if(!d)return;d.open=!b.hasAttribute('data-n27-shop-rich')||!d.open;n27SupplementOpen=d.open;if(b.hasAttribute('data-n27-shop-file'))d.querySelector('[data-n1-file]')?.click();if(b.hasAttribute('data-n27-shop-bullet')){n26NotesOpen=true;d.querySelector('[data-n26-notes]').open=true;n1D.notes=(n1D.notes||'')+(n1D.notes?'\n':'')+'• ';const area=d.querySelector('textarea');area.value=n1D.notes;area.focus();area.setSelectionRange(area.value.length,area.value.length);area.scrollTop=area.scrollHeight;area.scrollIntoView({block:"nearest"});}if(b.hasAttribute('data-n27-shop-link')){d.querySelector('[data-n26-notes]').open=true;d.querySelector('[data-n1-field="mapUrl"]')?.focus();}}
 },true);
 document.addEventListener('change',ev=>{const b=ev.target;if(!b.matches('[data-n27-done]'))return;flushActiveRichEditors();updateActiveTrip(t=>{const n=n3Copy(t),a=n27List(n,'timeline',b.dataset.n27Day,b.dataset.n27Track),item=a?.find(x=>x.id===b.dataset.n27Done);if(item)item.n27Done=b.checked;return n;});});
 document.addEventListener('toggle',e=>{if(e.target.isConnected&&e.target.matches?.('.n27-supplement'))n27SupplementOpen=e.target.open;},true);
