@@ -1732,6 +1732,23 @@ button.n28-add.n28-add{box-sizing:border-box!important;width:120px!important;min
 .n26-form [data-n3-score-price]>label{flex-basis:82px!important}
 .n28-day-drop{outline:2px dashed #64748b}
 </style>
+<style id="n30-merged-css">
+:root{--n30-control-height:36px;--n30-control-gap:6px}
+button,summary{white-space:nowrap}button{border:1px solid currentColor;box-sizing:border-box;max-width:100%}
+input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=color]):not([type=hidden]),select{min-width:0;box-sizing:border-box;min-height:var(--n30-control-height)}
+.n30-control-row{align-items:center!important;gap:var(--n30-control-gap)!important;min-width:0;max-width:100%;grid-auto-rows:minmax(var(--n30-control-height),auto)}
+.n30-control-row>button,.n30-control-row>select,.n30-control-row>input:not([type=checkbox]):not([type=radio]),.n30-control-row>label{height:var(--n30-control-height)!important;min-width:0;box-sizing:border-box;align-self:center;margin-top:0!important;margin-bottom:0!important}
+.n30-control-row>label input,.n30-control-row>label select{height:var(--n30-control-height);min-width:0;max-width:100%}
+.n30-control-row.flex{flex-wrap:nowrap!important}.n30-control-row.flex>input{flex:1 1 0;width:0}.n30-control-row.flex>button{flex-shrink:0}
+.n30-toolbar,.n27-tools{display:flex!important;flex-wrap:nowrap!important;gap:6px!important;align-items:center;max-width:100%;min-width:0;overflow-x:auto}.n30-toolbar>button,.n27-tools>button{flex:1 0 auto;min-height:36px}
+.n30-pack-grid{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px!important}.n30-pack-grid>button{width:100%;height:38px!important;min-width:0;padding:3px!important;font-size:10px!important;white-space:nowrap}
+.n30-check-row{display:grid!important;grid-template-columns:minmax(0,100px) minmax(0,1fr) 52px;gap:6px;align-items:center}.n30-check-row>*{width:100%!important;min-width:0!important;height:36px!important;padding:4px!important}
+html body .n30-check-row>button.n28-add.n28-add,html body .n30-pack-grid>button.n28-add.n28-add{width:100%!important;max-width:100%!important;min-width:0!important;flex:1 1 0!important;align-self:center!important;justify-self:stretch!important;padding:3px!important}
+html body .n30-pack-grid>button.n28-add.n28-add{height:38px!important;font-size:10px!important}
+.n30-font-option{display:block!important;white-space:normal!important;margin:8px 0!important}.n30-font-option span{display:block;font-size:14px}
+.n27-info{flex-shrink:0}.n27-info[open]>p{white-space:normal;max-width:min(300px,80vw)}
+.n30-output button,.n30-output input{font-family:inherit}@media print{.n30-output{overflow:visible}}
+</style>
 <style id="n29-layout-css">
 .n29-layout{position:relative;flex-shrink:0}.n29-layout>summary{white-space:nowrap;cursor:pointer;padding:6px 10px;font-weight:600}.n29-panel{position:fixed;right:8px;top:64px;width:min(300px,calc(100% - 16px));max-height:75dvh;overflow:auto;border:1px solid;border-radius:10px;padding:8px;z-index:120000;box-shadow:0 3px 12px #0003}.n29-panel>label{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:5px 0;white-space:nowrap}.n29-panel select{width:180px;max-width:65%;min-width:0;border:1px solid currentColor;border-radius:6px;padding:5px;font:inherit;white-space:nowrap}.n29-update-row{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto}.n29-update-row button{flex:1 0 auto;border:1px solid currentColor;border-radius:6px;white-space:nowrap;padding:5px;font:inherit}.n29-panel [hidden]{display:none!important}.n29-panel p{font-size:11px;overflow-wrap:anywhere}input,select,textarea,button{font-family:inherit}@media print{.n29-layout{display:none!important}}
 </style></head>
@@ -1742,7 +1759,7 @@ button.n28-add.n28-add{box-sizing:border-box!important;width:120px!important;min
     // v29: explicit update checks; never deletes workspace storage.
     window.n29Updater = (()=>{
       let registration=null,boot=null,reloading=false,hadController=!!navigator.serviceWorker?.controller;
-      const u={phase:'idle',message:'',fail(err){set('error','檢查失敗：'+(err?.message||String(err)));},
+      const u={phase:'idle',message:'',n30Notified:(()=>{try{return sessionStorage.getItem('n30-update-notified')==='1';}catch(_){return false;}})(),fail(err){set('error','檢查失敗：'+(err?.message||String(err)));},
         async check(){if(u.phase==='checking')return;set('checking','正在檢查更新…');try{
           if(!('serviceWorker'in navigator))throw Error('此瀏覽器不支援 Service Worker');
           if(!navigator.onLine)throw Error('目前離線，請連線後重試；已快取內容仍可使用');
@@ -1752,8 +1769,8 @@ button.n28-add.n28-add{box-sizing:border-box!important;width:120px!important;min
           if(w)await new Promise((resolve,reject)=>{const timer=setTimeout(()=>{w.removeEventListener('statechange',done);reject(Error('更新安裝逾時'));},30000);function done(){if(w.state==='installed'||w.state==='activated'||w.state==='redundant'){clearTimeout(timer);w.removeEventListener('statechange',done);w.state==='redundant'?reject(Error('新版安裝失敗')):resolve();}}w.addEventListener('statechange',done);done();});
           if(reg.waiting||u.phase==='available')set('available','發現新版，請先儲存編輯後重新整理');else set('latest','已是最新版');
         }catch(err){u.fail(err);}},
-        reload(){const w=registration?.waiting;if(w){reloading=true;set('checking','正在啟用新版…');w.postMessage({type:'SKIP_WAITING'});setTimeout(()=>{if(reloading){reloading=false;u.fail(Error('啟用逾時，請重試'));}},15000);}else location.reload();}};
-      function set(phase,message){u.phase=phase;u.message=message;document.dispatchEvent(new Event('n29-update'));}
+        reload(){try{sessionStorage.setItem('n30-update-reloaded',N3_VERSION);}catch(_){}const w=registration?.waiting;if(w){reloading=true;set('checking','正在啟用新版…');w.postMessage({type:'SKIP_WAITING'});setTimeout(()=>{if(reloading){reloading=false;u.fail(Error('啟用逾時，請重試'));}},15000);}else location.reload();}};
+      function set(phase,message){const repeated=phase==='available'&&u.n30Notified;u.phase=phase;u.message=message;if(phase==='available'){u.n30Notified=true;try{sessionStorage.setItem('n30-update-notified','1');}catch(_){}}document.dispatchEvent(new Event('n29-update'));if(phase==='available'&&!repeated)document.dispatchEvent(new Event('n30-update-notice'));}
       if('serviceWorker'in navigator){
         navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloading){reloading=false;location.reload();}else if(hadController)set('available','發現新版，重新整理即可使用');hadController=true;});
         window.addEventListener('load',()=>{boot=navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{registration=reg;function watch(w){w?.addEventListener('statechange',()=>{if(w.state==='installed'&&hadController)set('available','發現新版，請先儲存編輯後重新整理');});}if(reg.waiting&&hadController)set('available','發現新版，請先儲存編輯後重新整理');watch(reg.installing);reg.addEventListener('updatefound',()=>watch(reg.installing));return reg;}).catch(err=>{u.fail(err);return null;});});
@@ -2504,7 +2521,8 @@ button.n28-add.n28-add{box-sizing:border-box!important;width:120px!important;min
     }
 
     function sortTimelineChronologically(items = []) {
-      return [...items]; // v27: preserve saved manual order, including after time edits or additions.
+      const max=items.reduce((n,x)=>Math.max(n,Number.isSafeInteger(x.n30AddedOrder)?x.n30AddedOrder:-1),-1);let seq=max+1;
+      return items.map((x,i)=>({x:Number.isSafeInteger(x.n30AddedOrder)?x:{...x,n30AddedOrder:seq++},i})).sort((a,b)=>{const ta=parseTimeToMinutes(a.x.time),tb=parseTimeToMinutes(b.x.time);return (ta===tb?0:ta<tb?-1:1)||a.x.n30AddedOrder-b.x.n30AddedOrder||a.i-b.i;}).map(a=>a.x);
     }
 
     function parseDateStr(str) {
@@ -2706,6 +2724,7 @@ button.n28-add.n28-add{box-sizing:border-box!important;width:120px!important;min
                   (['td','th','col','colgroup','ol','li','img'].includes(tag) && ['colspan','rowspan','span','start','value','width','height'].includes(name) && /^\d{1,4}$/.test(v)) ||
                   (name === 'class' && /^[\w -]+$/.test(v) && v.split(/ +/).every(c => /^(rich-checklist-row|rich-check-box|rich-check-text|my-1|rounded-xl|border|border-slate-300|max-h-(52|56))$/.test(c))) ||
                   (name === 'data-checked' && tag === 'div' && /^(true|false)$/.test(v)) ||
+                  (name === 'data-completed-at' && tag==='div' && (v===''||v==='unknown'||/^\d{4}-\d\d-\d\dT[\d:.]+Z$/.test(v))) ||
                   (name === 'contenteditable' && tag === 'span' && v === 'false')) el.setAttribute(name,v);
               if (name === 'class' && v === 'my-1.5') el.className = v;
               if (name === 'style') {
@@ -2990,7 +3009,7 @@ button.n28-add.n28-add{box-sizing:border-box!important;width:120px!important;min
       };
     }
 
-    function createBlankTrip(overrides = {}) {
+    function n30BaseBlankTrip(overrides = {}) {
       const daysCount = tripDaysForCount(overrides.startDate, overrides.daysCount || 5) || 5;
       return {
         id: overrides.id || uid(),
@@ -3045,15 +3064,15 @@ button.n28-add.n28-add{box-sizing:border-box!important;width:120px!important;min
 
 
     // v29 layout: confirmed system-only font candidates; no font downloads.
-    const N29_FONTS = [["system","系統預設","-apple-system, 'PingFang TC', 'Noto Sans TC', BlinkMacSystemFont, sans-serif"],["sans","無襯線","system-ui, sans-serif"],["serif","襯線","ui-serif, serif"],["mono","等寬","ui-monospace, monospace"]];
+    const N29_FONTS = [["system","iPhone 預設","-apple-system, BlinkMacSystemFont, system-ui, sans-serif"],["wenkai","霞鶩文楷","n30-wenkai, -apple-system, BlinkMacSystemFont, system-ui, sans-serif"],["huninn","jf open 粉圓","n30-huninn, -apple-system, BlinkMacSystemFont, system-ui, sans-serif"],["taipei","台北黑體","n30-taipei, -apple-system, BlinkMacSystemFont, system-ui, sans-serif"]];
     function n29Layout(value) {
       const scale=Number(value?.scale);
       return {scale:Number.isInteger(scale)&&scale>=80&&scale<=130?scale:100,
         font:N29_FONTS.some(f=>f[0]===value?.font)?value.font:'system'};
     }
     function n29Apply(){
-      const value=n29Layout(appState.layout);
-      document.documentElement.style.zoom=value.scale===100?'':String(value.scale/100);
+      const value={scale:100,font:'system'};
+      document.documentElement.style.zoom='';
       document.documentElement.style.setProperty('--font-sans',N29_FONTS.find(f=>f[0]===value.font)[2]);
       document.body.style.fontFamily='var(--font-sans)';
     }
@@ -3064,10 +3083,12 @@ button.n28-add.n28-add{box-sizing:border-box!important;width:120px!important;min
       document.querySelectorAll('[data-n29-reload]').forEach(el=>el.hidden=updater?.phase!=='available');
     }
     document.addEventListener('n29-update',n29Status);
+    document.addEventListener('n30-update-notice',()=>{const notice=document.createElement('aside');notice.setAttribute('role','status');notice.className='no-print';notice.style.cssText='position:fixed;left:8px;bottom:80px;max-width:calc(100% - 16px);z-index:125000;background:#fff;color:#111;padding:8px;border:1px solid;border-radius:8px';notice.innerHTML='<span>發現新版，請先儲存編輯後重新整理。</span> <button type="button" aria-label="關閉更新提示">關閉</button>';notice.querySelector('button').onclick=()=>notice.remove();document.body.append(notice);});
     document.addEventListener('change',event=>{
       const key=event.target.dataset.n29Layout;if(!key)return;
       flushActiveRichEditors();
       commitState({...appState,layout:n29Layout({...n29Layout(appState.layout),[key]:event.target.value})});
+      if(key==='font')void n30LoadFont(event.target.value);
     });
     document.addEventListener('click',async event=>{
       if(event.target.closest('[data-n29-check]'))window.n29Updater?.check();
@@ -3484,6 +3505,7 @@ button.n28-add.n28-add{box-sizing:border-box!important;width:120px!important;min
 
     function commitState(nextState, skipRender = false) {
       if (!f9Restoring) nextState = {...nextState, trips: nextState.trips.map(t => n2Reconcile(appState.trips.find(old => old.id === t.id), t))};
+      nextState = n30Prepare(nextState,appState,!n3Importing);
       nextState = n3Metadata(nextState, appState, n3Importing ? "import" : "edit");
       f9BeforeCommit(nextState);
       nextState.layout=n29Layout(nextState.layout);
@@ -3518,7 +3540,11 @@ button.n28-add.n28-add{box-sizing:border-box!important;width:120px!important;min
       flushActiveRichEditors();
       const sourceTrip=getActiveTrip();
       if (sourceTrip?.id !== tripId) return;
-      const trip=n28Days(sourceTrip,[...sourceTrip.days].sort((a,b)=>Number(a.dayNumber)-Number(b.dayNumber)));
+      let ordered=[...sourceTrip.days];
+      if(startDate!==sourceTrip.startDate){const base=sourceTrip.n30DayOrder;const known=Array.isArray(base)&&sourceTrip.days.every(d=>base.includes(d.id));const relative=known?[...ordered].sort((a,b)=>base.indexOf(a.id)-base.indexOf(b.id)):ordered;
+        if(!known||relative.some((d,i)=>d.id!==ordered[i].id)){const choice=await n30DayChoice(!known);if(!choice)return;if(choice==='reorder')ordered=known?relative:[...ordered].sort((a,b)=>Number(a.dayNumber)-Number(b.dayNumber));}
+      }
+      const trip=n28Days(sourceTrip,ordered);
       if (!Number.isInteger(daysCount) || daysCount < 1 || daysCount > Math.max(TRIP_DAY_LIMIT, Number(trip.daysCount) || 0)) {
         notify("請選擇有效的旅程日期（新行程最多 60 天）");
         return;
@@ -3563,10 +3589,11 @@ button.n28-add.n28-add{box-sizing:border-box!important;width:120px!important;min
       expDraft.dayNumber=n28DayNumber(sourceTrip,trip.days,expDraft.dayNumber);
       if (removed.length && removedNumbers.has(Number(expDraft.dayNumber))) expDraft.dayNumber = 1;
       updateActiveTrip((t) => ({
-        ...t, startDate, daysCount,
+        ...t, startDate, daysCount, n30DayOrder:[...(trip.n30DayOrder||trip.days.map(d=>d.id))],
         days: Array.from({ length: daysCount }, (_, i) => ({...(trip.days[i] || createBlankDay(i + 1)),dayNumber:i+1})),
         expenses: expenses.filter((expense) => !removedNumbers.has(Number(expense.dayNumber)))
       }));
+      updateActiveTrip(t=>({...t,n30DayOrder:[...(t.n30DayOrder||[]).filter(id=>t.days.some(d=>d.id===id)),...t.days.filter(d=>!t.n30DayOrder?.includes(d.id)).map(d=>d.id)]}),true);
       if (list.length) notify("已縮減天數；可在「檔案備份」還原保護副本");
     }
 
@@ -4873,7 +4900,7 @@ button.n28-add.n28-add{box-sizing:border-box!important;width:120px!important;min
     }
 
     function openStandalonePrintPopup(trip, analytics, wholeStats) {
-      const bodyHtml = buildFullFiveTabsPrintHtml(trip, analytics, wholeStats, printSectionsConfig);
+      const bodyHtml = '<style>'+n30OutputCSS()+'</style><main class="n30-output">'+buildFullFiveTabsPrintHtml(trip, analytics, wholeStats, printSectionsConfig)+'</main>';
       const htmlDoc = `<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
@@ -4908,7 +4935,8 @@ button.n28-add.n28-add{box-sizing:border-box!important;width:120px!important;min
   </div>
   ${bodyHtml}
   <script>
-    function triggerAutoPrint() {
+    async function triggerAutoPrint() {
+      await document.fonts.ready;
       try {
         window.focus();
         window.print();
@@ -4992,7 +5020,7 @@ button.n28-add.n28-add{box-sizing:border-box!important;width:120px!important;min
             </div>
           </div>
 
-          ${buildFullFiveTabsPrintHtml(trip, analytics, wholeStats, printSectionsConfig)}
+          <style>${n30OutputCSS()}</style><div class="n30-output">${buildFullFiveTabsPrintHtml(trip, analytics, wholeStats, printSectionsConfig)}</div>
         </div>
       `;
     }
@@ -6489,7 +6517,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
                     )
                     .join("")}
                   <option value="custom" ${appState.theme?.mode === "custom" ? "selected" : ""}>✨ 自訂調色盤...</option>
-                </select></label><label>顯示比例 <select aria-label="顯示比例" data-n29-layout="scale">${Array.from({length:51},(_,i)=>i+80).map(value=>`<option value="${value}" ${n29Layout(appState.layout).scale===value?'selected':''}>${value}%</option>`).join('')}</select></label><label>字體選擇 <select aria-label="字體選擇" data-n29-layout="font">${N29_FONTS.map(font=>`<option value="${font[0]}" ${n29Layout(appState.layout).font===font[0]?'selected':''}>${font[1]}</option>`).join('')}</select></label><div class="n29-update-row"><button type="button" data-n29-check>檢查更新</button><button type="button" data-n29-reload hidden>發現新版，重新整理</button></div><p data-n29-status role="status" aria-live="polite"></p></div></details>
+                </select></label><label>輸出比例 <select aria-label="輸出比例" data-n29-layout="scale">${Array.from({length:51},(_,i)=>i+80).map(value=>`<option value="${value}" ${n29Layout(appState.layout).scale===value?'selected':''}>${value}%</option>`).join('')}</select></label><label>輸出字體 <select aria-label="輸出字體" data-n29-layout="font">${N29_FONTS.map(font=>`<option value="${font[0]}" ${n29Layout(appState.layout).font===font[0]?'selected':''}>${font[1]}</option>`).join('')}</select></label><div class="n29-update-row"><button type="button" data-n29-check>檢查更新</button><button type="button" data-n29-reload hidden>發現新版，重新整理</button></div><p data-n29-status role="status" aria-live="polite"></p></div></details>
 
                 <button type="button" data-action="open-export"
                   class="px-2.5 py-1.5 rounded-xl border text-xs font-semibold shrink-0"
@@ -7476,7 +7504,9 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
           break;
         case "add-trip": {
           flushActiveRichEditors();
-          const nt = createBlankTrip();
+          const recent=appState.trips.find(t=>t.id===appState.n30LastEditedTripId);
+          const nt = createBlankTrip({collapsedSections:{...(recent?.collapsedSections||{})}});
+          nt.n30DayOrder=nt.days.map(d=>d.id);
           commitState({
             ...appState,
             trips: [...appState.trips, nt],
@@ -8404,6 +8434,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
         }
 
         case "add-all-packs": {
+          if(n30AllPacked(trip)){const presets=new Set(PACKING_BUNDLES.flatMap(b=>b.items));updateActiveTrip(t=>({...t,checklist:(t.checklist||[]).filter(c=>!presets.has(c.text))}));notify('已收回行前包預設項目；自訂項目保留');break;}
           const exist = new Set((trip.checklist || []).map((c) => c.text));
           const added = [];
           PACKING_BUNDLES.forEach((b) => {
@@ -8807,6 +8838,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
       const beforeHtml = ed.innerHTML;
       const isChecked = row.getAttribute("data-checked") === "true";
       row.setAttribute("data-checked", isChecked ? "false" : "true");
+      row.setAttribute('data-completed-at',isChecked?'':new Date().toISOString());
       checkBox.textContent = isChecked ? "☐" : "☑";
       if (sc) syncEditorHtmlAndSnapshot(sc, ed, beforeHtml);
     });
@@ -9371,8 +9403,8 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
     });
 
 
-    // F9 · trip-planner-v22-n2. In-memory undo only; no persisted tombstones.
-    const F9_VERSION = "trip-planner-v22-n2";
+    // F9 · trip-planner-v30-merged. In-memory undo only; no persisted tombstones.
+    const F9_VERSION = "trip-planner-v30-merged";
     let f9Undo = null, f9UndoTimer = null, f9Deleting = false, f9Restoring = false;
     let f9Origin = null, f9Errors = [], f9DialogOpen = false;
     const f9Clone = value => structuredClone(value);
@@ -9548,7 +9580,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
       document.getElementById('n2-settlement-notice')?.remove();if(n2SettlementNotice){const p=document.createElement('p');p.id='n2-settlement-notice';p.setAttribute('role','alert');p.style.cssText='padding:12px;border:2px solid #dc2626;color:#dc2626;font-size:13px;font-weight:800;white-space:pre-wrap';p.textContent=n2SettlementNotice;const close=document.createElement('button');close.type='button';close.textContent=' 關閉';close.onclick=()=>{n2SettlementNotice='';p.remove();};p.append(close);document.querySelector('#root header')?.after(p);}
     }
 
-    function renderApp() { n29Apply(); f9RenderBase(); f9Revalidate(); n2Mount(); n27Mount(); n29Status(); }
+    function renderApp() { n29Apply(); f9RenderBase(); f9Revalidate(); n2Mount(); n27Mount(); n30Mount(); n29Status(); }
     function f9Revalidate() {
       f9Errors = f9Errors.filter(error => { const message = f9FormError(error.origin); if (message === null) return true; error.message = message; return !!message; }); f9Mount();
     }
@@ -9651,7 +9683,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
       const a=b.dataset.n1Action, trip=getActiveTrip();
       if(a==='category') n1D.category=b.dataset.value;
       if(a==='cancel') n1Reset();
-      if(a==='edit') { const item=trip.shopping.find(x=>x.id===b.dataset.id); if(!item)return; n1Reset();n1D={...n1Item(item)}; }
+      if(a==='edit') { const item=trip.shopping.find(x=>x.id===b.dataset.id); if(!item)return; n1Reset();n1D={...n1Item(item)};n27SupplementOpen=!!(n1D.place||n1D.mapUrl||n1D.notes||n1D.image||n1D.files?.length);n26NotesOpen=!!(n1D.mapUrl||n1D.notes); }
       if(a==='remove-image') {n1Seq++;n1Busy=false;n1D.image='';n1File=null;n1Candidate=null;}
       if(a==='accept-image' && n1Candidate) {n1D.image=n1Candidate.data;n1Candidate=null;n1File=null;}
       if(a==='save') {
@@ -9681,7 +9713,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
 
 
     /* N3 — local-file candidate; export/import preview, stable record metadata. */
-    const N3_VERSION = 'trip-planner-v29-scale';
+    const N3_VERSION = 'trip-planner-v30-merged'; // confirmed cache/version label
     const N3_UNKNOWN = '1970-01-01T00:00:00.000Z';
     const n3Tech = new Set(['id','modifiedAt','exportMeta','n3Migration','sourceIds']);
     const n3View = new Set(['collapsedSections','activeTripId','compareTripId','activeSheetId','theme','bottomTabs','n3Settings','layout']);
@@ -9758,6 +9790,8 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
       }
       walk(state,'root','root',false);
       state.n3Migration=1;
+      return n30Prepare(state,previous,mode==='edit');
+      // Existing return retained for minimal baseline diff.
       return state;
     }
     function n3CleanCopy(input) {
@@ -9786,7 +9820,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
     function n3DefaultExporter(){return typeof appState.n3Settings?.exporterName==='string'?appState.n3Settings.exporterName:'';}
     function n3ExportState(name) {
       const clean=n3CleanCopy(n3Metadata(appState,null,'legacy'));
-      clean.state.exportMeta={version:N3_VERSION,exporterName:String(name||'').trim(),exportedAt:new Date().toISOString()};
+      clean.state.exportMeta={version:N3_VERSION,exporterName:String(name||'').trim(),exportedAt:new Date().toISOString(),outputLayout:n29Layout(appState.layout)};
       return clean;
     }
     function n3Layer(title,html) {
@@ -9962,6 +9996,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
       const counts=built?n3Counts(built.rows):null;
       const group=new Map();for(const row of built?.rows||[]){const key=row.trip+' / '+row.block;if(!group.has(key))group.set(key,[]);group.get(key).push(row);}
       let html=(counts?'<p style="font-weight:bold">新增 '+counts.added+'、變更 '+counts.updated+'、相同 '+counts.same+'</p>':'<p>無法比較</p>')+'<p role="status">'+e(message)+'</p><p style="font-size:12px">'+e(meta.name)+'（'+e(meta.size==null?'大小未提供':formatBytes(meta.size))+'） · 匯出者：'+e(meta.exporter)+'（自填、非身分驗證） · '+e(meta.time)+' · '+e(meta.version)+' · '+meta.trips+' 趟</p><small>richHtml 已淨化 '+p.cleaned+' 處；尚未套用、尚未建立快照。缺修改時間：歷史時間未知。</small>';
+      html+='<fieldset><legend>匯入字體與比例設定（不改變編輯畫面）</legend><label><input type="radio" name="n30-import-layout" data-n30-import-layout value="keep" '+(!p.n30ApplyLayout?'checked':'')+'>保留編輯預設（預設）</label><label><input type="radio" name="n30-import-layout" data-n30-import-layout value="apply" '+(p.n30ApplyLayout?'checked':'')+'>套用匯出檔內設定（僅用於後續輸出）</label></fieldset>';
       if(p.warnings.length)html+='<details><summary>時間警告 '+p.warnings.length+' 筆</summary><ul>'+p.warnings.map(x=>'<li>'+e(x)+'</li>').join('')+'</ul></details>';
       html+='<label>模式 <select data-n3-mode '+(p.busy?'disabled':'')+'><option value="merge" '+(p.mode==='merge'?'selected':'')+'>智慧合併（永不刪除本地紀錄）</option><option value="restore" '+(p.mode==='restore'?'selected':'')+'>完整還原（以檔案為主，可能移除本地紀錄）</option></select></label>';
       if(p.recovery||loadFailed){html+='<p role="alert">本地資料未讀取，無法比較。確認套用已停用；待資料庫讀取恢復後，重新選檔預覽才可套用。</p><details open><summary>檔案內容預覽</summary>'+p.state.trips.map(x=>'<details><summary>'+e(x.name||'未命名行程')+' ／ '+e(x.startDate||'未提供日期')+'</summary><small>ID：'+e(x.id)+'</small><pre>'+e(n3SummaryValue(x,'trip'))+'</pre></details>').join('')+'</details>';}
@@ -9993,7 +10028,8 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
       flushActiveRichEditors();
       if(JSON.stringify(appState)!==p.base){p.base=JSON.stringify(appState);p.choices={};n3DrawPreview('本地資料已變更，已重新計算；請重新檢查後確認。');return;}
       let built;try{built=n3Build(appState,p.state,p.mapping,p.choices,p.mode);}catch(err){n3DrawPreview(err.message);return;}
-      if(n3OperationalSig(built.state,p.mode==='restore')===n3OperationalSig(appState,p.mode==='restore')){n3Preview=null;syncPending=null;document.getElementById('n3-layer')?.remove();notify('無變更：未新增快照、未套用資料');return;}
+      built.state.layout=p.n30ApplyLayout?n29Layout(p.state.exportMeta?.outputLayout||p.state.layout):{scale:100,font:'system'};
+      if(JSON.stringify(built.state.layout)===JSON.stringify(n29Layout(appState.layout))&&n3OperationalSig(built.state,p.mode==='restore')===n3OperationalSig(appState,p.mode==='restore')){n3Preview=null;syncPending=null;document.getElementById('n3-layer')?.remove();notify('無變更：未新增快照、未套用資料');return;}
       p.busy=true;n3DrawPreview('正在儲存合併前保護副本…');
       if(!await protectSnapshot(p.mode==='restore'?'N3 完整還原前保護副本':'N3 智慧合併前保護副本')){p.busy=false;n3DrawPreview('保護副本未成功或本地已變更，零套用。請重新確認。');return;}
       if(JSON.stringify(appState)!==p.base){p.busy=false;p.base=JSON.stringify(appState);n3DrawPreview('本地資料已變更，已取消套用，請重新確認。');return;}
@@ -10063,6 +10099,43 @@ document.addEventListener('pointercancel',()=>{n27Drag=null;document.querySelect
     /* ========================================================================
      * 10. 啟動流程：載入 IndexedDB 獨立資料並請求永久持久化儲存
      * ====================================================================== */
+
+/* v30 merged candidate: additive data, output settings and layout utilities. */
+function n30Prepare(input,previous,editing){
+ const next=JSON.parse(JSON.stringify(input)),old=new Map();
+ function index(v){if(Array.isArray(v))v.forEach(index);else if(v&&typeof v==='object'){if(v.id)old.set(v.id,v);Object.values(v).forEach(index);}}index(previous);
+ function visit(v){if(Array.isArray(v))v.forEach(visit);else if(v&&typeof v==='object'){
+ const flag=['done','n27Done','bought'].find(k=>typeof v[k]==='boolean');
+ if(flag){const before=old.get(v.id);v.completedAt=v[flag]?(editing&&before&&before[flag]!==true?new Date().toISOString():(typeof v.completedAt==='string'&&v.completedAt?v.completedAt:'unknown')):null;}
+ if(typeof v.richHtml==='string'&&v.richHtml.includes('rich-checklist-row')){const doc=document.createElement('template');doc.innerHTML=v.richHtml;doc.content.querySelectorAll('.rich-checklist-row').forEach(r=>{if(r.dataset.checked==='true'&&!r.dataset.completedAt)r.dataset.completedAt='unknown';if(r.dataset.checked!=='true')r.removeAttribute('data-completed-at');});v.richHtml=doc.innerHTML;}
+ Object.values(v).forEach(visit);
+ }}visit(next);
+ for(const trip of next.trips||[])for(const day of trip.days||[]){let seq=0;for(const track of Object.values(day.tracks||{})){let max=(track.items||[]).reduce((n,x)=>Math.max(n,Number.isSafeInteger(x.n30AddedOrder)?x.n30AddedOrder:-1),-1)+1;track.items=(track.items||[]).map(x=>Number.isSafeInteger(x.n30AddedOrder)?x:{...x,n30AddedOrder:max++});}}
+ if(editing&&previous){for(const trip of next.trips||[]){const before=previous.trips?.find(t=>t.id===trip.id);if(before&&n30ContentSig(before)!==n30ContentSig(trip))next.n30LastEditedTripId=trip.id;}}
+ return next;
+}
+function n30ContentSig(trip){return JSON.stringify(trip,(k,v)=>['collapsedSections','modifiedAt','n30DayOrder','n30AddedOrder'].includes(k)?undefined:v);}
+function n30DayChoice(legacy){return new Promise(resolve=>{const panel=n3Layer('Day 日期重排', '<p>'+(legacy?'舊資料缺少原日期順序基準；本次無法推回歷史拖曳順序。重排將以目前 Day 編號為起點建立基準。':'Day 順序已偏離原日期順序，請選擇本次改日期的處理方式。')+'</p><button type="button" data-n30-reorder>重排（依原日期排 Day 內容）</button><button type="button" data-n30-keep>保留手排（保留目前 Day ID 陣列序）</button><button type="button" data-n30-cancel>取消改日期</button>');for(const [selector,value]of [['[data-n30-reorder]','reorder'],['[data-n30-keep]','keep'],['[data-n30-cancel]',null]])panel.querySelector(selector).onclick=()=>{document.getElementById('n3-layer')?.remove();resolve(value);};});}
+function n30AllPacked(trip){const texts=new Set((trip.checklist||[]).map(c=>c.text));return PACKING_BUNDLES.every(b=>b.items.every(t=>texts.has(t)));}
+const N30_FONT_FILES={wenkai:['LXGWWenKaiLite-Regular.ttf','約 13.3 MB'],huninn:['jf-openhuninn-2.1.ttf','約 4.68 MB'],taipei:['TaipeiSansTCBeta-Regular.ttf','約 19.7 MB']};
+function n30FontFace(){return Object.entries(N30_FONT_FILES).map(([id,[file]])=>'@font-face{font-family:n30-'+id+';src:url("'+new URL(file,document.baseURI).href+'");font-style:normal;font-weight:400;font-display:swap;}').join('');}
+function n30OutputCSS(layout=appState.layout){const v=n29Layout(layout);return n30FontFace()+' .n30-output{font-family:'+N29_FONTS.find(f=>f[0]===v.font)[2]+';zoom:'+v.scale/100+';}';}
+async function n30LoadFont(id){if(!N30_FONT_FILES[id])return true;try{const loaded=await document.fonts.load('16px n30-'+id,'旅程');if(!loaded.length)throw Error('字型未載入');return true;}catch(e){notify('字體尚未下載或離線無快取：將使用 iPhone 預設字體。');return false;}}
+function n30FontUI(){return '<p>僅影響匯出／分享／列印；編輯固定 iPhone 預設、100%。選用字體時下載，成功快取後可離線使用。</p>'+N29_FONTS.map(f=>'<label class="n30-font-option"><input type="radio" name="n30-font" data-n30-font value="'+f[0]+'" '+(n29Layout(appState.layout).font===f[0]?'checked':'')+'>'+f[1]+' · '+(N30_FONT_FILES[f[0]]?.[1]||'0 MB')+'<span data-n30-preview="'+f[0]+'">旅途平安，今天出發看世界。Aa 123</span></label>').join('');}
+function n30Mount(){
+ if(!document.getElementById('n30-font-faces')){const style=document.createElement('style');style.id='n30-font-faces';style.textContent=n30FontFace();document.head.append(style);}
+ const pack=document.querySelector('[data-action="add-all-packs"]');if(pack){pack.parentElement.classList.add('n30-pack-grid');pack.textContent=n30AllPacked(getActiveTrip())?'全部收回':'全部加入';pack.title=n30AllPacked(getActiveTrip())?'全部收回行前包':'全部加入行前包';pack.setAttribute('aria-label',pack.title);pack.setAttribute('aria-pressed',String(n30AllPacked(getActiveTrip())));}
+ document.querySelector('[data-bind="checkGroup"]')?.parentElement.classList.add('n30-check-row');
+ const shortNames={docs:'證件',tech:'電子',clothes:'衣物',meds:'藥品',toiletries:'盥洗'};document.querySelectorAll('[data-action="add-pack"]').forEach(b=>{const full=PACKING_BUNDLES.find(x=>x.key===b.dataset.packKey)?.title||'';b.textContent=shortNames[b.dataset.packKey]||full;b.title=full;b.setAttribute('aria-label','加入分類：'+full);});
+ document.querySelectorAll('.flex,.grid,.n26-form').forEach(row=>{const kids=[...row.children].filter(x=>getComputedStyle(x).display!=='none');const controls=kids.filter(x=>x.matches('button,input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]),select')||x.matches('label')&&x.querySelector('input:not([type=checkbox]):not([type=radio]),select'));if(controls.length>1&&controls.length===kids.length&&!row.classList.contains('n30-pack-grid'))row.classList.add('n30-control-row');});
+ document.querySelectorAll('.n27-tools,.rich-toolbar').forEach(row=>row.classList.add('n30-toolbar'));
+ document.querySelectorAll('[data-n27-file],[data-n27-shop-file]').forEach(button=>{if(button.parentElement.querySelector('[data-n30-file-help]'))return;const details=document.createElement('details');details.className='n27-info';details.dataset.n30FileHelp='';details.innerHTML='<summary aria-label="加檔案說明">ℹ️</summary><p>點選「加檔案」後，使用裝置的檔案選擇器選取附件。</p><p>附件保存在工作台資料中，JSON 備份會包含附件資料。</p><p>出現壓縮選項時，可依畫面選擇是否壓縮。</p>';button.after(details);});
+ const panel=document.querySelector('.n29-panel');if(panel&&!panel.querySelector('[data-n30-font-options]')){const box=document.createElement('details');box.dataset.n30FontOptions='';box.innerHTML='<summary>字體與下載大小／預覽</summary>'+n30FontUI();panel.prepend(box);}
+ document.querySelectorAll('[data-n30-preview]').forEach(el=>{if(n29Layout(appState.layout).font===el.dataset.n30Preview)el.style.fontFamily=N29_FONTS.find(f=>f[0]===el.dataset.n30Preview)[2];});
+}
+document.addEventListener('change',async e=>{if(e.target.matches('[data-n30-font]')){commitState({...appState,layout:n29Layout({...appState.layout,font:e.target.value})});await n30LoadFont(e.target.value);}if(e.target.matches('[data-n30-import-layout]')&&n3Preview)n3Preview.n30ApplyLayout=e.target.value==='apply';});
+function createBlankTrip(overrides={}){const trip=n30BaseBlankTrip(overrides);trip.n30DayOrder=trip.days.map(d=>d.id);return trip;}
+
     window.addEventListener("load", async () => {
       if (window.matchMedia) {
         const mq = window.matchMedia("(prefers-color-scheme: dark)");
@@ -10076,6 +10149,8 @@ document.addEventListener('pointercancel',()=>{n27Drag=null;document.querySelect
       await loadSnapshots();
       await bootWorkspace();
       if (n2FxDue()) n2FetchFx(false);
+       try{const priorVersion=sessionStorage.getItem('n30-update-reloaded');if(priorVersion){sessionStorage.removeItem('n30-update-reloaded');if(priorVersion!==N3_VERSION){sessionStorage.removeItem('n30-update-notified');window.n29Updater.message='已更新至 '+N3_VERSION;}else window.n29Updater.message='重新載入完成，目前版本 '+N3_VERSION;n29Status();}}catch(_){}
+       if(n29Layout(appState.layout).font!=='system')void n30LoadFont(n29Layout(appState.layout).font);
     });
   </script>
 </body>
