@@ -1768,7 +1768,27 @@ html body button.n31-plus.n31-plus{background:#becdbb!important;color:#263c2c!im
 #n3-layer [style*="background"]{background:var(--n31-soft)!important;color:var(--n31-ink)!important}@media screen{.print-only-sheet{background:var(--n31-card)!important;color:var(--n31-ink)!important}}#n3-layer section{background:var(--n31-card)!important;color:var(--n31-ink)!important}#n3-layer input,#n3-layer select,#n3-layer textarea{background:var(--n31-soft)!important;color:var(--n31-ink)!important;border-color:var(--n31-line)!important}#n3-layer label{max-width:100%;min-width:0}#n3-layer select{max-width:100%;font-size:11px!important}#n3-layer [style*="grid-template-columns"]{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}#n3-layer button{background:var(--n31-soft);color:var(--n31-ink)}
 [data-action="open-popup-print"]{flex:1 1 0!important;min-width:0!important;font-size:11px!important;padding:5px 3px!important}
 @media(max-width:430px){button{padding-left:2px!important;padding-right:2px!important}#n3-layer label{display:block!important;white-space:nowrap;font-size:9px!important}#n3-layer select{display:block!important;width:100%!important;max-width:100%!important}}
-</style></head>
+</style><style id="v32-fixes">
+/* v32 design tokens: spacing 0/4/8/12/16/24/32; radii 8/12/16; controls 44. */
+:root{--v32-s1:4px;--v32-s2:8px;--v32-s3:12px;--v32-s4:16px;--v32-s6:24px;--v32-rs:8px;--v32-rm:12px;--v32-rl:16px}
+#root *,#n32-help *{box-sizing:border-box}#root :is(.flex,.grid)>*{min-width:0}#root{overflow-wrap:anywhere}#root input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]),#root select{height:44px!important;min-height:44px!important;border-radius:8px!important;padding:8px!important;font-size:13px!important;line-height:20px!important}#root textarea{min-height:88px;border-radius:8px!important;padding:8px!important}#root input[type=checkbox],#root input[type=radio]{width:20px;height:20px;accent-color:var(--n31-ink)}
+#root button{min-height:44px!important;line-height:20px!important;font-size:12px!important;border-radius:8px!important;text-align:center;white-space:normal;overflow-wrap:anywhere;flex-shrink:0}#root [data-n32-icon]{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:44px!important;min-width:44px!important;height:44px!important;padding:0!important;font-size:20px!important;line-height:1!important;vertical-align:middle}
+#root :is(section,[class*=rounded]){border-radius:16px!important}#root :is(label,details,[class*=rounded-lg],[class*=rounded-xl]){border-radius:12px!important}#root :is(button,input,select,textarea,summary){border-radius:8px!important}#root :is(.gap-1,.gap-1\.5){gap:4px!important}#root :is(.gap-2,.gap-2\.5){gap:8px!important}#root .gap-3{gap:12px!important}#root .gap-4{gap:16px!important}#root :is(.p-1,.p-1\.5){padding:4px!important}#root :is(.p-2,.p-2\.5){padding:8px!important}#root .p-3{padding:12px!important}#root .p-4{padding:16px!important}#root :is(.px-1,.px-1\.5){padding-inline:4px!important}#root :is(.px-2,.px-2\.5){padding-inline:8px!important}#root :is(.py-1,.py-1\.5){padding-block:4px!important}#root :is(.py-2,.py-2\.5){padding-block:8px!important}#root :is(.mt-2,.mt-2\.5){margin-top:8px!important}#root :is(.space-y-1,.space-y-1\.5)>:not(:last-child){margin-bottom:4px!important}#root :is(.space-y-2,.space-y-2\.5)>:not(:last-child){margin-bottom:8px!important}#root .space-y-3>:not(:last-child){margin-bottom:12px!important}
+#root .n32-title-row{display:block!important;width:100%!important;grid-column:1/-1!important;margin-bottom:8px!important}#root .n31-section-title,#root h3,#root h4{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}#root .n32-form-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}#root .n32-form-grid>.n32-title-row{grid-column:1/-1!important}#root .n32-form-grid>[data-action^=add-]{grid-column:1/-1!important}
+#root .n31-actions:not(.n31-rich-actions){display:flex!important;flex-wrap:nowrap!important;gap:4px!important;overflow:visible!important}#root .n31-actions:not(.n31-rich-actions)>:is(button,label){flex:1 1 0!important;width:auto!important;min-width:0!important;max-width:none!important;padding:4px!important;font-size:12px!important;white-space:normal!important;overflow:visible!important}#root .n31-actions>.n27-info{flex:0 0 44px!important;width:44px!important;min-width:44px!important}
+#root .n31-rich-actions{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;max-width:100%!important;gap:4px!important;padding:4px!important;scrollbar-width:thin;touch-action:pan-x}#root .n31-rich-actions>:is(button,label){flex:0 0 auto!important;min-width:44px!important;width:auto!important;max-width:none!important;padding:8px!important;white-space:nowrap!important;font-size:13px!important}#root .n31-rich-actions>[hidden]{display:none!important}#root .n32-context{display:flex;gap:4px;overflow-x:auto;padding:4px 0;max-width:100%}#root .n32-context button{min-width:60px;flex:none}#root .n32-context button[aria-pressed=true]{outline:2px solid var(--n31-ink);outline-offset:-2px}
+#root .n27-info{display:inline-block!important;overflow:visible!important;height:44px!important;vertical-align:middle;position:static!important}#root .n27-info>summary{display:flex!important;align-items:center;justify-content:center;min-width:44px!important;min-height:44px!important;font-size:18px!important;cursor:pointer;list-style:none}#root .n27-info>:not(summary){display:none!important}#n32-help{position:fixed;inset:0;margin:auto;width:min(520px,calc(100% - 32px));max-height:calc(100dvh - 32px);padding:16px;border:1px solid var(--n31-line);border-radius:16px;background:var(--n31-card);color:var(--n31-ink);overflow:auto;overflow-wrap:anywhere;font:14px/1.6 -apple-system,BlinkMacSystemFont,system-ui,sans-serif}#n32-help::backdrop{background:#0007}#n32-help button{height:44px;min-width:44px;border:1px solid;border-radius:8px;padding:8px}
+.n32-empty{padding:12px;margin:8px 0;border:1px dashed var(--n31-line);border-radius:12px;line-height:1.6;font-size:13px}.n32-summary{display:flex;gap:8px;flex-wrap:wrap;padding:8px 0;font-size:13px}.n32-agenda{margin:12px 0;padding:12px;border:1px solid var(--n31-line);border-radius:12px;overflow-wrap:anywhere}.n32-rail{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));height:12px;border-radius:8px;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(100% / 24 - 1px),var(--n31-line) calc(100% / 24 - 1px),var(--n31-line) calc(100% / 24));border:1px solid var(--n31-line);overflow:hidden;margin:8px 0}.n32-span{background:var(--n31-primary,#afc2cf);min-width:2px}.n32-event{padding:8px;border:1px solid var(--n31-line);border-radius:12px;background:var(--n31-soft);margin:8px 0;min-width:0}.n32-event>button{width:100%;text-align:left!important;display:block;overflow-wrap:anywhere;white-space:normal!important;padding:8px}.n32-event time{font-variant-numeric:tabular-nums}.n32-overlap{font-size:12px;color:inherit;padding:4px 0;border-top:1px dotted var(--n31-line);margin-top:4px}.n32-ends{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.n32-ends label{display:block;font-size:12px}.n32-ends input{width:100%}.n32-ends p{grid-column:1/-1;font-size:12px}
+#root [data-n30-preview]{height:64px!important;min-height:64px!important;max-height:64px!important;display:flex!important;align-items:center!important;overflow:auto!important;line-height:24px!important;padding:8px!important;font-size:16px!important}.n32-font-status{display:block;min-height:24px;line-height:24px;font-size:12px;padding:4px}.n32-notice{position:fixed;bottom:88px;left:16px;right:16px;margin:auto;width:fit-content;max-width:calc(100% - 32px);z-index:120000;background:var(--n31-ink,#28332f);color:var(--n31-card,#f4f1eb);padding:12px 16px;border:1px solid var(--n31-line);border-radius:12px;font:13px/1.6 -apple-system,system-ui,sans-serif;pointer-events:none}
+@media(max-height:480px){#n32-help{max-height:calc(100dvh - 16px)}.n32-notice{bottom:64px}#root .n30-font-option{padding:4px!important}}@media print{.n32-context,.n32-notice,#n32-help,.n32-event button::after{display:none!important}.n32-agenda,.n32-event{break-inside:avoid}.n32-event>button{border:0;background:transparent!important;color:inherit!important}}
+
+.n32-rail{position:relative;display:block}.n32-span{display:block}.n32-title-row input{width:100%}
+#root .n32-topbar{display:flex!important;overflow:visible!important;flex-wrap:nowrap!important;gap:4px!important;padding:8px 4px!important;white-space:normal!important}#root .n32-topbar>:is(button,details,select){flex:1 1 0!important;min-width:0!important;width:0!important;max-width:none!important;padding:2px!important}#root .n32-topbar>[data-action=open-drawer]{flex:0 0 28px!important;width:28px!important}#root .n32-topbar>[data-bind=switchActiveTrip]{flex:0 0 52px!important;width:52px!important;font-size:11px!important;padding:2px!important}#root .n32-topbar>[data-action=add-trip]{flex:0 0 44px!important;width:44px!important}#root .n32-topbar>details>summary{display:flex!important;align-items:center;justify-content:center;min-height:44px!important;font-size:12px!important;padding:2px!important;white-space:normal!important}#root .n32-topbar button{font-size:12px!important;line-height:18px!important}
+#root button[data-n32-tier],#root summary{border-radius:8px!important}#root .n32-topbar>[data-action=open-storage]{height:44px!important;max-height:44px!important;overflow:hidden!important}
+#root select[data-bind],#root select[data-n29-layout]{border-radius:8px!important}#root .grid:has(>[data-action="pick-hotel-range"]){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}#root [data-action="pick-hotel-range"],#root [data-action="add-hotel"]{grid-column:1/-1!important}
+#root .grid:has(>[data-action="pick-hotel-range"]){grid-column:1/-1!important;width:100%!important}
+#root [data-action="go-page"]{padding:4px!important;gap:4px!important;line-height:14px!important}#root [data-action="go-page"]>span{flex-shrink:0!important;line-height:14px!important;height:14px!important;font-size:12px!important}
+#root .n32-ends label{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:4px!important;height:auto!important;white-space:normal!important}#root .n32-ends input{display:block!important;min-width:0!important;width:100%!important;max-width:100%!important}</style></head>
 <body>
   <div id="root"></div>
 
@@ -1907,11 +1927,11 @@ html body button.n31-plus.n31-plus{background:#becdbb!important;color:#263c2c!im
       return { ...parsed, trips };
     }
     function syncPanelHtml(t) {
-      return `<div class="p-2.5 rounded-2xl border space-y-2" style="background:${t.softBg};border-color:${t.line}">
+      return `<div class="p-3 rounded-2xl border space-y-2" style="background:${t.softBg};border-color:${t.line}">
         <div class="font-extrabold">☁️ 跨裝置備份 / 智慧合併</div>
         <details class=n27-info><summary aria-label=跨裝置備份說明 title=跨裝置備份說明>ℹ️</summary><p class="opacity-75 leading-relaxed">把備份檔（.json）用 LINE、AirDrop、iCloud 雲端硬碟或電子郵件傳給另一台裝置，就能把手機與電腦的紀錄合成同一份。備份檔包含附件。</p></details>
         <div class="font-bold">步驟 1：匯出本機資料</div>
-        <button type="button" data-action="export-json" class="w-full py-2.5 rounded-xl font-extrabold text-white" style="background:${t.primary}">💾 下載備份檔 (.json)</button>
+        <button type="button" data-action="export-json" class="w-full py-3 rounded-xl font-extrabold text-white" style="background:${t.primary}">💾 下載備份檔 (.json)</button>
         <details class=n27-info><summary aria-label=分享備份檔說明 title=分享備份檔說明>ℹ️</summary><p class="opacity-70 text-[10px] leading-relaxed">下載後到「檔案」App 的「下載項目」，長按檔案選「分享」，就能用 LINE、AirDrop 或存到 iCloud 雲端硬碟。</p></details>
         <div class="font-bold pt-1">步驟 2：還原或合併資料</div>
         <label class="block py-2 px-3 rounded-xl border font-bold text-center cursor-pointer" style="background:${t.cardBg};border-color:${t.line}">
@@ -2094,8 +2114,8 @@ html body button.n31-plus.n31-plus{background:#becdbb!important;color:#263c2c!im
       return `<div class="fixed inset-0 flex flex-col" style="z-index:9999;background:var(--n31-card);color:var(--n31-ink)">
         <div class="flex items-center gap-2 px-3 pb-2 text-xs" style="padding-top:10px">
           <span class="flex-1 truncate font-bold">${escapeHtml(fileViewer.file.name)}</span>
-          <button type="button" data-action="fv-zoom" class="px-2.5 py-1.5 rounded-lg border border-white/30 shrink-0">🔍 放大 / 縮小</button>
-          <button type="button" data-action="fv-close" class="px-3 py-1.5 rounded-lg bg-white/20 font-bold shrink-0">關閉</button></div>
+          <button type="button" data-action="fv-zoom" class="px-3 py-2 rounded-lg border border-white/30 shrink-0">🔍 放大 / 縮小</button>
+          <button type="button" data-action="fv-close" class="px-3 py-2 rounded-lg bg-white/20 font-bold shrink-0">關閉</button></div>
         <div class="flex-1 overflow-auto" id="fv-scroll"><div id="fv-pages" class="space-y-2 p-2" style="width:100%"><div id="fv-loading" class="text-center text-xs opacity-70 py-10">⏳ 載入頁面中…</div></div></div></div>`;
     }
     async function fillFileViewer() {
@@ -2265,15 +2285,15 @@ html body button.n31-plus.n31-plus{background:#becdbb!important;color:#263c2c!im
     function snapPanelHtml(t) {
       const rows = snapshots.map((sn) => {
         const armed = snapDelId === sn.id;
-        return `<div class="flex items-center gap-1.5 p-2 rounded-xl border" style="border-color:${t.line};background:${t.cardBg}">
+        return `<div class="flex items-center gap-2 p-2 rounded-xl border" style="border-color:${t.line};background:${t.cardBg}">
           <div class="flex-1 min-w-0"><div class="font-extrabold truncate">${escapeHtml(sn.label)}</div>
           <div class="font-mono text-[10px] opacity-70">${escapeHtml(new Date(sn.ts).toLocaleString("zh-TW"))} · ${formatBytes(sn.size)}</div></div>
           <button type="button" data-action="snap-restore" data-snap-id="${escapeHtml(sn.id)}" class="px-2 py-1 rounded-lg border font-bold shrink-0" style="border-color:${t.primary};color:${t.primary}">還原此副本</button>
           <button type="button" data-action="snap-del" data-snap-id="${escapeHtml(sn.id)}" class="px-2 py-1 rounded-lg font-bold shrink-0" style="border:1px solid #e11d48;background:${armed ? "#e11d48" : "transparent"};color:${armed ? "#ffffff" : "#e11d48"}">${armed ? "確定刪除" : "刪除"}</button></div>`;
       }).join("");
-      return `<div class="p-2.5 rounded-2xl border space-y-2" style="background:${t.softBg};border-color:${t.line}">
+      return `<div class="p-3 rounded-2xl border space-y-2" style="background:${t.softBg};border-color:${t.line}">
         <div class="flex items-center justify-between gap-2"><span class="font-extrabold">🛡️ 修改前保護副本快照（${snapshots.length}/12）</span>
-        <button type="button" data-action="snap-save" class="px-2.5 py-1 rounded-full font-extrabold text-white shrink-0" style="background:${t.primary}">＋ 立即存副本</button></div>
+        <button type="button" data-action="snap-save" class="px-3 py-1 rounded-full font-extrabold text-white shrink-0" style="background:${t.primary}">＋ 立即存副本</button></div>
         ${rows || '<div class="opacity-60 text-center py-2">尚無副本</div>'}</div>`;
     }
     /* ---- 獨立彈窗層（時間滾輪、日曆）：不重繪整頁，避免 iOS 捲動重置與點擊遺失 ---- */
@@ -2306,12 +2326,12 @@ html body button.n31-plus.n31-plus{background:#becdbb!important;color:#263c2c!im
         <div data-stop-prop="1" class="w-full max-w-sm rounded-3xl border p-4 shadow-2xl space-y-3 text-xs" style="background:${t.cardBg};border-color:${t.line};color:${t.ink}">
           <div class="flex items-center justify-between"><h3 class="font-extrabold text-sm">📅 ${escapeHtml(calModal.title)}</h3><button type="button" data-action="close-cal-modal" class="px-2">✕</button></div>
           <div class="flex items-center justify-between">
-            <button type="button" data-action="cal-prev-month" class="px-3 py-1.5 rounded-xl border" style="border-color:${t.line}">◀</button>
-            <div class="flex items-center gap-1.5">
-              <select data-calsel="y" class="px-2 py-1.5 rounded-xl border font-extrabold text-sm" style="border-color:${t.line};background:${t.softBg};color:${t.ink}">${Array.from({ length: 51 }, (_, i) => 2000 + i).map((yy) => `<option value="${yy}"${yy === y ? " selected" : ""}>${yy} 年</option>`).join("")}</select>
-              <select data-calsel="m" class="px-2 py-1.5 rounded-xl border font-extrabold text-sm" style="border-color:${t.line};background:${t.softBg};color:${t.ink}">${Array.from({ length: 12 }, (_, i) => i).map((mm) => `<option value="${mm}"${mm === m ? " selected" : ""}>${mm + 1} 月</option>`).join("")}</select>
+            <button type="button" data-action="cal-prev-month" class="px-3 py-2 rounded-xl border" style="border-color:${t.line}">◀</button>
+            <div class="flex items-center gap-2">
+              <select data-calsel="y" class="px-2 py-2 rounded-xl border font-extrabold text-sm" style="border-color:${t.line};background:${t.softBg};color:${t.ink}">${Array.from({ length: 51 }, (_, i) => 2000 + i).map((yy) => `<option value="${yy}"${yy === y ? " selected" : ""}>${yy} 年</option>`).join("")}</select>
+              <select data-calsel="m" class="px-2 py-2 rounded-xl border font-extrabold text-sm" style="border-color:${t.line};background:${t.softBg};color:${t.ink}">${Array.from({ length: 12 }, (_, i) => i).map((mm) => `<option value="${mm}"${mm === m ? " selected" : ""}>${mm + 1} 月</option>`).join("")}</select>
             </div>
-            <button type="button" data-action="cal-next-month" class="px-3 py-1.5 rounded-xl border" style="border-color:${t.line}">▶</button><button type="button" data-action="n2-cal-today" class="px-2 py-1 rounded-xl border">今天</button></div>
+            <button type="button" data-action="cal-next-month" class="px-3 py-2 rounded-xl border" style="border-color:${t.line}">▶</button><button type="button" data-action="n2-cal-today" class="px-2 py-1 rounded-xl border">今天</button></div>
           <div class="grid grid-cols-7 gap-1 text-center">
             ${["日", "一", "二", "三", "四", "五", "六"].map((w) => `<div class="text-[10px] opacity-60 font-bold">${w}</div>`).join("")}
             ${cells.map((d) => {
@@ -2743,7 +2763,7 @@ html body button.n31-plus.n31-plus{background:#becdbb!important;color:#263c2c!im
                   (name === 'data-checked' && tag === 'div' && /^(true|false)$/.test(v)) ||
                   (name === 'data-completed-at' && tag==='div' && (v===''||v==='unknown'||/^\d{4}-\d\d-\d\dT[\d:.]+Z$/.test(v))) ||
                   (name === 'contenteditable' && tag === 'span' && v === 'false')) el.setAttribute(name,v);
-              if (name === 'class' && v === 'my-1.5') el.className = v;
+              if (name === 'class' && v === 'my-2') el.className = v;
               if (name === 'style') {
                 for (const pair of v.split(';')) {
                   const m = pair.trim().match(/^(color|background-color|text-align|font-weight|font-style|text-decoration)\s*:\s*([a-z0-9#(),.% -]+)$/i);
@@ -2768,7 +2788,7 @@ html body button.n31-plus.n31-plus{background:#becdbb!important;color:#263c2c!im
       const objects = new Set('exportMeta n3Settings layout theme visa esim tracks A B extras sectionExtras settledTransfers collapsedSections'.split(' '));
       const textArrays = new Set('sourceIds companions f6Removed f6Order sectionOrder columns cells bottomTabs'.split(' '));
       const numbers = new Set('daysCount dayNumber budgetTotal amount size savedRatio scale'.split(' '));
-      const strings = new Set('id name destination startDate richHtml type activeTripId compareTripId activeSheetId'.split(' '));
+      const strings = new Set('id name destination startDate richHtml type activeTripId compareTripId activeSheetId n32EndDate n32EndTime'.split(' '));
       function visit(obj, depth) {
         if (depth > 64) throw new Error('bad format');
         if (Array.isArray(obj)) { obj.forEach(x => { if (x && typeof x === 'object') visit(x, depth + 1); }); return; }
@@ -3645,7 +3665,7 @@ html body button.n31-plus.n31-plus{background:#becdbb!important;color:#263c2c!im
 
     function unknownExpensesHtml(expenses) {
       if (!expenses.length) return "";
-      return `<div class="p-2.5 rounded-xl border space-y-1 text-xs"><div class="font-extrabold text-rose-500">匯率未知（未納入統計）</div>${expenses.map((exp) => `<div>${escapeHtml(exp.title)} · ${Number(exp.amount).toLocaleString()} ${escapeHtml(exp.currency || "未填幣別")}</div>`).join("")}</div>`;
+      return `<div class="p-3 rounded-xl border space-y-1 text-xs"><div class="font-extrabold text-rose-500">匯率未知（未納入統計）</div>${expenses.map((exp) => `<div>${escapeHtml(exp.title)} · ${Number(exp.amount).toLocaleString()} ${escapeHtml(exp.currency || "未填幣別")}</div>`).join("")}</div>`;
     }
 
 
@@ -3722,7 +3742,7 @@ html body button.n31-plus.n31-plus{background:#becdbb!important;color:#263c2c!im
     function customCurrencyInputHtml(draft, bind) {
       if (!customCurrencySelected(draft)) return "";
       const code = draft.currency === CUSTOM_CURRENCY ? (draft.customCurrency || "") : draft.currency;
-      return `<label class="block text-xs" style="flex-basis:100%;min-width:0">自訂幣別代碼<input type="text" data-bind="${bind}" value="${escapeHtml(code)}" aria-label="自訂幣別代碼" placeholder="例如 GBP、XYZ" autocomplete="off" autocapitalize="characters" spellcheck="false" class="w-full px-2 py-1.5 rounded-lg border" style="background:transparent;color:inherit" /></label>`;
+      return `<label class="block text-xs" style="flex-basis:100%;min-width:0">自訂幣別代碼<input type="text" data-bind="${bind}" value="${escapeHtml(code)}" aria-label="自訂幣別代碼" placeholder="例如 GBP、XYZ" autocomplete="off" autocapitalize="characters" spellcheck="false" class="w-full px-2 py-2 rounded-lg border" style="background:transparent;color:inherit" /></label>`;
     }
     function resolvedExpenseCurrency(draft) {
       return String(draft.currency === CUSTOM_CURRENCY ? (draft.customCurrency || "") : draft.currency).trim().toUpperCase();
@@ -4086,24 +4106,24 @@ html body button.n31-plus.n31-plus{background:#becdbb!important;color:#263c2c!im
       }
       if (!hits.length) {
         return `
-          <div class="p-2.5 rounded-xl border text-center opacity-75" style="background:${tokens.cardBg};border-color:${tokens.line}">
+          <div class="p-3 rounded-xl border text-center opacity-75" style="background:${tokens.cardBg};border-color:${tokens.line}">
             在${findState.scopeMode === "current" ? "目前分頁" : "全行程 5 大分頁"}中找不到「${escapeHtml(kw)}」。
           </div>
         `;
       }
       return `
         <button type="button" data-action="launch-web-find"
-          class="w-full py-2 rounded-xl font-extrabold text-white flex items-center justify-center gap-1.5 shadow-xs"
+          class="w-full py-2 rounded-xl font-extrabold text-white flex items-center justify-center gap-2 shadow-xs"
           style="background:${tokens.primary}">
           <span>🎯 啟動浮動上下筆導覽（1/${hits.length}）</span>
         </button>
         <div class="text-[11px] opacity-70">點選任一筆可自動展開並定位至該卡片：</div>
-        <div class="max-h-56 overflow-y-auto space-y-1.5 pr-0.5">
+        <div class="max-h-56 overflow-y-auto space-y-2 pr-1">
           ${hits
             .map(
               (hit, idx) => `
             <button type="button" data-action="jump-find-hit" data-hit-idx="${idx}"
-              class="w-full text-left p-2 rounded-xl border space-y-0.5 transition-all hover:opacity-90"
+              class="w-full text-left p-2 rounded-xl border space-y-1 transition-all hover:opacity-90"
               style="background:${tokens.cardBg};border-color:${idx === findState.activeIndex && findState.barOpen ? tokens.primary : tokens.line}">
               <div class="flex items-center justify-between gap-1">
                 <span class="font-extrabold text-[11px] truncate" style="color:${tokens.primary}">${escapeHtml(hit.sourceLabel)}</span>
@@ -4408,18 +4428,18 @@ html body button.n31-plus.n31-plus{background:#becdbb!important;color:#263c2c!im
         const hasRich = hasMeaningfulRichContent(richHtml);
         if (!bullets.length && !hasRich) return "";
         return `
-          <div class="mt-2 pt-2 border-t border-dashed border-zinc-300 space-y-1.5 text-[11px]">
+          <div class="mt-2 pt-2 border-t border-dashed border-zinc-300 space-y-2 text-[11px]">
             <div class="font-extrabold text-zinc-700">📝 ${escapeHtml(labelPrefix)}自由文字與條列補充：</div>
             ${
               bullets.length > 0
-                ? `<div class="space-y-0.5 pl-1">${bullets
+                ? `<div class="space-y-1 pl-1">${bullets
                     .map((b) => `<div>${b.done ? "☑" : "☐"} ${escapeHtml(b.text)}</div>`)
                     .join("")}</div>`
                 : ""
             }
             ${
               hasRich
-                ? `<div class="p-2.5 rounded-lg border border-zinc-200 bg-zinc-50 rich-note-editor">${sanitizeRichHtml(richHtml)}</div>`
+                ? `<div class="p-3 rounded-lg border border-zinc-200 bg-zinc-50 rich-note-editor">${sanitizeRichHtml(richHtml)}</div>`
                 : ""
             }
           </div>
@@ -4428,28 +4448,28 @@ html body button.n31-plus.n31-plus{background:#becdbb!important;color:#263c2c!im
 
       return `
         <div class="max-w-4xl mx-auto p-4 sm:p-6 space-y-6 text-xs leading-relaxed text-zinc-900 bg-white">
-          <div class="border-b-2 border-zinc-900 pb-4 space-y-2.5 print-break-avoid">
+          <div class="border-b-2 border-zinc-900 pb-4 space-y-3 print-break-avoid">
             <div class="flex flex-wrap items-baseline justify-between gap-2">
               <div>
-                <span class="px-2 py-0.5 rounded bg-zinc-900 text-white text-[10px] font-bold">完整五大分頁旅遊手冊</span>
+                <span class="px-2 py-1 rounded bg-zinc-900 text-white text-[10px] font-bold">完整五大分頁旅遊手冊</span>
                 <h1 class="text-2xl font-extrabold mt-1">${escapeHtml(trip.name || "旅遊行程完整手冊")}</h1>
               </div>
               <span class="font-mono text-zinc-500">列印時間：${new Date().toLocaleString("zh-TW")}</span>
             </div>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
-              <div class="p-2.5 rounded-xl border border-zinc-300 bg-zinc-50">
+              <div class="p-3 rounded-xl border border-zinc-300 bg-zinc-50">
                 <span class="text-zinc-500 block text-[11px]">📍 目的地</span>
                 <strong class="text-sm">${escapeHtml(trip.destination || "未填寫")}</strong>
               </div>
-              <div class="p-2.5 rounded-xl border border-zinc-300 bg-zinc-50">
+              <div class="p-3 rounded-xl border border-zinc-300 bg-zinc-50">
                 <span class="text-zinc-500 block text-[11px]">📅 出發日期與天數</span>
                 <strong class="text-sm">${escapeHtml(trip.startDate || "未設定")}（${trip.daysCount} 天）</strong>
               </div>
-              <div class="p-2.5 rounded-xl border border-zinc-300 bg-zinc-50">
+              <div class="p-3 rounded-xl border border-zinc-300 bg-zinc-50">
                 <span class="text-zinc-500 block text-[11px]">💰 累計總花費</span>
                 <strong class="text-sm text-sky-700">約 $${analytics.totalTwd.toLocaleString()} TWD</strong>
               </div>
-              <div class="p-2.5 rounded-xl border border-zinc-300 bg-zinc-50">
+              <div class="p-3 rounded-xl border border-zinc-300 bg-zinc-50">
                 <span class="text-zinc-500 block text-[11px]">✅ 行前準備進度</span>
                 <strong class="text-sm">${doneCnt} / ${totalCnt} 項</strong>
               </div>
@@ -4460,17 +4480,17 @@ html body button.n31-plus.n31-plus{background:#becdbb!important;color:#263c2c!im
             cfg.overview
               ? `
             <section class="space-y-3">
-              <h2 class="text-base font-extrabold px-3 py-1.5 rounded-xl bg-zinc-100 border border-zinc-300">
+              <h2 class="text-base font-extrabold px-3 py-2 rounded-xl bg-zinc-100 border border-zinc-300">
                 📖 一、旅程總覽、航班住宿與行前清單
               </h2>
 
-              <div class="space-y-1.5 print-break-avoid">
+              <div class="space-y-2 print-break-avoid">
                 <div class="font-extrabold text-zinc-800">🗺️ 整趟旅程一覽（共 ${trip.daysCount} 天 / ${wholeStats.totalActs} 個主線活動）</div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   ${(trip.days || [])
                     .map(
                       (d, idx) => `
-                    <div class="px-2.5 py-1.5 rounded-lg border border-zinc-300 flex items-center justify-between gap-2">
+                    <div class="px-3 py-2 rounded-lg border border-zinc-300 flex items-center justify-between gap-2">
                       <span><strong>Day ${d.dayNumber}</strong> ${escapeHtml(formatOffsetDate(trip.startDate, idx))}：${escapeHtml(d.cityTheme || d.dayHighlight || "（未填路線）")}</span>
                       <span class="text-zinc-500 shrink-0">${(d.tracks?.A?.items || []).length} 項</span>
                     </div>
@@ -4484,12 +4504,12 @@ html body button.n31-plus.n31-plus{background:#becdbb!important;color:#263c2c!im
               ${
                 (trip.flights || []).length > 0
                   ? `
-                <div class="space-y-1.5 print-break-avoid">
+                <div class="space-y-2 print-break-avoid">
                   <div class="font-extrabold text-zinc-800">✈️ 航班資訊</div>
                   ${trip.flights
                     .map(
                       (f) => `
-                    <div class="p-2.5 rounded-lg border border-zinc-300 space-y-1">
+                    <div class="p-3 rounded-lg border border-zinc-300 space-y-1">
                       <div><strong>[${escapeHtml(f.leg)}] ${escapeHtml(f.airline)} ${escapeHtml(f.flightNo)}</strong>（${escapeHtml(f.status)}）</div>
                       <div>起飛：${escapeHtml(f.depAirport)} · ${escapeHtml(f.depDate)} ${escapeHtml(fmt12(f.depTime))} → 抵達：${escapeHtml(f.arrAirport)} · ${escapeHtml(f.arrDate)} ${escapeHtml(fmt12(f.arrTime))}</div>
                       <div class="text-zinc-600">${[
@@ -4511,14 +4531,14 @@ html body button.n31-plus.n31-plus{background:#becdbb!important;color:#263c2c!im
                   : ""
               }
 
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 print-break-avoid">
-                <div class="p-2.5 rounded-lg border border-zinc-300 space-y-1">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 print-break-avoid">
+                <div class="p-3 rounded-lg border border-zinc-300 space-y-1">
                   <div class="font-extrabold">🛂 簽證與入境準備</div>
                   <div>狀態：${escapeHtml(trip.visa?.status || "—")} ｜ 效期：${escapeHtml(trip.visa?.validUntil || "—")}</div>
                   <div>編號備註：${escapeHtml(trip.visa?.docNo || "—")}</div>
                   ${renderRichExtrasForPrint(trip.sectionExtras?.visa, "簽證")}
                 </div>
-                <div class="p-2.5 rounded-lg border border-zinc-300 space-y-1">
+                <div class="p-3 rounded-lg border border-zinc-300 space-y-1">
                   <div class="font-extrabold">📶 網路與 eSIM</div>
                   <div>方案：${escapeHtml(trip.esim?.provider || "—")}</div>
                   <div>開通區間：${escapeHtml(trip.esim?.startDate || "—")} ~ ${escapeHtml(trip.esim?.endDate || "—")} ｜ 啟用碼：${escapeHtml(trip.esim?.activationCode || "—")}</div>
@@ -4573,14 +4593,14 @@ html body button.n31-plus.n31-plus{background:#becdbb!important;color:#263c2c!im
               ${
                 (trip.checklist || []).length > 0 || (trip.shopping || []).length > 0
                   ? `
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 print-break-avoid">
-                  <div class="p-2.5 rounded-lg border border-zinc-300 space-y-1">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 print-break-avoid">
+                  <div class="p-3 rounded-lg border border-zinc-300 space-y-1">
                     <div class="font-extrabold">🧳 行前準備清單</div>
                     ${(trip.checklist || [])
                       .map((ck) => `<div>${ck.done ? "☑" : "☐"} [${escapeHtml(ck.group)}] ${escapeHtml(ck.text)}</div>`)
                       .join("")}
                   </div>
-                  <div class="p-2.5 rounded-lg border border-zinc-300 space-y-1">
+                  <div class="p-3 rounded-lg border border-zinc-300 space-y-1">
                     <div class="font-extrabold">🛍️ 必買必吃必逛</div>
                     ${(trip.shopping || [])
                       .map((sp) => `<div>${sp.bought ? "☑" : "☐"} [${escapeHtml(sp.category)}] ${escapeHtml(sp.name)}${sp.place ? ` @ ${escapeHtml(sp.place)}` : ""}</div>`)
@@ -4599,7 +4619,7 @@ html body button.n31-plus.n31-plus{background:#becdbb!important;color:#263c2c!im
             cfg.days
               ? `
             <section class="space-y-3">
-              <h2 class="text-base font-extrabold px-3 py-1.5 rounded-xl bg-zinc-100 border border-zinc-300">
+              <h2 class="text-base font-extrabold px-3 py-2 rounded-xl bg-zinc-100 border border-zinc-300">
                 🗓️ 二、每日行程時間軸與自由文字補充
               </h2>
               ${(trip.days || [])
@@ -4611,16 +4631,16 @@ html body button.n31-plus.n31-plus{background:#becdbb!important;color:#263c2c!im
                   );
                   return `
                     <div class="p-3 rounded-xl border border-zinc-300 space-y-2 print-break-avoid">
-                      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200 pb-1.5">
+                      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200 pb-2">
                         <div class="font-extrabold text-sm">
-                          <span class="px-2 py-0.5 rounded bg-zinc-800 text-white text-xs mr-1.5">Day ${d.dayNumber}</span>
+                          <span class="px-2 py-1 rounded bg-zinc-800 text-white text-xs mr-2">Day ${d.dayNumber}</span>
                           ${escapeHtml(formatOffsetDate(trip.startDate, idx))} ${d.cityTheme ? `— ${escapeHtml(d.cityTheme)}` : ""}
                         </div>
-                        ${d.parallelMode ? `<span class="px-2 py-0.5 rounded border border-zinc-400 text-[10px] font-bold">🔀 含平行備案 B</span>` : ""}
+                        ${d.parallelMode ? `<span class="px-2 py-1 rounded border border-zinc-400 text-[10px] font-bold">🔀 含平行備案 B</span>` : ""}
                       </div>
                       ${d.dayHighlight ? `<div class="text-[11px] text-zinc-600">📌 重點提醒：${escapeHtml(d.dayHighlight)}</div>` : ""}
 
-                      <div class="${d.parallelMode ? "grid grid-cols-1 sm:grid-cols-2 gap-2.5" : "space-y-1"}">
+                      <div class="${d.parallelMode ? "grid grid-cols-1 sm:grid-cols-2 gap-3" : "space-y-1"}">
                         <div class="${d.parallelMode ? "p-2 rounded-lg border border-zinc-200" : ""}">
                           ${d.parallelMode ? `<div class="font-bold text-[11px] mb-1">🅰️ 方案 A（主線行程）</div>` : ""}
                           ${
@@ -4658,7 +4678,7 @@ html body button.n31-plus.n31-plus{background:#becdbb!important;color:#263c2c!im
 
                       ${
                         dayExps.length > 0
-                          ? `<div class="pt-1.5 border-t border-zinc-200 text-[11px] text-zinc-700">💰 當日花費：${dayExps
+                          ? `<div class="pt-2 border-t border-zinc-200 text-[11px] text-zinc-700">💰 當日花費：${dayExps
                               .map((e) => `${escapeHtml(e.title)} ${Number(e.amount).toLocaleString()} ${escapeHtml(e.currency)} (${escapeHtml(e.payer)})`)
                               .join("、")}</div>`
                           : ""
@@ -4678,7 +4698,7 @@ html body button.n31-plus.n31-plus{background:#becdbb!important;color:#263c2c!im
             cfg.expenses
               ? `
             <section class="space-y-3 print-break-avoid">
-              <h2 class="text-base font-extrabold px-3 py-1.5 rounded-xl bg-zinc-100 border border-zinc-300">
+              <h2 class="text-base font-extrabold px-3 py-2 rounded-xl bg-zinc-100 border border-zinc-300">
                 👛 三、旅費記帳與消費分析（總花費 約 $${totalExp.toLocaleString()} TWD）
               </h2>
 
@@ -4700,7 +4720,7 @@ html body button.n31-plus.n31-plus{background:#becdbb!important;color:#263c2c!im
                         const pct = totalExp > 0 ? Math.round((val / totalExp) * 100) : 0;
                         return `
                           <div class="flex items-center justify-between">
-                            <span class="flex items-center gap-1.5">
+                            <span class="flex items-center gap-2">
                               <span class="w-2.5 h-2.5 rounded-xs inline-block" style="background:${EXPENSE_COLORS[cat]}"></span>
                               <strong>${cat}</strong> 約 $${val.toLocaleString()}
                             </span>
@@ -4713,7 +4733,7 @@ html body button.n31-plus.n31-plus{background:#becdbb!important;color:#263c2c!im
                 </div>
 
                 <div class="space-y-2 border-t sm:border-t-0 sm:border-l border-zinc-200 pt-2 sm:pt-0 sm:pl-3">
-                  <div class="grid grid-cols-3 gap-1.5 text-center p-2 rounded-lg bg-zinc-50 border border-zinc-200">
+                  <div class="grid grid-cols-3 gap-2 text-center p-2 rounded-lg bg-zinc-50 border border-zinc-200">
                     <div>
                       <div class="text-[10px] text-zinc-500">出發前預訂</div>
                       <div class="font-extrabold">約 $${analytics.preTripTwd.toLocaleString()}</div>
@@ -4728,12 +4748,12 @@ html body button.n31-plus.n31-plus{background:#becdbb!important;color:#263c2c!im
                     </div>
                   </div>
                   <div class="text-[11px] font-bold">每日花費分布：</div>
-                  <div class="h-20 flex items-end gap-1.5 pt-2">
+                  <div class="h-20 flex items-end gap-2 pt-2">
                     ${analytics.dailyTotals
                       .map((val, idx) => {
                         const hPct = Math.max(6, Math.round((val / maxDaily) * 100));
                         return `
-                          <div class="flex-1 flex flex-col items-center gap-0.5 h-full justify-end">
+                          <div class="flex-1 flex flex-col items-center gap-1 h-full justify-end">
                             <span class="text-[9px] font-mono">${val > 0 ? "約 " + val.toLocaleString() : ""}</span>
                             <div class="w-full max-w-[24px] rounded-t" style="height:${hPct}%;background:${val > 0 ? "#3b6ea5" : "#e4e4e7"}"></div>
                             <span class="text-[9px] font-bold">D${idx + 1}</span>
@@ -4751,12 +4771,12 @@ html body button.n31-plus.n31-plus{background:#becdbb!important;color:#263c2c!im
                 <table class="w-full border-collapse border border-zinc-300 text-[11px]">
                   <thead>
                     <tr class="bg-zinc-100">
-                      <th class="border border-zinc-300 p-1.5 text-left">天數</th>
-                      <th class="border border-zinc-300 p-1.5 text-left">分類</th>
-                      <th class="border border-zinc-300 p-1.5 text-left">項目說明</th>
-                      <th class="border border-zinc-300 p-1.5 text-left">階段 / 付款人</th>
-                      <th class="border border-zinc-300 p-1.5 text-right">原始金額</th>
-                      <th class="border border-zinc-300 p-1.5 text-right">折合 TWD</th>
+                      <th class="border border-zinc-300 p-2 text-left">天數</th>
+                      <th class="border border-zinc-300 p-2 text-left">分類</th>
+                      <th class="border border-zinc-300 p-2 text-left">項目說明</th>
+                      <th class="border border-zinc-300 p-2 text-left">階段 / 付款人</th>
+                      <th class="border border-zinc-300 p-2 text-right">原始金額</th>
+                      <th class="border border-zinc-300 p-2 text-right">折合 TWD</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -4765,12 +4785,12 @@ html body button.n31-plus.n31-plus{background:#becdbb!important;color:#263c2c!im
                         const twd = expenseTwd(exp);
                         return `
                           <tr>
-                            <td class="border border-zinc-300 p-1.5 font-mono">Day ${exp.dayNumber}</td>
-                            <td class="border border-zinc-300 p-1.5">${escapeHtml(exp.mainCat)} / ${escapeHtml(exp.subCat)}</td>
-                            <td class="border border-zinc-300 p-1.5 font-bold">${escapeHtml(exp.title)}</td>
-                            <td class="border border-zinc-300 p-1.5">${escapeHtml(exp.phase)} · ${escapeHtml(f6Name(trip, exp.payer))}</td>
-                            <td class="border border-zinc-300 p-1.5 text-right font-mono">${Number(exp.amount).toLocaleString()} ${escapeHtml(exp.currency)}</td>
-                            <td class="border border-zinc-300 p-1.5 text-right font-mono font-bold">${twd === null ? "匯率未知" : "約 $" + twd.toLocaleString()}</td>
+                            <td class="border border-zinc-300 p-2 font-mono">Day ${exp.dayNumber}</td>
+                            <td class="border border-zinc-300 p-2">${escapeHtml(exp.mainCat)} / ${escapeHtml(exp.subCat)}</td>
+                            <td class="border border-zinc-300 p-2 font-bold">${escapeHtml(exp.title)}</td>
+                            <td class="border border-zinc-300 p-2">${escapeHtml(exp.phase)} · ${escapeHtml(f6Name(trip, exp.payer))}</td>
+                            <td class="border border-zinc-300 p-2 text-right font-mono">${Number(exp.amount).toLocaleString()} ${escapeHtml(exp.currency)}</td>
+                            <td class="border border-zinc-300 p-2 text-right font-mono font-bold">${twd === null ? "匯率未知" : "約 $" + twd.toLocaleString()}</td>
                           </tr>
                         `;
                       })
@@ -4778,7 +4798,7 @@ html body button.n31-plus.n31-plus{background:#becdbb!important;color:#263c2c!im
                   </tbody>
                 </table>
               `
-                  : `<div class="p-2.5 rounded-lg border border-zinc-300 text-zinc-500">目前尚無消費明細紀錄。</div>`
+                  : `<div class="p-3 rounded-lg border border-zinc-300 text-zinc-500">目前尚無消費明細紀錄。</div>`
               }
               ${renderRichExtrasForPrint(trip.sectionExtras?.expenses, "旅費記帳")}
             </section>
@@ -4790,12 +4810,12 @@ html body button.n31-plus.n31-plus{background:#becdbb!important;color:#263c2c!im
             cfg.split
               ? `
             <section class="space-y-3 print-break-avoid">
-              <h2 class="text-base font-extrabold px-3 py-1.5 rounded-xl bg-zinc-100 border border-zinc-300">
+              <h2 class="text-base font-extrabold px-3 py-2 rounded-xl bg-zinc-100 border border-zinc-300">
                 👥 四、旅伴分攤與轉帳結算明細（共 ${f6People(trip).length} 人）
               </h2><details class=n27-info><summary aria-label=原幣分攤與尾差說明 title=原幣分攤與尾差說明>ℹ️</summary><p class="text-[11px]">各幣別內以原幣配對，依最小原幣單位用最大餘數法分配尾差；請依原幣金額轉帳。台幣總覽僅供參考（約至整數），不跨幣別沖抵。</p></details>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-xl border border-zinc-300">
-                <div class="space-y-1.5">
+                <div class="space-y-2">
                   <div class="font-extrabold">💸 最少轉帳結算路徑（${analytics.transfers.length} 筆結清）</div>
                   ${
                     analytics.transfers.length === 0
@@ -4814,7 +4834,7 @@ html body button.n31-plus.n31-plus{background:#becdbb!important;color:#263c2c!im
                   }
                 </div>
 
-                <div class="space-y-1.5 border-t sm:border-t-0 sm:border-l border-zinc-200 pt-2 sm:pt-0 sm:pl-3">
+                <div class="space-y-2 border-t sm:border-t-0 sm:border-l border-zinc-200 pt-2 sm:pt-0 sm:pl-3">
                   <div class="font-extrabold">⚖️ 個人實付與淨收支比較</div>
                   ${analytics.balances
                     .map((b) => {
@@ -4851,7 +4871,7 @@ html body button.n31-plus.n31-plus{background:#becdbb!important;color:#263c2c!im
             cfg.sheets
               ? `
             <section class="space-y-3 print-break-avoid">
-              <h2 class="text-base font-extrabold px-3 py-1.5 rounded-xl bg-zinc-100 border border-zinc-300">
+              <h2 class="text-base font-extrabold px-3 py-2 rounded-xl bg-zinc-100 border border-zinc-300">
                 📊 五、平行多段獨立紀錄表（共 ${(appState.sheets || []).length} 張分頁表）
               </h2>
               ${(appState.sheets || [])
@@ -4870,12 +4890,12 @@ html body button.n31-plus.n31-plus{background:#becdbb!important;color:#263c2c!im
                   });
 
                   return `
-                    <div class="space-y-1.5 print-break-avoid">
+                    <div class="space-y-2 print-break-avoid">
                       <div class="font-extrabold text-zinc-800">📑 ${escapeHtml(sh.name)}</div>
                       <table class="w-full border-collapse border border-zinc-300 text-[11px]">
                         <thead>
                           <tr class="bg-zinc-100">
-                            ${sh.columns.map((col) => `<th class="border border-zinc-300 p-1.5 text-left font-extrabold">${escapeHtml(col)}</th>`).join("")}
+                            ${sh.columns.map((col) => `<th class="border border-zinc-300 p-2 text-left font-extrabold">${escapeHtml(col)}</th>`).join("")}
                           </tr>
                         </thead>
                         <tbody>
@@ -4883,7 +4903,7 @@ html body button.n31-plus.n31-plus{background:#becdbb!important;color:#263c2c!im
                             .map(
                               (row) => `
                             <tr>
-                              ${sh.columns.map((_, cIdx) => `<td class="border border-zinc-300 p-1.5">${escapeHtml(row.cells[cIdx] || "")}</td>`).join("")}
+                              ${sh.columns.map((_, cIdx) => `<td class="border border-zinc-300 p-2">${escapeHtml(row.cells[cIdx] || "")}</td>`).join("")}
                             </tr>
                           `
                             )
@@ -4894,7 +4914,7 @@ html body button.n31-plus.n31-plus{background:#becdbb!important;color:#263c2c!im
                             ${colStats
                               .map(
                                 (st, idx) => `
-                              <td class="border border-zinc-300 p-1.5">
+                              <td class="border border-zinc-300 p-2">
                                 ${idx === 0 ? "SUM / AVG" : st ? `Σ${st.sum.toLocaleString()} (μ${st.avg.toLocaleString()})` : "—"}
                               </td>
                             `
@@ -5003,7 +5023,7 @@ html body button.n31-plus.n31-plus{background:#becdbb!important;color:#263c2c!im
 
       return `
         <div class="print-only-sheet min-h-screen bg-white text-zinc-900">
-          <div class="no-print sticky top-0 z-50 bg-zinc-900 text-white px-4 py-3 shadow-lg space-y-2.5">
+          <div class="no-print sticky top-0 z-50 bg-zinc-900 text-white px-4 py-3 shadow-lg space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="text-xs">
                 <div class="font-extrabold text-sm">🖨️ 五大分頁完整列印 / PDF 預覽排版</div>
@@ -5015,19 +5035,19 @@ html body button.n31-plus.n31-plus{background:#becdbb!important;color:#263c2c!im
                   🪟 開啟獨立列印視窗
                 </button>
                 <button type="button" data-action="exit-print-mode"
-                  class="px-3.5 py-2 rounded-xl bg-zinc-700 text-white font-bold text-xs">
+                  class="px-4 py-2 rounded-xl bg-zinc-700 text-white font-bold text-xs">
                   ← 返回編輯
                 </button>
               </div>
             </div>
 
-            <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-zinc-700 text-[11px]">
+            <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-zinc-700 text-[11px]">
               <span class="opacity-75 font-bold mr-1">納入列印分頁：</span>
               ${toggleItems
                 .map(
                   (it) => `
                 <button type="button" data-action="toggle-print-sec" data-psec="${it.key}"
-                  class="px-2.5 py-1 rounded-full font-bold transition-all"
+                  class="px-3 py-1 rounded-full font-bold transition-all"
                   style="background:${printSectionsConfig[it.key] ? "#38bdf8" : "#27272a"};color:${printSectionsConfig[it.key] ? "#09090b" : "#a1a1aa"}">
                   ${printSectionsConfig[it.key] ? "☑" : "☐"} ${it.label}
                 </button>
@@ -5067,8 +5087,8 @@ html body button.n31-plus.n31-plus{background:#becdbb!important;color:#263c2c!im
       const popTable = openRichPopover?.scope === scopeKey && openRichPopover?.type === "table";
 
       return `
-        <div id="extra-box-${escapeHtml(scopeKey)}" class="mt-2.5 pt-2 border-t border-dashed space-y-2" style="border-color:${tokens.line}">
-          ${scopeKey === "shopping" ? "" : `<div class="n27-tools flex flex-wrap items-center gap-1.5 no-print">
+        <div id="extra-box-${escapeHtml(scopeKey)}" class="mt-3 pt-2 border-t border-dashed space-y-2" style="border-color:${tokens.line}">
+          ${scopeKey === "shopping" ? "" : `<div class="n27-tools flex flex-wrap items-center gap-2 no-print">
             <button type="button" data-n27-file="${escapeHtml(scopeKey)}" data-scope="${escapeHtml(scopeKey)}" data-kind="files"
               class="px-2 py-1 rounded-lg border text-[11px] font-semibold transition-all"
               style="background:${showFiles ? `${tokens.primary}18` : tokens.softBg};border-color:${showFiles ? tokens.primary : tokens.line};color:${showFiles ? tokens.primary : tokens.mute}">
@@ -5103,7 +5123,7 @@ html body button.n31-plus.n31-plus{background:#becdbb!important;color:#263c2c!im
                   const key = String(f.id);
                   const attrs = `data-action="open-file-viewer" data-vk="extra" data-scope="${escapeHtml(scopeKey)}" data-fid="${escapeHtml(f.id)}"`;
                   return `
-                    <div class="w-full rounded-xl border p-2 space-y-1.5" style="border-color:${tokens.line};background:${tokens.softBg}">
+                    <div class="w-full rounded-xl border p-2 space-y-2" style="border-color:${tokens.line};background:${tokens.softBg}">
                       <div class="flex items-center gap-2 text-[11px]">
                         <span class="font-bold truncate flex-1">${isPdfFile(f) ? "📄" : f.type?.startsWith("image/") ? "🖼️" : "📎"} ${escapeHtml(f.name)}</span>
                         <span class="font-mono opacity-70 shrink-0">${formatBytes(f.size)}${f.savedRatio > 0 ? ` (-${f.savedRatio}%)` : ""}</span>
@@ -5126,7 +5146,7 @@ html body button.n31-plus.n31-plus{background:#becdbb!important;color:#263c2c!im
           ${
             showBullets
               ? `
-            <div class="p-2.5 rounded-xl border space-y-1.5" style="background:${tokens.softBg};border-color:${tokens.line}">
+            <div class="p-3 rounded-xl border space-y-2" style="background:${tokens.softBg};border-color:${tokens.line}">
               ${bullets
                 .map(
                   (b) => `
@@ -5140,14 +5160,14 @@ html body button.n31-plus.n31-plus{background:#becdbb!important;color:#263c2c!im
               `
                 )
                 .join("")}
-              <div class="flex gap-1.5 no-print">
+              <div class="flex gap-2 no-print">
                 <input type="text" value="${escapeHtml(bulletDrafts[scopeKey] || "")}"
                   data-bind="bulletDraft" data-scope="${escapeHtml(scopeKey)}"
                   placeholder="輸入條列待辦或重點..."
-                  class="flex-1 px-2.5 py-1 rounded-lg border text-xs outline-none"
+                  class="flex-1 px-3 py-1 rounded-lg border text-xs outline-none"
                   style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
                 <button type="button" data-action="add-extra-bullet" data-scope="${escapeHtml(scopeKey)}"
-                  class="px-2.5 py-1 rounded-lg text-xs font-bold text-white"
+                  class="px-3 py-1 rounded-lg text-xs font-bold text-white"
                   style="background:${tokens.primary}">加入</button>
               </div>
             </div>
@@ -5159,7 +5179,7 @@ html body button.n31-plus.n31-plus{background:#becdbb!important;color:#263c2c!im
             showRich
               ? `
             <div class="rounded-2xl border overflow-hidden shadow-xs" style="border-color:${tokens.line};background:${tokens.inputBg}">
-              <div class="px-2 py-1.5 border-b flex items-center gap-1 overflow-x-auto no-scrollbar whitespace-nowrap text-xs no-print"
+              <div class="px-2 py-2 border-b flex items-center gap-1 overflow-x-auto no-scrollbar whitespace-nowrap text-xs no-print"
                 style="background:${tokens.softBg};border-color:${tokens.line}">
                 <button type="button" data-action="rich-undo" data-scope="${escapeHtml(scopeKey)}"
                   title="返回／復原上一步"
@@ -5170,10 +5190,10 @@ html body button.n31-plus.n31-plus{background:#becdbb!important;color:#263c2c!im
                   class="px-2 py-1 rounded-lg border font-bold shrink-0 transition-opacity ${canRedo ? "" : "opacity-45"}"
                   style="background:${tokens.cardBg};border-color:${tokens.line}">↪</button>
 
-                <span class="h-4 w-[1px] mx-0.5 shrink-0" style="background:${tokens.line}"></span>
+                <span class="h-4 w-[1px] mx-1 shrink-0" style="background:${tokens.line}"></span>
 
                 <button type="button" data-action="toggle-rich-popover" data-scope="${escapeHtml(scopeKey)}" data-pop="format"
-                  class="px-2.5 py-1 rounded-lg border font-extrabold shrink-0"
+                  class="px-3 py-1 rounded-lg border font-extrabold shrink-0"
                   style="background:${popFormat ? tokens.primary : tokens.cardBg};border-color:${popFormat ? tokens.primary : tokens.line};color:${popFormat ? "#ffffff" : tokens.ink}">
                   Aa 格式 ▾
                 </button>
@@ -5203,7 +5223,7 @@ html body button.n31-plus.n31-plus{background:#becdbb!important;color:#263c2c!im
                   class="px-2 py-1 rounded-lg border font-bold shrink-0"
                   style="background:${tokens.cardBg};border-color:${tokens.line}">🖍️ 手寫</button>
 
-                <span class="h-4 w-[1px] mx-0.5 shrink-0" style="background:${tokens.line}"></span>
+                <span class="h-4 w-[1px] mx-1 shrink-0" style="background:${tokens.line}"></span>
 
                 <button type="button" data-action="rich-cmd" data-scope="${escapeHtml(scopeKey)}" data-cmd="bold"
                   class="px-2 py-1 rounded-lg border font-extrabold shrink-0"
@@ -5236,7 +5256,7 @@ html body button.n31-plus.n31-plus{background:#becdbb!important;color:#263c2c!im
                   class="px-2 py-1 rounded-lg border font-bold shrink-0"
                   style="background:${tokens.cardBg};border-color:${tokens.line}">🔗 連結</button>
 
-                <span class="h-4 w-[1px] mx-0.5 shrink-0" style="background:${tokens.line}"></span>
+                <span class="h-4 w-[1px] mx-1 shrink-0" style="background:${tokens.line}"></span>
 
                 <button type="button" data-action="rich-cmd" data-scope="${escapeHtml(scopeKey)}" data-cmd="justifyLeft"
                   title="靠左對齊"
@@ -5286,17 +5306,17 @@ html body button.n31-plus.n31-plus{background:#becdbb!important;color:#263c2c!im
               ${
                 popFormat
                   ? `
-                <div class="px-2.5 py-1.5 border-b flex flex-wrap items-center gap-1.5 text-[11px] no-print"
+                <div class="px-3 py-2 border-b flex flex-wrap items-center gap-2 text-[11px] no-print"
                   style="background:${tokens.cardBg};border-color:${tokens.line}">
                   <span class="font-bold opacity-70">段落格式：</span>
                   <button type="button" data-action="rich-cmd" data-scope="${escapeHtml(scopeKey)}" data-cmd="formatBlock" data-val="H2"
-                    class="px-2.5 py-1 rounded-lg border font-extrabold text-sm" style="border-color:${tokens.line}">大標題</button>
+                    class="px-3 py-1 rounded-lg border font-extrabold text-sm" style="border-color:${tokens.line}">大標題</button>
                   <button type="button" data-action="rich-cmd" data-scope="${escapeHtml(scopeKey)}" data-cmd="formatBlock" data-val="H3"
-                    class="px-2.5 py-1 rounded-lg border font-bold text-xs" style="border-color:${tokens.line}">副標題</button>
+                    class="px-3 py-1 rounded-lg border font-bold text-xs" style="border-color:${tokens.line}">副標題</button>
                   <button type="button" data-action="rich-cmd" data-scope="${escapeHtml(scopeKey)}" data-cmd="formatBlock" data-val="P"
-                    class="px-2.5 py-1 rounded-lg border" style="border-color:${tokens.line}">內文</button>
+                    class="px-3 py-1 rounded-lg border" style="border-color:${tokens.line}">內文</button>
                   <button type="button" data-action="rich-cmd" data-scope="${escapeHtml(scopeKey)}" data-cmd="removeFormat"
-                    class="px-2.5 py-1 rounded-lg border text-rose-500 font-bold" style="border-color:${tokens.line}">清除格式</button>
+                    class="px-3 py-1 rounded-lg border text-rose-500 font-bold" style="border-color:${tokens.line}">清除格式</button>
                 </div>
               `
                   : ""
@@ -5305,7 +5325,7 @@ html body button.n31-plus.n31-plus{background:#becdbb!important;color:#263c2c!im
               ${
                 popColor
                   ? `
-                <div class="px-2.5 py-1.5 border-b flex flex-wrap items-center gap-1.5 text-[11px] no-print"
+                <div class="px-3 py-2 border-b flex flex-wrap items-center gap-2 text-[11px] no-print"
                   style="background:${tokens.cardBg};border-color:${tokens.line}">
                   <span class="font-bold opacity-70">文字色彩：</span>
                   ${[
@@ -5319,7 +5339,7 @@ html body button.n31-plus.n31-plus{background:#becdbb!important;color:#263c2c!im
                     .map(
                       (c) => `
                     <button type="button" data-action="rich-cmd" data-scope="${escapeHtml(scopeKey)}" data-cmd="foreColor" data-val="${c.hex}"
-                      class="px-2 py-0.5 rounded-full border font-bold flex items-center gap-1" style="border-color:${tokens.line}">
+                      class="px-2 py-1 rounded-full border font-bold flex items-center gap-1" style="border-color:${tokens.line}">
                       <span class="w-3 h-3 rounded-full inline-block" style="background:${c.hex}"></span>
                       <span>${c.label}</span>
                     </button>
@@ -5334,7 +5354,7 @@ html body button.n31-plus.n31-plus{background:#becdbb!important;color:#263c2c!im
               ${
                 popHilite
                   ? `
-                <div class="px-2.5 py-1.5 border-b flex flex-wrap items-center gap-1.5 text-[11px] no-print"
+                <div class="px-3 py-2 border-b flex flex-wrap items-center gap-2 text-[11px] no-print"
                   style="background:${tokens.cardBg};border-color:${tokens.line}">
                   <span class="font-bold opacity-70">螢光筆標記：</span>
                   ${[
@@ -5347,7 +5367,7 @@ html body button.n31-plus.n31-plus{background:#becdbb!important;color:#263c2c!im
                     .map(
                       (hl) => `
                     <button type="button" data-action="rich-cmd" data-scope="${escapeHtml(scopeKey)}" data-cmd="hiliteColor" data-val="${hl.hex}"
-                      class="px-2 py-0.5 rounded-full border font-bold text-zinc-900"
+                      class="px-2 py-1 rounded-full border font-bold text-zinc-900"
                       style="background:${hl.hex === "transparent" ? tokens.softBg : hl.hex};border-color:${tokens.line};color:${hl.hex === "transparent" ? tokens.ink : "#111827"}">
                       ${hl.label}
                     </button>
@@ -5362,10 +5382,10 @@ html body button.n31-plus.n31-plus{background:#becdbb!important;color:#263c2c!im
               ${
                 popTable
                   ? `
-                <div class="px-2.5 py-1.5 border-b flex flex-wrap items-center gap-1.5 text-[11px] no-print"
+                <div class="px-3 py-2 border-b flex flex-wrap items-center gap-2 text-[11px] no-print"
                   style="background:${tokens.cardBg};border-color:${tokens.line}">
                   <button type="button" data-action="rich-insert-table" data-scope="${escapeHtml(scopeKey)}"
-                    class="px-2.5 py-1 rounded-lg font-extrabold text-white" style="background:${tokens.primary}">
+                    class="px-3 py-1 rounded-lg font-extrabold text-white" style="background:${tokens.primary}">
                     ＋ 插入 2×3 表格
                   </button>
                   <button type="button" data-action="rich-table-op" data-scope="${escapeHtml(scopeKey)}" data-op="add-row"
@@ -5426,10 +5446,10 @@ html body button.n31-plus.n31-plus{background:#becdbb!important;color:#263c2c!im
           <div class="space-y-3 text-xs">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2">
-                <span class="px-2.5 py-1 rounded-full border font-extrabold" style="background:${tokens.softBg};border-color:${tokens.line}">${trip.daysCount} 天</span>
-                <span class="px-2.5 py-1 rounded-full border font-extrabold" style="background:${tokens.softBg};border-color:${tokens.line}">${totalActs} 個活動</span>
+                <span class="px-3 py-1 rounded-full border font-extrabold" style="background:${tokens.softBg};border-color:${tokens.line}">${trip.daysCount} 天</span>
+                <span class="px-3 py-1 rounded-full border font-extrabold" style="background:${tokens.softBg};border-color:${tokens.line}">${totalActs} 個活動</span>
               </div>
-              <div class="flex flex-wrap gap-1.5 text-[11px]">
+              <div class="flex flex-wrap gap-2 text-[11px]">
                 ${TL_CATEGORIES.map(
                   (c) => `
                   <span class="inline-flex items-center gap-1">
@@ -5460,8 +5480,8 @@ html body button.n31-plus.n31-plus{background:#becdbb!important;color:#263c2c!im
                   return `
                     <div class="p-3 rounded-2xl border space-y-2" style="background:${tokens.softBg};border-color:${tokens.line}">
                       <div class="flex items-center justify-between gap-2">
-                        <div class="flex items-center gap-2.5 min-w-0 flex-1">
-                          <div class="px-2.5 py-1 rounded-xl text-center font-extrabold text-white shrink-0" style="background:${tokens.primary}">
+                        <div class="flex items-center gap-3 min-w-0 flex-1">
+                          <div class="px-3 py-1 rounded-xl text-center font-extrabold text-white shrink-0" style="background:${tokens.primary}">
                             <div>DAY</div>
                             <div>${String(d.dayNumber).padStart(2, "0")}</div>
                           </div>
@@ -5508,31 +5528,31 @@ html body button.n31-plus.n31-plus{background:#becdbb!important;color:#263c2c!im
       if (secKey === "flights") {
         return `
           <div class="space-y-3 text-xs">
-            <div class="p-3 rounded-2xl border space-y-2.5" style="background:${tokens.softBg};border-color:${tokens.line}">
+            <div class="p-3 rounded-2xl border space-y-3" style="background:${tokens.softBg};border-color:${tokens.line}">
               <div class="grid grid-cols-3 gap-2">
                 <div>
-                  <label class="block text-[11px] opacity-70 mb-0.5">航段</label>
-                  <select data-bind="flightLeg" class="w-full px-2 py-1.5 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}">
+                  <label class="block text-[11px] opacity-70 mb-1">航段</label>
+                  <select data-bind="flightLeg" class="w-full px-2 py-2 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}">
                     ${["去程", "回程", "中轉"].map((l) => `<option value="${l}" ${flightDraft.leg === l ? "selected" : ""}>${l}</option>`).join("")}
                   </select>
                 </div>
                 <div>
-                  <label class="block text-[11px] opacity-70 mb-0.5">航班編號</label>
+                  <label class="block text-[11px] opacity-70 mb-1">航班編號</label>
                   <input type="text" value="${escapeHtml(flightDraft.flightNo)}" data-bind="flightNo" placeholder=""
-                    class="w-full px-2.5 py-1.5 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
+                    class="w-full px-3 py-2 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
                 </div>
                 <div>
-                  <label class="block text-[11px] opacity-70 mb-0.5">航空公司</label>
+                  <label class="block text-[11px] opacity-70 mb-1">航空公司</label>
                   <input type="text" value="${escapeHtml(flightDraft.airline)}" data-bind="flightAirline" placeholder=""
-                    class="w-full px-2.5 py-1.5 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
+                    class="w-full px-3 py-2 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
                 </div>
               </div>
 
               <div class="grid grid-cols-2 gap-2">
                 <input type="text" value="${escapeHtml(flightDraft.depAirport)}" data-bind="flightDepAirport" placeholder="出發機場"
-                  class="px-2.5 py-1.5 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
+                  class="px-3 py-2 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
                 <input type="text" value="${escapeHtml(flightDraft.arrAirport)}" data-bind="flightArrAirport" placeholder="抵達機場"
-                  class="px-2.5 py-1.5 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
+                  class="px-3 py-2 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -5540,12 +5560,12 @@ html body button.n31-plus.n31-plus{background:#becdbb!important;color:#263c2c!im
                   <span class="text-[11px] opacity-70 block">起飛日期與時間</span>
                   <div class="grid gap-1" style="grid-template-columns:minmax(0,1fr) 7.5rem">
                     <button type="button" data-action="pick-flight-dep-date"
-                      class="w-full px-2 py-1.5 rounded-xl border text-left font-mono text-[11px] truncate"
+                      class="w-full px-2 py-2 rounded-xl border text-left font-mono text-[11px] truncate"
                       style="background:${tokens.inputBg};border-color:${tokens.line}">
                       📅 ${escapeHtml(flightDraft.depDate || "選起飛日")}
                     </button>
                     <button type="button" data-action="pick-flight-dep-time"
-                      class="w-full px-1.5 py-1.5 rounded-xl border font-mono font-bold text-[11px] text-center whitespace-nowrap"
+                      class="w-full px-2 py-2 rounded-xl border font-mono font-bold text-[11px] text-center whitespace-nowrap"
                       style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.primary}">
                       🕒 ${escapeHtml(fmt12(flightDraft.depTime))}
                     </button>
@@ -5555,12 +5575,12 @@ html body button.n31-plus.n31-plus{background:#becdbb!important;color:#263c2c!im
                   <span class="text-[11px] opacity-70 block">抵達日期與時間</span>
                   <div class="grid gap-1" style="grid-template-columns:minmax(0,1fr) 7.5rem">
                     <button type="button" data-action="pick-flight-arr-date"
-                      class="w-full px-2 py-1.5 rounded-xl border text-left font-mono text-[11px] truncate"
+                      class="w-full px-2 py-2 rounded-xl border text-left font-mono text-[11px] truncate"
                       style="background:${tokens.inputBg};border-color:${tokens.line}">
                       📅 ${escapeHtml(flightDraft.arrDate || "選抵達日")}
                     </button>
                     <button type="button" data-action="pick-flight-arr-time"
-                      class="w-full px-1.5 py-1.5 rounded-xl border font-mono font-bold text-[11px] text-center whitespace-nowrap"
+                      class="w-full px-2 py-2 rounded-xl border font-mono font-bold text-[11px] text-center whitespace-nowrap"
                       style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.primary}">
                       🕒 ${escapeHtml(fmt12(flightDraft.arrTime))}
                     </button>
@@ -5569,18 +5589,18 @@ html body button.n31-plus.n31-plus{background:#becdbb!important;color:#263c2c!im
               </div>
 
               ${flightOrderWarning(flightDraft) ? `<p data-flight-order-warning role="alert" style="color:#dc2626;font-weight:800;font-size:13px;margin:6px 0">⚠ ${escapeHtml(flightOrderWarning(flightDraft))}，請確認是否跨日。</p>` : ""}
-              <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
+              <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
                 <input type="text" value="${escapeHtml(flightDraft.depTerminal)}" data-bind="flightDepTerm" placeholder="出發航廈"
-                  class="px-2 py-1.5 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
+                  class="px-2 py-2 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
                 <input type="text" value="${escapeHtml(flightDraft.gate)}" data-bind="flightGate" placeholder="登機門"
-                  class="px-2 py-1.5 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
-                <select data-bind="flightStatus" class="px-2 py-1.5 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}">
+                  class="px-2 py-2 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
+                <select data-bind="flightStatus" class="px-2 py-2 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}">
                   ${["準時", "已開票", "已報到", "延誤"].map((st) => `<option value="${st}" ${flightDraft.status === st ? "selected" : ""}>${st}</option>`).join("")}
                 </select>
                 <input type="text" value="${escapeHtml(flightDraft.seat)}" data-bind="flightSeat" placeholder="座位"
-                  class="px-2 py-1.5 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
+                  class="px-2 py-2 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
                 <input type="text" value="${escapeHtml(flightDraft.code)}" data-bind="flightCode" placeholder="訂位代號"
-                  class="col-span-2 sm:col-span-1 px-2 py-1.5 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
+                  class="col-span-2 sm:col-span-1 px-2 py-2 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
               </div>
 
               <div class="flex flex-wrap items-center gap-2">
@@ -5597,17 +5617,17 @@ html body button.n31-plus.n31-plus{background:#becdbb!important;color:#263c2c!im
               <div class="p-3 rounded-2xl border space-y-2" style="background:${tokens.softBg};border-color:${tokens.line}">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <div class="flex items-center gap-2">
-                    <span class="px-2 py-0.5 rounded-lg text-[11px] font-extrabold text-white" style="background:${tokens.primary}">${escapeHtml(fl.leg)}</span>
+                    <span class="px-2 py-1 rounded-lg text-[11px] font-extrabold text-white" style="background:${tokens.primary}">${escapeHtml(fl.leg)}</span>
                     <span class="font-extrabold text-sm">${escapeHtml(fl.airline)} ${escapeHtml(fl.flightNo)}</span>${f9RangeHtml("flight", fl, trip)}
-                    <span class="px-2 py-0.5 rounded-full border text-[11px]">${escapeHtml(fl.status)}</span>
+                    <span class="px-2 py-1 rounded-full border text-[11px]">${escapeHtml(fl.status)}</span>
                   </div>
-                  <div class="flex items-center gap-1.5">
+                  <div class="flex items-center gap-2">
                     <button type="button" data-action="sync-flight-timeline" data-flight-id="${escapeHtml(fl.id)}"
                       class="px-2 py-1 rounded-lg border text-[11px] font-bold" style="border-color:${tokens.primary};color:${tokens.primary}">
                       ↳ 同步至時間軸
                     </button>
                     <button type="button" data-action="f9-edit-flight" data-flight-id="${escapeHtml(fl.id)}">編輯</button><button type="button" data-action="del-flight" data-flight-id="${escapeHtml(fl.id)}"
-                      class="text-rose-500 font-bold px-1.5">刪除</button>
+                      class="text-rose-500 font-bold px-2">刪除</button>
                   </div>
                 </div>
                 <div class="grid grid-cols-2 gap-2">
@@ -5632,17 +5652,17 @@ html body button.n31-plus.n31-plus{background:#becdbb!important;color:#263c2c!im
       if (secKey === "visa") {
         return `
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
-            <select data-bind="visaStatus" class="px-2.5 py-1.5 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}">
+            <select data-bind="visaStatus" class="px-3 py-2 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}">
               ${["免簽證", "電子簽證已核准", "Visit Japan / 入境卡已填", "待申辦"]
                 .map((st) => `<option value="${st}" ${trip.visa?.status === st ? "selected" : ""}>${st}</option>`)
                 .join("")}
             </select>
-            <button type="button" data-action="pick-visa-date" class="px-2.5 py-1.5 rounded-xl border text-left font-mono"
+            <button type="button" data-action="pick-visa-date" class="px-3 py-2 rounded-xl border text-left font-mono"
               style="background:${tokens.inputBg};border-color:${tokens.line}">
               📅 效期：${escapeHtml(trip.visa?.validUntil || "點選日曆日期")}
             </button>
             <input type="text" value="${escapeHtml(trip.visa?.docNo || "")}" data-bind="visaDocNo" placeholder="簽證號碼 / 入境登錄備註"
-              class="px-2.5 py-1.5 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
+              class="px-3 py-2 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
           </div>
         `;
       }
@@ -5651,13 +5671,13 @@ html body button.n31-plus.n31-plus{background:#becdbb!important;color:#263c2c!im
         return `
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
             <input type="text" value="${escapeHtml(trip.esim?.provider || "")}" data-bind="esimProvider" placeholder="電信商 / 方案"
-              class="px-2.5 py-1.5 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
-            <button type="button" data-action="pick-esim-range" class="px-2.5 py-1.5 rounded-xl border text-left font-mono"
+              class="px-3 py-2 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
+            <button type="button" data-action="pick-esim-range" class="px-3 py-2 rounded-xl border text-left font-mono"
               style="background:${tokens.inputBg};border-color:${tokens.line}">
               📅 ${trip.esim?.startDate ? `${escapeHtml(trip.esim.startDate)} ~ ${escapeHtml(trip.esim.endDate)}` : "點選開通日期區間"}
             </button>
             <input type="text" value="${escapeHtml(trip.esim?.activationCode || "")}" data-bind="esimCode" placeholder="啟用碼 / SM-DP+ 備註"
-              class="px-2.5 py-1.5 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
+              class="px-3 py-2 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
           </div>
         `;
       }
@@ -5667,13 +5687,13 @@ html body button.n31-plus.n31-plus{background:#becdbb!important;color:#263c2c!im
           ? `${escapeHtml(hotelDraft.checkIn)} ～ ${escapeHtml(hotelDraft.checkOut)}（${hotelNightsLabel(hotelDraft.checkIn, hotelDraft.checkOut)}）`
           : "點選日曆入住～退房區段";
         return `
-          <div class="space-y-2.5 text-xs">
+          <div class="space-y-3 text-xs">
             <div class="p-3 rounded-2xl border space-y-2" style="background:${tokens.softBg};border-color:${tokens.line}">
               <input type="text" value="${escapeHtml(hotelDraft.name)}" data-bind="hotelName" placeholder="輸入飯店 / 民宿名稱..."
-                class="w-full px-2.5 py-1.5 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
-              <div class="grid grid-cols-2 gap-1.5">
+                class="w-full px-3 py-2 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
+              <div class="grid grid-cols-2 gap-2">
                 <button type="button" data-action="pick-hotel-range"
-                  class="col-span-2 w-full px-2.5 py-2 rounded-xl border text-center font-bold"
+                  class="col-span-2 w-full px-3 py-2 rounded-xl border text-center font-bold"
                   style="background:${tokens.inputBg};border-color:${tokens.primary};color:${tokens.primary}">
                   📅 ${nightsPreview}
                 </button>
@@ -5686,7 +5706,7 @@ html body button.n31-plus.n31-plus{background:#becdbb!important;color:#263c2c!im
                   退房 ${escapeHtml(fmt12(hotelDraft.checkOutTime))}
                 </button>
                 <button type="button" data-action="add-hotel"
-                  class="col-span-2 w-full px-3.5 py-2 rounded-xl font-extrabold text-white text-center" style="background:${tokens.primary}">
+                  class="col-span-2 w-full px-4 py-2 rounded-xl font-extrabold text-white text-center" style="background:${tokens.primary}">
                   ${hotelDraft.id ? "儲存編輯" : "＋ 加入"}
                 </button>${hotelDraft.id ? `<button type="button" data-action="f9-cancel-hotel">取消編輯</button>` : ""}
               </div>
@@ -5694,7 +5714,7 @@ html body button.n31-plus.n31-plus{background:#becdbb!important;color:#263c2c!im
             ${(trip.hotels || [])
               .map(
                 (h) => `
-              <div class="p-2.5 rounded-xl border flex flex-wrap items-center justify-between gap-2" style="background:${tokens.softBg};border-color:${tokens.line}">
+              <div class="p-3 rounded-xl border flex flex-wrap items-center justify-between gap-2" style="background:${tokens.softBg};border-color:${tokens.line}">
                 <div>
                   <div class="font-extrabold text-sm">${escapeHtml(h.name)}</div>${f9RangeHtml("hotel", h, trip)}
                   <div class="text-[11px] opacity-80">
@@ -5702,11 +5722,11 @@ html body button.n31-plus.n31-plus{background:#becdbb!important;color:#263c2c!im
                     <strong style="color:${tokens.primary}">共 ${hotelNightsLabel(h.checkIn, h.checkOut)}</strong>
                   </div>
                 </div>
-                <div class="flex items-center gap-1.5">
+                <div class="flex items-center gap-2">
                   <button type="button" data-action="open-map" data-query="${escapeHtml(h.name)}"
                     class="px-2 py-1 rounded-lg border text-[11px]" style="border-color:${tokens.line}">📍 地圖</button>
                   <button type="button" data-action="f9-edit-hotel" data-hotel-id="${escapeHtml(h.id)}">編輯</button><button type="button" data-action="del-hotel" data-hotel-id="${escapeHtml(h.id)}"
-                    class="text-rose-500 font-bold px-1.5">✕</button>
+                    class="text-rose-500 font-bold px-2">✕</button>
                 </div>
               </div>
             `
@@ -5719,9 +5739,9 @@ html body button.n31-plus.n31-plus{background:#becdbb!important;color:#263c2c!im
       if (secKey === "transport") {
         return `
           <div class="space-y-2 text-xs">
-            <div class="grid grid-cols-2 gap-1.5">
+            <div class="grid grid-cols-2 gap-2">
               <input type="text" value="${escapeHtml(transitDraft.passName)}" data-bind="transitName" placeholder="交通工具 / 周遊券"
-                class="col-span-2 w-full px-2.5 py-2 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
+                class="col-span-2 w-full px-3 py-2 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
               <button type="button" data-action="pick-transit-range" class="w-full px-2 py-2 rounded-xl border font-mono text-center truncate"
                 style="background:${tokens.inputBg};border-color:${tokens.line}">
                 📅 ${escapeHtml(transitDraft.startDate || "選日期區間")}
@@ -5753,9 +5773,9 @@ html body button.n31-plus.n31-plus{background:#becdbb!important;color:#263c2c!im
       if (secKey === "bookings") {
         return `
           <div class="space-y-2 text-xs">
-            <div class="grid grid-cols-2 gap-1.5">
+            <div class="grid grid-cols-2 gap-2">
               <input type="text" value="${escapeHtml(bookingDraft.item)}" data-bind="bookingItem" placeholder="票券 / 餐廳 / 體驗預約項目..."
-                class="col-span-2 w-full px-2.5 py-2 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
+                class="col-span-2 w-full px-3 py-2 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
               <button type="button" data-action="pick-booking-range" class="w-full px-2 py-2 rounded-xl border font-mono text-center truncate"
                 style="background:${tokens.inputBg};border-color:${tokens.line}">
                 📅 ${escapeHtml(bookingDraft.startDate || "選日期")}
@@ -5775,7 +5795,7 @@ html body button.n31-plus.n31-plus{background:#becdbb!important;color:#263c2c!im
                 (bk) => `
               <div class="px-3 py-2 rounded-xl border flex items-center justify-between gap-2" style="background:${tokens.softBg};border-color:${tokens.line}">
                 <div class="flex items-center gap-2 flex-wrap">
-                  <span class="px-2 py-0.5 rounded-full text-[11px] font-bold text-white" style="background:${tokens.primary}">${escapeHtml(bk.status)}</span>
+                  <span class="px-2 py-1 rounded-full text-[11px] font-bold text-white" style="background:${tokens.primary}">${escapeHtml(bk.status)}</span>
                   <strong>${escapeHtml(bk.item)}</strong>
                   <span class="font-mono opacity-75">${escapeHtml(bk.startDate)}${bk.endDate && bk.endDate !== bk.startDate ? `~${escapeHtml(bk.endDate)}` : ""} ${escapeHtml(fmt12(bk.timeSlot))}</span>
                 </div>
@@ -5803,20 +5823,20 @@ html body button.n31-plus.n31-plus{background:#becdbb!important;color:#263c2c!im
 
                 return `
                   <div id="day-card-${escapeHtml(day.id)}" data-drag-scope="day" data-drag-idx="${dIdx}"
-                    class="p-3.5 rounded-2xl border space-y-2.5 transition-all"
+                    class="p-4 rounded-2xl border space-y-3 transition-all"
                     style="background:${tokens.softBg};border-color:${isOverDay ? tokens.primary : tokens.line}">
                     <div class="flex flex-wrap items-center gap-2">
                       <button type="button" aria-label="拖移整天排序" data-drag-start-scope="day" data-drag-start-idx="${dIdx}"
-                        class="drag-handle px-1 py-0.5 text-sm opacity-70 hover:opacity-100"
+                        class="drag-handle px-1 py-1 text-sm opacity-70 hover:opacity-100"
                         style="color:${tokens.mute};min-width:28px;min-height:28px">⋮⋮</button>
-                      <span class="px-2.5 py-1 rounded-xl font-extrabold text-white shrink-0" style="background:${tokens.primary}">Day ${day.dayNumber}</span>
+                      <span class="px-3 py-1 rounded-xl font-extrabold text-white shrink-0" style="background:${tokens.primary}">Day ${day.dayNumber}</span>
                       <span class="font-bold opacity-75 shrink-0">${escapeHtml(formatOffsetDate(trip.startDate, dIdx))}</span>
                       <input type="text" value="${escapeHtml(day.cityTheme || "")}"
                         data-bind="dayCityTheme" data-day-id="${escapeHtml(day.id)}" placeholder="城市 / 主題路線..."
-                        class="flex-1 min-w-[120px] px-2.5 py-1 rounded-xl border font-bold outline-none"
+                        class="flex-1 min-w-[120px] px-3 py-1 rounded-xl border font-bold outline-none"
                         style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
                       <button type="button" data-action="toggle-day-parallel" data-day-id="${escapeHtml(day.id)}"
-                        class="px-2.5 py-1 rounded-xl border text-[11px] font-bold shrink-0"
+                        class="px-3 py-1 rounded-xl border text-[11px] font-bold shrink-0"
                         style="background:${day.parallelMode ? tokens.primary : tokens.cardBg};border-color:${day.parallelMode ? tokens.primary : tokens.line};color:${day.parallelMode ? "#ffffff" : tokens.ink}">
                         🔀 ${day.parallelMode ? "平行雙案中" : "開啟平行雙案"}
                       </button>
@@ -5824,32 +5844,32 @@ html body button.n31-plus.n31-plus{background:#becdbb!important;color:#263c2c!im
 
                     <input type="text" value="${escapeHtml(day.dayHighlight || "")}"
                       data-bind="dayHighlight" data-day-id="${escapeHtml(day.id)}" placeholder="當天重點備註 / 交通提醒..."
-                      class="w-full px-2.5 py-1.5 rounded-xl border outline-none"
+                      class="w-full px-3 py-2 rounded-xl border outline-none"
                       style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
 
-                    <div class="grid gap-2.5 ${day.parallelMode ? "grid-cols-1 md:grid-cols-2" : "grid-cols-1"}">
+                    <div class="grid gap-3 ${day.parallelMode ? "grid-cols-1 md:grid-cols-2" : "grid-cols-1"}">
                       ${tracksToShow
                         .map((tk) => {
                           const tr = day.tracks?.[tk] || { items: [] };
                           const dk = `${day.id}_${tk}`;
                           const draft = tlDrafts[dk] || { time: "09:00", cat: "sight", title: "", note: "" };
                           return `
-                            <div class="p-2.5 rounded-xl border space-y-2" style="background:${tokens.cardBg};border-color:${tokens.line}">
+                            <div class="p-3 rounded-xl border space-y-2" style="background:${tokens.cardBg};border-color:${tokens.line}">
                               ${
                                 day.parallelMode
                                   ? `<div class="text-[11px] font-extrabold opacity-80">${tk === "A" ? "🅰️ 方案 A（主線）" : "🅱️ 方案 B（平行備案）"}</div>`
                                   : ""
                               }
-                              <div class="space-y-1.5">
+                              <div class="space-y-2">
                                 ${(tr.items || [])
                                   .map((it) => {
                                     const cm = TL_CATEGORIES.find((c) => c.key === it.cat);
                                     return `
                                       <div class="n27-record p-2 rounded-xl border flex items-start justify-between gap-2" data-n27-kind="timeline" data-n27-id="${escapeHtml(it.id)}" data-n27-day="${escapeHtml(day.id)}" data-n27-track="${tk}" style="background:${tokens.softBg};border-color:${tokens.line};opacity:${it.n27Done ? .55 : 1}"><input type="checkbox" data-n27-done="${escapeHtml(it.id)}" data-n27-day="${escapeHtml(day.id)}" data-n27-track="${tk}" ${it.n27Done ? "checked" : ""} aria-label="已完成：${escapeHtml(it.title)}">
-                                        <div class="space-y-0.5 min-w-0">
-                                          <div class="flex items-center gap-1.5 flex-wrap">
+                                        <div class="space-y-1 min-w-0">
+                                          <div class="flex items-center gap-2 flex-wrap">
                                             <button type="button" data-action="edit-tl-time" data-day-id="${escapeHtml(day.id)}" data-track="${tk}" data-item-id="${escapeHtml(it.id)}" data-time="${escapeHtml(it.time || "09:00")}"
-                                              class="px-2 py-0.5 rounded-lg border font-mono font-extrabold text-[11px]"
+                                              class="px-2 py-1 rounded-lg border font-mono font-extrabold text-[11px]"
                                               style="background:${tokens.cardBg};border-color:${tokens.line};color:${tokens.primary}">
                                               ${escapeHtml(fmt12(it.time))}
                                             </button>
@@ -5860,7 +5880,7 @@ html body button.n31-plus.n31-plus{background:#becdbb!important;color:#263c2c!im
                                         </div>
                                         <div class="flex items-center gap-1 shrink-0">
                                           <button type="button" data-action="open-map" data-query="${escapeHtml(it.title)}"
-                                            class="px-1.5 py-0.5 rounded border text-[10px]" style="border-color:${tokens.line}">🗺️</button>
+                                            class="px-2 py-1 rounded border text-[10px]" style="border-color:${tokens.line}">🗺️</button>
                                           <button type="button" data-action="del-tl-item" data-day-id="${escapeHtml(day.id)}" data-track="${tk}" data-item-id="${escapeHtml(it.id)}"
                                             class="text-rose-500 font-bold px-1">✕</button>
                                         </div>
@@ -5870,9 +5890,9 @@ html body button.n31-plus.n31-plus{background:#becdbb!important;color:#263c2c!im
                                   .join("")}
                               </div>
 
-                              <div class="grid grid-cols-2 gap-1.5 pt-1">
+                              <div class="grid grid-cols-2 gap-2 pt-1">
                                 <button type="button" data-action="pick-tl-time" data-draft-key="${escapeHtml(dk)}"
-                                  class="w-full px-2.5 py-2 rounded-xl border font-mono font-bold text-center whitespace-nowrap"
+                                  class="w-full px-3 py-2 rounded-xl border font-mono font-bold text-center whitespace-nowrap"
                                   style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.primary}">
                                   🕒 ${escapeHtml(fmt12(draft.time))}
                                 </button>
@@ -5881,7 +5901,7 @@ html body button.n31-plus.n31-plus{background:#becdbb!important;color:#263c2c!im
                                   ${TL_CATEGORIES.map((c) => `<option value="${c.key}" ${draft.cat === c.key ? "selected" : ""}>${c.label}</option>`).join("")}
                                 </select>
                                 <input type="text" value="${escapeHtml(draft.title)}" data-bind="tlTitle" data-draft-key="${escapeHtml(dk)}" placeholder="加景點 / 餐廳..."
-                                  class="col-span-2 w-full px-2.5 py-2 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
+                                  class="col-span-2 w-full px-3 py-2 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
                                 <button type="button" data-action="add-tl-item" data-day-id="${escapeHtml(day.id)}" data-track="${tk}"
                                   class="col-span-2 w-full px-3 py-2 rounded-xl font-extrabold text-white text-center" style="background:${tokens.primary}">加入</button>
                               </div>
@@ -5898,7 +5918,7 @@ html body button.n31-plus.n31-plus{background:#becdbb!important;color:#263c2c!im
                         ${dayExps.length > 0 ? ` (${dayExps.length} 筆)` : ""}
                       </span>
                       <button type="button" data-action="toggle-day-exp" data-day-id="${escapeHtml(day.id)}"
-                        class="px-2.5 py-1 rounded-lg border text-[11px] font-extrabold"
+                        class="px-3 py-1 rounded-lg border text-[11px] font-extrabold"
                         style="background:${tokens.cardBg};border-color:${tokens.primary};color:${tokens.primary}">
                         ${isExpOpen ? "▾ 收合記帳" : "▸ ＋ 記一筆"}
                       </button>
@@ -5907,27 +5927,27 @@ html body button.n31-plus.n31-plus{background:#becdbb!important;color:#263c2c!im
                     ${
                       isExpOpen
                         ? `
-                      <div class="p-2.5 rounded-xl border space-y-2" style="background:${tokens.cardBg};border-color:${tokens.line}">
-                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-                          <select data-bind="dayExpMainCat" class="px-2 py-1.5 rounded-lg border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}">
+                      <div class="p-3 rounded-xl border space-y-2" style="background:${tokens.cardBg};border-color:${tokens.line}">
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                          <select data-bind="dayExpMainCat" class="px-2 py-2 rounded-lg border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}">
                             ${Object.keys(EXPENSE_TREE).map((c) => `<option value="${c}" ${dayExpDraft.mainCat === c ? "selected" : ""}>${c}</option>`).join("")}
                           </select>
-                          <select data-bind="dayExpSubCat" class="px-2 py-1.5 rounded-lg border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}">
+                          <select data-bind="dayExpSubCat" class="px-2 py-2 rounded-lg border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}">
                             ${(EXPENSE_TREE[dayExpDraft.mainCat] || []).map((sc) => `<option value="${sc}" ${dayExpDraft.subCat === sc ? "selected" : ""}>${sc}</option>`).join("")}
                           </select>
                           <input type="text" value="${escapeHtml(dayExpDraft.title)}" data-bind="dayExpTitle" placeholder="消費項目名稱..."
-                            class="px-2 py-1.5 rounded-lg border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
+                            class="px-2 py-2 rounded-lg border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
                           <div class="flex flex-wrap gap-1">
                             <input type="number" value="${escapeHtml(dayExpDraft.amount)}" data-bind="dayExpAmount" placeholder="金額"
-                              class="w-full px-2 py-1.5 rounded-lg border font-mono outline-none" style="min-width:0;flex:1;width:0;background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
-                            <select data-bind="dayExpCur" class="px-1.5 py-1.5 rounded-lg border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}">
+                              class="w-full px-2 py-2 rounded-lg border font-mono outline-none" style="min-width:0;flex:1;width:0;background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
+                            <select data-bind="dayExpCur" class="px-2 py-2 rounded-lg border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}">
                               ${currencyOptionsHtml(dayExpDraft)}
                             </select>
 ${customCurrencyInputHtml(dayExpDraft, "dayExpCustomCurrency")}
                           </div>
                         </div>
                         <div class="flex items-center justify-between gap-2">
-                          <div class="flex items-center gap-1.5">
+                          <div class="flex items-center gap-2">
                             <span>付款人：</span>
                             <select data-bind="dayExpPayer" class="px-2 py-1 rounded-lg border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}">
                               ${f6PayerOptions(trip, dayExpDraft)}
@@ -5975,32 +5995,32 @@ ${dayExpDraft.id ? `<button type="button" data-action="cancel-day-exp-edit">取�
       if (secKey === "checklist") {
         return `
           <div class="space-y-3 text-xs">
-            <div class="flex flex-wrap items-center gap-1.5">
+            <div class="flex flex-wrap items-center gap-2">
               <button type="button" data-action="add-all-packs"
-                class="px-3 py-1.5 rounded-xl font-extrabold text-white" style="background:${tokens.primary}">
+                class="px-3 py-2 rounded-xl font-extrabold text-white" style="background:${tokens.primary}">
                 ✨ 全部加入行前包
               </button>
               ${PACKING_BUNDLES.map(
                 (b) => `
                 <button type="button" data-action="add-pack" data-pack-key="${b.key}"
-                  class="px-2.5 py-1.5 rounded-xl border font-bold" style="background:${tokens.softBg};border-color:${tokens.line}">
+                  class="px-3 py-2 rounded-xl border font-bold" style="background:${tokens.softBg};border-color:${tokens.line}">
                   ＋ ${escapeHtml(b.title)}
                 </button>
               `
               ).join("")}
             </div>
 
-            <div class="flex gap-1.5">
-              <select data-bind="checkGroup" class="px-2 py-1.5 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}">
+            <div class="flex gap-2">
+              <select data-bind="checkGroup" class="px-2 py-2 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}">
                 ${PACKING_BUNDLES.map((b) => `<option value="${escapeHtml(b.title)}" ${checkDraft.group === b.title ? "selected" : ""}>${escapeHtml(b.title)}</option>`).join("")}
               </select>
               <input type="text" value="${escapeHtml(checkDraft.text)}" data-bind="checkText" placeholder="自訂行前準備項目..."
-                class="flex-1 px-2.5 py-1.5 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
-              <button type="button" data-action="add-check" class="px-3 py-1.5 rounded-xl font-bold text-white"
+                class="flex-1 px-3 py-2 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
+              <button type="button" data-action="add-check" class="px-3 py-2 rounded-xl font-bold text-white"
                 style="background:${tokens.primary}">加入</button>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
               ${(trip.checklist || [])
                 .map(
                   (ck) => `
@@ -6072,7 +6092,7 @@ ${dayExpDraft.id ? `<button type="button" data-action="cancel-day-exp-edit">取�
                     <span class="font-extrabold text-sm">約 $${total.toLocaleString()}</span>
                   </div>
                 </div>
-                <div class="flex-1 w-full space-y-1.5">
+                <div class="flex-1 w-full space-y-2">
                   ${Object.entries(analytics.catTotals)
                     .map(([cat, val]) => {
                       const pct = total > 0 ? Math.round((val / total) * 100) : 0;
@@ -6103,13 +6123,13 @@ ${dayExpDraft.id ? `<button type="button" data-action="cancel-day-exp-edit">取�
                 <div>
                   <div class="text-[11px] opacity-70">總預算 (TWD)</div>
                   <input type="number" min="0" value="${escapeHtml(trip.budgetTotal || "")}" data-bind="budgetTotal" placeholder="輸入預算"
-                    class="w-full text-center font-mono font-bold px-1.5 py-0.5 rounded-lg border outline-none"
+                    class="w-full text-center font-mono font-bold px-2 py-1 rounded-lg border outline-none"
                     style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
                 </div>
               </div>
             </div>
 
-            <div class="p-3.5 rounded-2xl border space-y-2" style="background:${tokens.softBg};border-color:${tokens.line}">
+            <div class="p-4 rounded-2xl border space-y-2" style="background:${tokens.softBg};border-color:${tokens.line}">
               <div class="flex items-center justify-between">
                 <span class="font-extrabold text-sm">每天花了多少</span>
                 ${
@@ -6137,61 +6157,61 @@ ${dayExpDraft.id ? `<button type="button" data-action="cancel-day-exp-edit">取�
 
             <div class="p-3 rounded-2xl border space-y-2" style="background:${tokens.softBg};border-color:${tokens.line}">
               <div class="font-extrabold">＋ 新增消費（主分類＋細分項目快選）</div>
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-                <select data-bind="expDay" class="px-2 py-1.5 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}">
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <select data-bind="expDay" class="px-2 py-2 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}">
                   ${(trip.days || []).map((d) => `<option value="${d.dayNumber}" ${Number(expDraft.dayNumber) === Number(d.dayNumber) ? "selected" : ""}>Day ${d.dayNumber}</option>`).join("")}
                 </select>
-                <select data-bind="expMainCat" class="px-2 py-1.5 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}">
+                <select data-bind="expMainCat" class="px-2 py-2 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}">
                   ${Object.keys(EXPENSE_TREE).map((c) => `<option value="${c}" ${expDraft.mainCat === c ? "selected" : ""}>${c}</option>`).join("")}
                 </select>
-                <select data-bind="expSubCat" class="px-2 py-1.5 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}">
+                <select data-bind="expSubCat" class="px-2 py-2 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}">
                   ${(EXPENSE_TREE[expDraft.mainCat] || []).map((sc) => `<option value="${sc}" ${expDraft.subCat === sc ? "selected" : ""}>${sc}</option>`).join("")}
                 </select>
-                <select data-bind="expPhase" class="px-2 py-1.5 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}">
+                <select data-bind="expPhase" class="px-2 py-2 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}">
                   ${["出發前預訂", "旅途中"].map((ph) => `<option value="${ph}" ${expDraft.phase === ph ? "selected" : ""}>${ph}</option>`).join("")}
                 </select>
               </div>
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 <input type="text" value="${escapeHtml(expDraft.title)}" data-bind="expTitle" placeholder="項目說明（選填）"
-                  class="col-span-2 px-2.5 py-1.5 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
+                  class="col-span-2 px-3 py-2 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
                 <div class="flex flex-wrap gap-1">
                   <input type="number" value="${escapeHtml(expDraft.amount)}" data-bind="expAmount" placeholder="金額"
-                    class="w-full px-2.5 py-1.5 rounded-xl border font-mono outline-none" style="min-width:0;flex:1;width:0;background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
-                  <select data-bind="expCur" class="px-1.5 py-1.5 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}">
+                    class="w-full px-3 py-2 rounded-xl border font-mono outline-none" style="min-width:0;flex:1;width:0;background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
+                  <select data-bind="expCur" class="px-2 py-2 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}">
                     ${currencyOptionsHtml(expDraft)}
                   </select>
 ${customCurrencyInputHtml(expDraft, "expCustomCurrency")}
                 </div>
                 <div class="flex gap-1">
-                  <select data-bind="expPayer" class="flex-1 px-2 py-1.5 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}">
+                  <select data-bind="expPayer" class="flex-1 px-2 py-2 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}">
                     ${f6PayerOptions(trip, expDraft)}
                   </select>
-                  <button type="button" data-action="add-exp" class="px-3 py-1.5 rounded-xl font-extrabold text-white shrink-0"
+                  <button type="button" data-action="add-exp" class="px-3 py-2 rounded-xl font-extrabold text-white shrink-0"
                     style="background:${tokens.primary}">${expDraft.id ? "儲存修改" : "加入"}</button>
 ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編輯</button>` : ""}
                 </div>
               </div>
             </div>
 
-            <div class="flex flex-wrap gap-1.5">
+            <div class="flex flex-wrap gap-2">
               <input type="text" value="${escapeHtml(expSearch)}" data-bind="expSearch" placeholder="搜尋項目、付款人..."
-                class="flex-1 min-w-[130px] px-2.5 py-1.5 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
-              <select data-bind="expFilterCat" class="px-2 py-1.5 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}">
+                class="flex-1 min-w-[130px] px-3 py-2 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
+              <select data-bind="expFilterCat" class="px-2 py-2 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}">
                 <option value="全部" ${expFilterCat === "全部" ? "selected" : ""}>全部分類</option>
                 ${Object.keys(EXPENSE_TREE).map((c) => `<option value="${c}" ${expFilterCat === c ? "selected" : ""}>${c}</option>`).join("")}
               </select>
-              <select data-bind="expFilterPayer" class="px-2 py-1.5 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}">
+              <select data-bind="expFilterPayer" class="px-2 py-2 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}">
                 <option value="全部" ${expFilterPayer === "全部" ? "selected" : ""}>全部付款人</option>
                 ${f6People(trip).map((p) => `<option value="${escapeHtml(p)}" ${expFilterPayer === p ? "selected" : ""}>${escapeHtml(f6Name(trip, p))}</option>`).join("")}
               </select>
             </div>
 
-            <div class="space-y-1.5" data-n2-results="expSearch">
+            <div class="space-y-2" data-n2-results="expSearch">
               ${filteredExps
                 .map((exp) => {
                   const twd = expenseTwd(exp);
                   return `
-                    <div class="p-2.5 rounded-xl border flex items-center justify-between gap-2" style="background:${tokens.softBg};border-color:${tokens.line}">
+                    <div class="p-3 rounded-xl border flex items-center justify-between gap-2" style="background:${tokens.softBg};border-color:${tokens.line}">
                       <div>
                         <div class="font-extrabold">[${escapeHtml(exp.mainCat)} · ${escapeHtml(exp.subCat)}] ${escapeHtml(exp.title)}</div>
                         <div class="text-[11px] opacity-75">Day ${exp.dayNumber} · ${escapeHtml(exp.phase)} · 付款人：${escapeHtml(f6Name(trip, exp.payer))}</div>
@@ -6222,7 +6242,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
               <details class=n27-info><summary aria-label=原幣分攤與尾差說明 title=原幣分攤與尾差說明>ℹ️</summary><p class="text-[11px] opacity-75">各幣別內以原幣配對，依最小原幣單位用最大餘數法分配尾差；請依原幣金額轉帳。台幣總覽僅供參考（約至整數），不跨幣別沖抵。</p></details>
               <div class="flex items-center justify-between">
                 <span class="font-extrabold text-sm">要這樣轉帳</span>
-                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold" style="background:${tokens.primary}20;color:${tokens.primary}">${analytics.transfers.length} 筆就結清</span>
+                <span class="px-3 py-1 rounded-full text-[11px] font-bold" style="background:${tokens.primary}20;color:${tokens.primary}">${analytics.transfers.length} 筆就結清</span>
               </div>
               ${
                 analytics.transfers.length === 0
@@ -6237,7 +6257,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
                               <div class="flex items-center justify-between text-center">
                                 <div>
                                   <div class="w-9 h-9 mx-auto rounded-full border-2 flex items-center justify-center font-extrabold">${escapeHtml(tr.from.slice(0, 1))}</div>
-                                  <div class="text-[11px] font-bold mt-0.5">${escapeHtml(f6Name(trip, tr.from))}</div>
+                                  <div class="text-[11px] font-bold mt-1">${escapeHtml(f6Name(trip, tr.from))}</div>
                                 </div>
                                 <div>
                                   <div class="font-mono font-extrabold text-base">${n2TransferHtml(tr)}</div>
@@ -6245,11 +6265,11 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
                                 </div>
                                 <div>
                                   <div class="w-9 h-9 mx-auto rounded-full border-2 flex items-center justify-center font-extrabold">${escapeHtml(tr.to.slice(0, 1))}</div>
-                                  <div class="text-[11px] font-bold mt-0.5">${escapeHtml(f6Name(trip, tr.to))}</div>
+                                  <div class="text-[11px] font-bold mt-1">${escapeHtml(f6Name(trip, tr.to))}</div>
                                 </div>
                               </div>
                               <button type="button" data-action="toggle-transfer" data-tkey="${escapeHtml(tr.key)}"
-                                class="w-full py-1.5 rounded-xl font-extrabold text-xs"
+                                class="w-full py-2 rounded-xl font-extrabold text-xs"
                                 style="background:${settled ? tokens.cardBg : tokens.primary};color:${settled ? tokens.ink : "#ffffff"}">
                                 ${settled ? "✓ 已標記轉帳完成" : "標記已轉帳"}
                               </button>
@@ -6261,7 +6281,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
               }
             </div>
 
-            <div class="p-3.5 rounded-2xl border space-y-2.5" style="background:${tokens.softBg};border-color:${tokens.line}">
+            <div class="p-4 rounded-2xl border space-y-3" style="background:${tokens.softBg};border-color:${tokens.line}">
               <div class="flex items-center justify-between">
                 <span class="font-extrabold text-sm">誰多付、誰少付（約 TWD 參考）</span>
                 <span class="text-[11px] opacity-70">← 要轉出 ｜ 會收到 →</span>
@@ -6315,31 +6335,31 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
         });
 
         return `
-          <div class="space-y-2.5 text-xs">
-            <div class="flex flex-wrap items-center gap-1.5">
+          <div class="space-y-3 text-xs">
+            <div class="flex flex-wrap items-center gap-2">
               ${(appState.sheets || [])
                 .map(
                   (sh) => `
                 <button type="button" data-action="switch-sheet" data-sheet-id="${escapeHtml(sh.id)}"
-                  class="px-2.5 py-1 rounded-xl border font-bold"
+                  class="px-3 py-1 rounded-xl border font-bold"
                   style="background:${sh.id === sheet.id ? tokens.primary : tokens.softBg};border-color:${sh.id === sheet.id ? tokens.primary : tokens.line};color:${sh.id === sheet.id ? "#ffffff" : tokens.ink}">
                   ${escapeHtml(sh.name)}
                 </button>
               `
                 )
                 .join("")}
-              <button type="button" data-action="add-sheet" class="px-2.5 py-1 rounded-xl border font-bold" style="border-color:${tokens.line}">＋ 新分頁</button>
-              <button type="button" data-action="export-sheet-csv" class="px-2.5 py-1 rounded-xl border font-bold ml-auto"
+              <button type="button" data-action="add-sheet" class="px-3 py-1 rounded-xl border font-bold" style="border-color:${tokens.line}">＋ 新分頁</button>
+              <button type="button" data-action="export-sheet-csv" class="px-3 py-1 rounded-xl border font-bold ml-auto"
                 style="border-color:${tokens.primary};color:${tokens.primary}">📥 匯出目前篩選結果（${rows.length} 筆）</button>
             </div>
 
-            <div class="flex flex-wrap gap-1.5">
+            <div class="flex flex-wrap gap-2">
               <input type="text" value="${escapeHtml(sheetSearch)}" data-bind="sheetSearch" placeholder="搜尋表格列..."
-                class="flex-1 min-w-[120px] px-2.5 py-1 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
+                class="flex-1 min-w-[120px] px-3 py-1 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
               <input type="text" value="${escapeHtml(newColName)}" data-bind="newColName" placeholder="新增欄位..."
-                class="w-28 px-2.5 py-1 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
-              <button type="button" data-action="add-sheet-col" class="px-2.5 py-1 rounded-xl border font-bold" style="border-color:${tokens.line}">＋ 欄</button>
-              <button type="button" data-action="add-sheet-row" class="px-2.5 py-1 rounded-xl font-bold text-white" style="background:${tokens.primary}">＋ 列</button>
+                class="w-28 px-3 py-1 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
+              <button type="button" data-action="add-sheet-col" class="px-3 py-1 rounded-xl border font-bold" style="border-color:${tokens.line}">＋ 欄</button>
+              <button type="button" data-action="add-sheet-row" class="px-3 py-1 rounded-xl font-bold text-white" style="background:${tokens.primary}">＋ 列</button>
             </div>
 
             <div class="overflow-x-auto rounded-xl border" data-n2-results="sheetSearch" style="border-color:${tokens.line}">
@@ -6370,7 +6390,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
                         <td class="p-1 border-b" style="border-color:${tokens.line}">
                           <input type="text" value="${escapeHtml(row.cells[cIdx] || "")}"
                             data-bind="sheetCell" data-row-id="${escapeHtml(row.id)}" data-col-idx="${cIdx}"
-                            class="w-full min-w-[85px] px-1.5 py-1 rounded bg-transparent outline-none" />
+                            class="w-full min-w-[85px] px-2 py-1 rounded bg-transparent outline-none" />
                         </td>
                       `
                         )
@@ -6486,13 +6506,13 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
           <div class="app-shell min-h-screen transition-colors pb-28" style="background:${tokens.pageBg};color:${tokens.ink}">
             <header class="sticky top-0 z-30 border-b backdrop-blur-md no-print"
               style="background:${tokens.dark ? "rgba(22,23,26,0.92)" : "rgba(255,255,255,0.92)"};border-color:${tokens.line}">
-              <div class="max-w-4xl mx-auto px-3 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar whitespace-nowrap">
+              <div class="max-w-4xl mx-auto px-3 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar whitespace-nowrap">
                 <button type="button" data-action="open-drawer"
                   class="w-8 h-8 rounded-xl border flex items-center justify-center font-extrabold text-sm shrink-0"
                   style="background:${tokens.softBg};border-color:${tokens.line}" title="目錄與尋找">☰</button>
 
                 <select data-bind="switchActiveTrip"
-                  class="px-2.5 py-1.5 rounded-xl border text-xs font-extrabold outline-none shrink-0 max-w-[135px]"
+                  class="px-3 py-2 rounded-xl border text-xs font-extrabold outline-none shrink-0 max-w-[135px]"
                   style="background:${tokens.softBg};border-color:${tokens.line};color:${tokens.ink}">
                   ${appState.trips
                     .map(
@@ -6503,29 +6523,29 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
                 </select>
 
                 <button type="button" data-action="toggle-hub"
-                  class="px-2.5 py-1.5 rounded-xl border text-xs font-extrabold shrink-0"
+                  class="px-3 py-2 rounded-xl border text-xs font-extrabold shrink-0"
                   style="background:${showHub ? tokens.primary : tokens.softBg};border-color:${showHub ? tokens.primary : tokens.line};color:${showHub ? "#ffffff" : tokens.ink}">
                   🗂 多行程總控台 (${appState.trips.length})
                 </button>
 
                 <button type="button" data-action="add-trip"
-                  class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold text-white shrink-0"
+                  class="px-3 py-2 rounded-xl text-xs font-extrabold text-white shrink-0"
                   style="background:${tokens.primary}">＋ 新增行程</button>
 
                 ${
                   !confirmClearTrip
                     ? `<button type="button" data-action="ask-clear-trip"
-                        class="px-2.5 py-1.5 rounded-xl border text-xs font-semibold shrink-0"
+                        class="px-3 py-2 rounded-xl border text-xs font-semibold shrink-0"
                         style="background:${tokens.softBg};border-color:${tokens.line}">清空本行程</button>`
                     : `<span class="inline-flex items-center gap-1 px-2 py-1 rounded-xl border border-rose-400 bg-rose-500/10 text-[11px] shrink-0">
                         <span class="text-rose-500 font-bold">確定清空？</span>
-                        <button type="button" data-action="confirm-clear-trip" class="px-1.5 py-0.5 rounded bg-rose-600 text-white font-bold">是</button>
+                        <button type="button" data-action="confirm-clear-trip" class="px-2 py-1 rounded bg-rose-600 text-white font-bold">是</button>
                         <button type="button" data-action="cancel-clear-trip" class="px-1">否</button>
                       </span>`
                 }
 
 <details class="n29-layout"><summary>版面配置</summary><div class="n29-panel" style="background:${tokens.cardBg||tokens.softBg};color:${tokens.ink};border-color:${tokens.line}"><label>主題                 <select data-bind="themeMode"
-                  class="px-2.5 py-1.5 rounded-xl border text-xs font-semibold outline-none shrink-0"
+                  class="px-3 py-2 rounded-xl border text-xs font-semibold outline-none shrink-0"
                   style="background:${tokens.softBg};border-color:${tokens.line};color:${tokens.ink}">
                   ${Object.entries(THEME_PRESETS)
                     .map(
@@ -6537,15 +6557,15 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
                 </select></label><label>輸出比例 <select aria-label="輸出比例" data-n29-layout="scale">${Array.from({length:51},(_,i)=>i+80).map(value=>`<option value="${value}" ${n29Layout(appState.layout).scale===value?'selected':''}>${value}%</option>`).join('')}</select></label><label>輸出字體 <select aria-label="輸出字體" data-n29-layout="font">${N29_FONTS.map(font=>`<option value="${font[0]}" ${n29Layout(appState.layout).font===font[0]?'selected':''}>${font[1]}</option>`).join('')}</select></label><div class="n29-update-row"><button type="button" data-n29-check>檢查更新</button><button type="button" data-n29-reload hidden>發現新版，重新整理</button></div><p data-n29-status role="status" aria-live="polite"></p></div></details>
 
                 <button type="button" data-action="open-export"
-                  class="px-2.5 py-1.5 rounded-xl border text-xs font-semibold shrink-0"
+                  class="px-3 py-2 rounded-xl border text-xs font-semibold shrink-0"
                   style="background:${tokens.softBg};border-color:${tokens.line}">💾 檔案備份</button>
 
                 <button type="button" data-action="open-print"
-                  class="px-2.5 py-1.5 rounded-xl border text-xs font-semibold shrink-0"
+                  class="px-3 py-2 rounded-xl border text-xs font-semibold shrink-0"
                   style="background:${tokens.softBg};border-color:${tokens.line}">🖨️ 列印 / PDF</button>
 
                 <button type="button" data-action="open-storage"
-                  class="px-2.5 py-1.5 rounded-xl border text-[11px] font-mono font-bold shrink-0 flex items-center gap-1"
+                  class="px-3 py-2 rounded-xl border text-[11px] font-mono font-bold shrink-0 flex items-center gap-1"
                   style="background:${tokens.softBg};border-color:${tokens.line};color:${tokens.primary}">
                   <span>💽</span>
                   <span>已用 ${usedStorage.usedLabel}${isStoragePersisted ? " · 已持久化" : ""}</span>
@@ -6564,18 +6584,18 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
                       <h2 class="font-extrabold text-sm">🗂 多行程總控台（倒數・統整月曆・重疊警示・並排對照）</h2>
                       <p class="text-[11px] opacity-70">平行管理多趟獨立行程，自動標示重疊日期並支援左右對照</p>
                     </div>
-                    <button type="button" data-action="toggle-hub" class="px-2.5 py-1 rounded-xl border text-xs font-bold" style="border-color:${tokens.line}">收合</button>
+                    <button type="button" data-action="toggle-hub" class="px-3 py-1 rounded-xl border text-xs font-bold" style="border-color:${tokens.line}">收合</button>
                   </div>
 
                   ${
                     hubCal.overlaps.length > 0
-                      ? `<div class="p-2.5 rounded-2xl border border-rose-400 bg-rose-500/10 text-rose-600 text-xs font-bold">
-                          ⚠️ 行程日期重疊警示（共 ${hubCal.overlaps.length} 天）：${escapeHtml(hubCal.overlaps.slice(0, 6).join("、"))}
+                      ? `<div class="p-3 rounded-2xl border text-xs font-bold" style="border-color:${tokens.line};background:${tokens.softBg};color:${tokens.ink}">
+                          多行程共用日期（共 ${hubCal.overlaps.length} 天）：${escapeHtml(hubCal.overlaps.slice(0, 6).join("、"))}
                         </div>`
                       : ""
                   }
 
-                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     ${appState.trips
                       .map((tr, idx) => {
                         const isCur = tr.id === trip.id;
@@ -6591,7 +6611,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
                               </div>
                               ${
                                 cd !== null
-                                  ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold shrink-0" style="background:${color}22;color:${color}">
+                                  ? `<span class="px-2 py-1 rounded-full text-[11px] font-extrabold shrink-0" style="background:${color}22;color:${color}">
                                       ${cd > 0 ? `倒數 ${cd} 天` : cd === 0 ? "今天出發！" : `已出發 ${Math.abs(cd)} 天`}
                                     </span>`
                                   : ""
@@ -6600,15 +6620,15 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
                             <div class="text-[11px] opacity-80">
                               📍 ${escapeHtml(tr.destination || "未填目的地")} ｜ 📅 ${escapeHtml(tr.startDate || "未設出發日")}（${tr.daysCount} 天）
                             </div>
-                            <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                            <div class="flex flex-wrap items-center gap-2 pt-1">
                               <button type="button" data-action="select-hub-trip" data-trip-id="${escapeHtml(tr.id)}"
-                                class="px-2.5 py-1 rounded-xl font-bold text-white" style="background:${isCur ? tokens.primary : "#475569"}">
+                                class="px-3 py-1 rounded-xl font-bold text-white" style="background:${isCur ? tokens.primary : "#475569"}">
                                 ${isCur ? "編輯中" : "切換編輯"}
                               </button>
                               ${
                                 !isCur
                                   ? `<button type="button" data-action="toggle-compare-trip" data-trip-id="${escapeHtml(tr.id)}"
-                                      class="px-2.5 py-1 rounded-xl border font-bold"
+                                      class="px-3 py-1 rounded-xl border font-bold"
                                       style="border-color:${isCmp ? tokens.primary : tokens.line};color:${isCmp ? tokens.primary : tokens.ink}">
                                       ${isCmp ? "👁 對照中" : "設為右側對照"}
                                     </button>`
@@ -6623,7 +6643,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
                                       ${appState.trips.length <= 1 ? "清空卡片" : "刪除"}
                                     </button>`
                                   : `<span class="inline-flex items-center gap-1 ml-auto">
-                                      <button type="button" data-action="confirm-del-trip" data-trip-id="${escapeHtml(tr.id)}" class="px-2 py-0.5 rounded bg-rose-600 text-white font-bold">確定</button>
+                                      <button type="button" data-action="confirm-del-trip" data-trip-id="${escapeHtml(tr.id)}" class="px-2 py-1 rounded bg-rose-600 text-white font-bold">確定</button>
                                       <button type="button" data-action="cancel-del-trip" class="px-1">取消</button>
                                     </span>`
                               }
@@ -6637,10 +6657,10 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
                   <div class="p-3 rounded-2xl border space-y-2 text-xs" style="background:${tokens.softBg};border-color:${tokens.line}">
                     <div class="flex items-center justify-between">
                       <span class="font-extrabold">🗓 跨行程統整月曆（點擊日期查看當日所有時段明細）</span>
-                      <div class="flex items-center gap-1.5">
-                        <button type="button" data-action="hub-prev-month" class="px-2 py-0.5 rounded border" style="border-color:${tokens.line}">◀</button>
+                      <div class="flex items-center gap-2">
+                        <button type="button" data-action="hub-prev-month" class="px-2 py-1 rounded border" style="border-color:${tokens.line}">◀</button>
                         <span class="font-bold">${hubCalDate.getFullYear()}/${hubCalDate.getMonth() + 1}</span>
-                        <button type="button" data-action="hub-next-month" class="px-2 py-0.5 rounded border" style="border-color:${tokens.line}">▶</button>
+                        <button type="button" data-action="hub-next-month" class="px-2 py-1 rounded border" style="border-color:${tokens.line}">▶</button>
                       </div>
                     </div>
                     ${(() => {
@@ -6663,11 +6683,11 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
                               return `
                                 <button type="button" data-action="hub-pick-day" data-day-str="${dStr}"
                                   class="h-9 rounded-xl border flex flex-col items-center justify-center"
-                                  style="background:${hubSelectedDay === dStr ? `${tokens.primary}22` : tokens.cardBg};border-color:${isOverlap ? "#ef4444" : tokens.line}">
+                                  style="background:${hubSelectedDay === dStr ? `${tokens.primary}22` : tokens.cardBg};border-color:${tokens.line}">
                                   <span class="font-mono text-[11px] font-bold">${Number(dStr.split("-")[2])}</span>
                                   ${
                                     entries.length > 0
-                                      ? `<div class="flex gap-0.5 mt-0.5">${entries.map((en) => `<span class="w-2 h-1 rounded-full" style="background:${en.color}"></span>`).join("")}</div>`
+                                      ? `<div class="flex gap-1 mt-1">${entries.map((en) => `<span class="w-2 h-1 rounded-full" style="background:${en.color}"></span>`).join("")}</div>`
                                       : ""
                                   }
                                 </button>
@@ -6681,7 +6701,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
                     ${
                       hubSelectedDay
                         ? `
-                      <div class="p-2.5 rounded-xl border space-y-1" style="background:${tokens.cardBg};border-color:${tokens.line}">
+                      <div class="p-3 rounded-xl border space-y-1" style="background:${tokens.cardBg};border-color:${tokens.line}">
                         <div class="font-extrabold">📌 ${escapeHtml(hubSelectedDay)} 時段明細：</div>
                         ${
                           (hubCal.map[hubSelectedDay] || []).length === 0
@@ -6689,11 +6709,9 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
                             : (hubCal.map[hubSelectedDay] || [])
                                 .map(
                                   (en) => `
-                              <div class="space-y-0.5">
+                              <div class="space-y-1">
                                 <div class="font-bold" style="color:${en.color}">• ${escapeHtml(en.trip.name || "未命名行程")}（Day ${en.dayObj?.dayNumber || 1} ${escapeHtml(en.dayObj?.cityTheme || "")}）</div>
-                                ${(en.dayObj?.tracks?.A?.items || [])
-                                  .map((it) => `<div class="pl-3 text-[11px] opacity-80">${escapeHtml(fmt12(it.time))} ${escapeHtml(it.title)}</div>`)
-                                  .join("")}
+                                ${n32Agenda(en.trip,hubSelectedDay,n32Events(en.trip).filter(x=>x.kind!=="manual"||x.track==="A"))}
                               </div>
                             `
                                 )
@@ -6711,7 +6729,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
                     <div class="p-3 rounded-2xl border space-y-2 text-xs" style="background:${tokens.softBg};border-color:${tokens.primary}">
                       <div class="flex items-center justify-between">
                         <span class="font-extrabold">👁 正在與「${escapeHtml(compareTrip.name || "對照行程")}」並排對照</span>
-                        <div class="flex gap-1.5">
+                        <div class="flex gap-2">
                           <button type="button" data-action="copy-compare-checklist" class="px-2 py-1 rounded-lg border font-bold" style="border-color:${tokens.line}">↳ 匯入其行前清單</button>
                           <button type="button" data-action="close-compare-trip" class="px-2 py-1 rounded-lg text-rose-500 font-bold">關閉對照</button>
                         </div>
@@ -6745,19 +6763,19 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
                   <div class="sm:col-span-5">
                     <label class="block text-[11px] opacity-70 mb-1">📍 目的地 / 國家城市</label>
                     <input type="text" value="${escapeHtml(trip.destination || "")}" data-bind="tripDest" placeholder="輸入目的地..."
-                      class="w-full px-2.5 py-1.5 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
+                      class="w-full px-3 py-2 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
                   </div>
                   <div class="sm:col-span-4">
                     <label class="block text-[11px] opacity-70 mb-1">📅 出發日期（日曆選取）</label>
                     <button type="button" data-action="pick-trip-dates"
-                      class="w-full px-2.5 py-1.5 rounded-xl border text-left font-mono font-bold"
+                      class="w-full px-3 py-2 rounded-xl border text-left font-mono font-bold"
                       style="background:${tokens.inputBg};border-color:${tokens.line}">
                       ${escapeHtml(trip.startDate || "點選日曆出發日")}
                     </button>
                   </div>
                   <div class="sm:col-span-3">
                     <label class="block text-[11px] opacity-70 mb-1">⏱ 天數</label>
-                    <select data-bind="tripDaysCount" class="w-full px-2.5 py-1.5 rounded-xl border outline-none font-bold"
+                    <select data-bind="tripDaysCount" class="w-full px-3 py-2 rounded-xl border outline-none font-bold"
                       style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}">
                       ${Array.from({ length: TRIP_DAY_LIMIT }, (_, i) => i + 1).concat(Number(trip.daysCount) > TRIP_DAY_LIMIT ? [Number(trip.daysCount)] : [])
                         .map((c) => `<option value="${c}" ${Number(trip.daysCount) === c ? "selected" : ""}>${c} 天（${Math.max(0, c - 1)} 夜）</option>`)
@@ -6767,25 +6785,25 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
                 </div>
 
                 <div class="grid grid-cols-3 gap-2 pt-1">
-                  <div class="p-2.5 rounded-2xl border" style="background:${tokens.softBg};border-color:${tokens.line}">
+                  <div class="p-3 rounded-2xl border" style="background:${tokens.softBg};border-color:${tokens.line}">
                     <div class="text-[11px] opacity-70">🗓 旅程總天數</div>
-                    <div class="font-extrabold text-base mt-0.5">${trip.daysCount} 天</div>
+                    <div class="font-extrabold text-base mt-1">${trip.daysCount} 天</div>
                   </div>
-                  <div class="p-2.5 rounded-2xl border" style="background:${tokens.softBg};border-color:${tokens.line}">
+                  <div class="p-3 rounded-2xl border" style="background:${tokens.softBg};border-color:${tokens.line}">
                     <div class="text-[11px] opacity-70">💰 累計總花費</div>
-                    <div class="font-extrabold text-base mt-0.5" style="color:${tokens.primary}">約 $${analytics.totalTwd.toLocaleString()}</div>
+                    <div class="font-extrabold text-base mt-1" style="color:${tokens.primary}">約 $${analytics.totalTwd.toLocaleString()}</div>
                   </div>
-                  <div class="p-2.5 rounded-2xl border" style="background:${tokens.softBg};border-color:${tokens.line}">
+                  <div class="p-3 rounded-2xl border" style="background:${tokens.softBg};border-color:${tokens.line}">
                     <div class="text-[11px] opacity-70">✅ 行前準備</div>
-                    <div class="font-extrabold text-base mt-0.5">${(trip.checklist || []).filter((c) => c.done).length} / ${(trip.checklist || []).length}</div>
+                    <div class="font-extrabold text-base mt-1">${(trip.checklist || []).filter((c) => c.done).length} / ${(trip.checklist || []).length}</div>
                   </div>
                 </div>
 
-                <div class="flex flex-wrap items-center gap-1.5 pt-1 text-xs">
-                  <button type="button" data-action="open-weather" class="px-2.5 py-1.5 rounded-xl border font-bold" style="background:${tokens.softBg};border-color:${tokens.line}">🌤️ 地區天氣</button>
-                  <button type="button" data-action="open-map" data-query="" class="px-2.5 py-1.5 rounded-xl border font-bold" style="background:${tokens.softBg};border-color:${tokens.line}">🗺️ Google Maps</button>
-                  <button type="button" data-action="open-gcal" class="px-2.5 py-1.5 rounded-xl border font-bold" style="background:${tokens.softBg};border-color:${tokens.line}">📆 Google 行事曆</button>
-                  <button type="button" data-action="export-ics" class="px-2.5 py-1.5 rounded-xl border font-bold" style="background:${tokens.softBg};border-color:${tokens.line}">📥 匯出 .ics</button>
+                <div class="flex flex-wrap items-center gap-2 pt-1 text-xs">
+                  <button type="button" data-action="open-weather" class="px-3 py-2 rounded-xl border font-bold" style="background:${tokens.softBg};border-color:${tokens.line}">🌤️ 地區天氣</button>
+                  <button type="button" data-action="open-map" data-query="" class="px-3 py-2 rounded-xl border font-bold" style="background:${tokens.softBg};border-color:${tokens.line}">🗺️ Google Maps</button>
+                  <button type="button" data-action="open-gcal" class="px-3 py-2 rounded-xl border font-bold" style="background:${tokens.softBg};border-color:${tokens.line}">📆 Google 行事曆</button>
+                  <button type="button" data-action="export-ics" class="px-3 py-2 rounded-xl border font-bold" style="background:${tokens.softBg};border-color:${tokens.line}">📥 匯出 .ics</button>
                 </div>
               </section>
 
@@ -6804,12 +6822,12 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
                         <div class="flex items-center justify-between gap-2">
                           <div class="flex items-center gap-2 min-w-0">
                             <span data-drag-start-scope="section" data-drag-start-idx="${fullIdx}"
-                              class="drag-handle px-1 py-0.5 text-sm opacity-70 hover:opacity-100"
+                              class="drag-handle px-1 py-1 text-sm opacity-70 hover:opacity-100"
                               style="color:${tokens.mute}">⋮⋮</span>
                             <h3 class="font-extrabold text-sm n31-section-title">${meta?.icon} ${escapeHtml(meta?.title)}</h3>
                           </div>
                           <button type="button" data-action="toggle-collapse" data-sec-key="${secKey}"
-                            class="px-2.5 py-1 rounded-xl border text-[11px] font-bold shrink-0"
+                            class="px-3 py-1 rounded-xl border text-[11px] font-bold shrink-0"
                             style="background:${tokens.softBg};border-color:${tokens.line}">
                             ${collapsed ? "展開" : "收合"}
                           </button>
@@ -6835,11 +6853,11 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
             ${
               findState.barOpen
                 ? `
-              <div class="fixed bottom-16 left-1/2 -translate-x-1/2 z-40 w-[94vw] max-w-md space-y-1.5 no-print">
+              <div class="fixed bottom-16 left-1/2 -translate-x-1/2 z-40 w-[94vw] max-w-md space-y-2 no-print">
                 ${
                   findState.optionsMenuOpen
                     ? `
-                  <div class="w-56 ml-10 p-1.5 rounded-2xl bg-zinc-800/95 text-white shadow-2xl border border-zinc-600 text-xs backdrop-blur-md space-y-0.5">
+                  <div class="w-56 ml-10 p-2 rounded-2xl bg-zinc-800/95 text-white shadow-2xl border border-zinc-600 text-xs backdrop-blur-md space-y-1">
                     <button type="button" data-action="toggle-find-opt" data-opt="wholeWord"
                       class="w-full px-3 py-2 rounded-xl hover:bg-zinc-700 flex items-center gap-2 text-left font-bold">
                       <span class="w-4 text-center">${findState.wholeWord ? "✓" : ""}</span>
@@ -6878,7 +6896,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
                     <span class="text-[11px] text-zinc-300 font-bold pl-1 shrink-0">取代為</span>
                     <input type="text" value="${escapeHtml(findState.replaceText)}" data-bind="findReplaceInput"
                       placeholder="輸入取代文字..."
-                      class="flex-1 min-w-0 bg-zinc-900/90 px-2.5 py-1 rounded-full border border-zinc-700 text-xs text-white outline-none" />
+                      class="flex-1 min-w-0 bg-zinc-900/90 px-3 py-1 rounded-full border border-zinc-700 text-xs text-white outline-none" />
                     <button type="button" data-action="exec-find-replace"
                       class="px-3 py-1 rounded-full bg-amber-400 text-zinc-950 font-extrabold text-xs shrink-0">
                       全部取代
@@ -6888,12 +6906,12 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
                     : ""
                 }
 
-                <div class="px-2.5 py-2 rounded-full bg-zinc-800/95 text-white shadow-2xl border border-zinc-600 flex items-center gap-2 backdrop-blur-md">
+                <div class="px-3 py-2 rounded-full bg-zinc-800/95 text-white shadow-2xl border border-zinc-600 flex items-center gap-2 backdrop-blur-md">
                   <button type="button" data-action="close-web-find-bar"
                     class="w-8 h-8 rounded-full bg-zinc-700 hover:bg-zinc-600 flex items-center justify-center text-xs font-extrabold shrink-0"
                     title="結束尋找">✕</button>
 
-                  <div class="flex items-center gap-1.5 flex-1 min-w-0 bg-zinc-900/85 px-2.5 py-1 rounded-full border border-zinc-700">
+                  <div class="flex items-center gap-2 flex-1 min-w-0 bg-zinc-900/85 px-3 py-1 rounded-full border border-zinc-700">
                     <button type="button" data-action="toggle-find-menu"
                       class="text-xs font-extrabold text-zinc-200 hover:text-white shrink-0 px-1"
                       title="尋找選項">🔍⌄</button>
@@ -6920,7 +6938,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
                 : ""
             }
 
-            <nav class="fixed bottom-0 left-0 right-0 z-30 bg-slate-900 text-white border-t border-slate-700 px-2 py-1.5 no-print">
+            <nav class="fixed bottom-0 left-0 right-0 z-30 bg-slate-900 text-white border-t border-slate-700 px-2 py-2 no-print">
               <div class="max-w-4xl mx-auto grid grid-cols-5 gap-1">
                 ${finalBottomTabs
                   .map((tk) => {
@@ -6928,7 +6946,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
                     const act = activePage === pg.key;
                     return `
                       <button type="button" data-action="go-page" data-page="${pg.key}"
-                        class="py-1.5 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold"
+                        class="py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-1 text-[11px] font-bold"
                         style="background:${act ? tokens.primary : "transparent"};color:${act ? "#ffffff" : "#cbd5e1"}">
                         <span class="text-base leading-none">${pg.icon}</span>
                         <span class="truncate max-w-full">${pg.label}</span>
@@ -6951,10 +6969,10 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
                     <button type="button" data-action="close-drawer" class="px-2 py-1 rounded-lg border" style="border-color:${tokens.line}">✕</button>
                   </div>
 
-                  <div class="p-3 rounded-2xl border space-y-2.5" style="background:${tokens.softBg};border-color:${tokens.line}">
+                  <div class="p-3 rounded-2xl border space-y-3" style="background:${tokens.softBg};border-color:${tokens.line}">
                     <div class="flex items-center justify-between gap-1">
                       <span class="font-extrabold">📄 在行程中尋找</span>
-                      <span id="find-drawer-count" class="px-2 py-0.5 rounded-full font-mono text-[10px] font-extrabold text-white"
+                      <span id="find-drawer-count" class="px-2 py-1 rounded-full font-mono text-[10px] font-extrabold text-white"
                         style="background:${tokens.primary};display:${findState.query.trim() ? "inline-block" : "none"}">
                         ${findState.query.trim() ? `共 ${findHits.length} 處` : ""}
                       </span>
@@ -6974,35 +6992,35 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
                       </button>
                     </div>
 
-                    <div class="flex gap-1.5">
+                    <div class="flex gap-2">
                       <input type="text" value="${escapeHtml(findState.query)}" data-bind="findDrawerInput"
                         placeholder="輸入關鍵字..."
-                        class="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl border outline-none"
+                        class="flex-1 min-w-0 px-3 py-2 rounded-xl border outline-none"
                         style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
                       <button type="button" data-action="clear-global-query"
-                        class="px-2 py-1.5 rounded-xl border text-[11px] font-bold shrink-0"
+                        class="px-2 py-2 rounded-xl border text-[11px] font-bold shrink-0"
                         style="background:${tokens.cardBg};border-color:${tokens.line}">清除</button>
                     </div>
 
                     <!-- Apple 備忘錄條件快選與尋找取代 -->
                     <div class="flex flex-wrap items-center gap-1 text-[10px]">
                       <button type="button" data-action="toggle-find-opt" data-opt="wholeWord"
-                        class="px-2 py-0.5 rounded-full border font-bold"
+                        class="px-2 py-1 rounded-full border font-bold"
                         style="background:${findState.wholeWord ? `${tokens.primary}22` : tokens.cardBg};border-color:${findState.wholeWord ? tokens.primary : tokens.line};color:${findState.wholeWord ? tokens.primary : tokens.ink}">
                         ${findState.wholeWord ? "✓ " : ""}完整字詞
                       </button>
                       <button type="button" data-action="toggle-find-opt" data-opt="caseSensitive"
-                        class="px-2 py-0.5 rounded-full border font-bold"
+                        class="px-2 py-1 rounded-full border font-bold"
                         style="background:${findState.caseSensitive ? `${tokens.primary}22` : tokens.cardBg};border-color:${findState.caseSensitive ? tokens.primary : tokens.line};color:${findState.caseSensitive ? tokens.primary : tokens.ink}">
                         ${findState.caseSensitive ? "✓ " : ""}區分大小寫
                       </button>
                       <button type="button" data-action="toggle-find-opt" data-opt="includeAttachments"
-                        class="px-2 py-0.5 rounded-full border font-bold"
+                        class="px-2 py-1 rounded-full border font-bold"
                         style="background:${findState.includeAttachments ? `${tokens.primary}22` : tokens.cardBg};border-color:${findState.includeAttachments ? tokens.primary : tokens.line};color:${findState.includeAttachments ? tokens.primary : tokens.ink}">
                         ${findState.includeAttachments ? "✓ " : ""}包含附件
                       </button>
                       <button type="button" data-action="toggle-drawer-replace"
-                        class="px-2 py-0.5 rounded-full border font-bold"
+                        class="px-2 py-1 rounded-full border font-bold"
                         style="background:${findState.replaceMode ? `${tokens.primary}22` : tokens.cardBg};border-color:${findState.replaceMode ? tokens.primary : tokens.line};color:${findState.replaceMode ? tokens.primary : tokens.ink}">
                         ${findState.replaceMode ? "▾ 尋找與取代" : "▸ 尋找與取代"}
                       </button>
@@ -7011,13 +7029,13 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
                     ${
                       findState.replaceMode
                         ? `
-                      <div class="flex gap-1.5 pt-0.5">
+                      <div class="flex gap-2 pt-1">
                         <input type="text" value="${escapeHtml(findState.replaceText)}" data-bind="findReplaceInput"
                           placeholder="取代為新文字..."
-                          class="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl border outline-none"
+                          class="flex-1 min-w-0 px-3 py-2 rounded-xl border outline-none"
                           style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
                         <button type="button" data-action="exec-find-replace"
-                          class="px-2.5 py-1.5 rounded-xl font-extrabold text-white shrink-0"
+                          class="px-3 py-2 rounded-xl font-extrabold text-white shrink-0"
                           style="background:${tokens.primary}">全部取代</button>
                       </div>
                     `
@@ -7035,7 +7053,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
                     ${NAV_PAGES.map(
                       (pg) => `
                       <button type="button" data-action="go-page" data-page="${pg.key}"
-                        class="w-full px-3 py-2 rounded-xl flex items-center gap-2.5 font-bold text-left"
+                        class="w-full px-3 py-2 rounded-xl flex items-center gap-3 font-bold text-left"
                         style="background:${activePage === pg.key ? `${tokens.primary}20` : "transparent"};color:${activePage === pg.key ? tokens.primary : tokens.ink}">
                         <span>${pg.icon}</span>
                         <span>${pg.label}</span>
@@ -7051,7 +7069,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
                         const m = SECTION_META[sk];
                         return `
                           <div class="flex items-center gap-2"><input type="checkbox" data-action="toggle-collapse" data-sec-key="${sk}" aria-label="顯示 ${escapeHtml(m?.title)}" ${trip.collapsedSections?.[sk] ? "" : "checked"}><button type="button" data-action="n3-go-section" data-sec-key="${sk}"
-                            class="w-full px-2.5 py-1.5 rounded-lg flex items-center gap-2 text-left">
+                            class="w-full px-3 py-2 rounded-lg flex items-center gap-2 text-left">
                             <span class="font-mono text-[10px] opacity-60">${idx + 1}.</span>
                             <span class="truncate">${m?.icon} ${escapeHtml(m?.title)}</span>
                           </button></div>
@@ -7122,11 +7140,11 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
                             </div>
                           `
                               : `
-                            <div class="p-2.5 rounded-2xl border space-y-2" style="border-color:${tokens.line};background:${tokens.softBg}">
+                            <div class="p-3 rounded-2xl border space-y-2" style="border-color:${tokens.line};background:${tokens.softBg}">
                               <div class="flex items-center gap-2">
                                 <input type="color" value="${activeHex}" data-bind="paletteColorInput" class="w-11 h-9 rounded cursor-pointer" />
                                 <input type="text" value="${activeHex}" data-bind="paletteHexInput"
-                                  class="flex-1 px-2.5 py-1.5 rounded-xl border font-mono uppercase outline-none"
+                                  class="flex-1 px-3 py-2 rounded-xl border font-mono uppercase outline-none"
                                   style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
                               </div>
                               <div class="space-y-1 text-[11px] font-mono">
@@ -7138,11 +7156,11 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
                           `
                           }
 
-                          <div class="flex flex-wrap gap-1.5">
+                          <div class="flex flex-wrap gap-2">
                             ${QUICK_PALETTE_PRESETS.map(
                               (p) => `
                               <button type="button" data-action="quick-palette" data-primary="${p.primary}" data-bg="${p.pageBg}"
-                                class="px-2.5 py-1 rounded-full border text-[11px] font-bold" style="background:${tokens.softBg};border-color:${tokens.line}">
+                                class="px-3 py-1 rounded-full border text-[11px] font-bold" style="background:${tokens.softBg};border-color:${tokens.line}">
                                 ${p.name}
                               </button>
                             `
@@ -7176,12 +7194,12 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
                     <div>
                       <label class="block text-[11px] opacity-75 mb-1">顯示文字</label>
                       <input type="text" value="${escapeHtml(linkModal.text)}" data-bind="linkModalText" placeholder=""
-                        class="w-full px-2.5 py-1.5 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
+                        class="w-full px-3 py-2 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
                     </div>
                     <div>
                       <label class="block text-[11px] opacity-75 mb-1">網址 (URL)</label>
                       <input type="url" value="${escapeHtml(linkModal.url)}" data-bind="linkModalUrl" placeholder="https://..."
-                        class="w-full px-2.5 py-1.5 rounded-xl border font-mono outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
+                        class="w-full px-3 py-2 rounded-xl border font-mono outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
                     </div>
                   </div>
                   <div class="grid grid-cols-2 gap-2 pt-1">
@@ -7207,7 +7225,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
                     <button type="button" data-action="close-sketch-modal" class="px-2">✕</button>
                   </div>
 
-                  <div class="flex flex-wrap items-center justify-between gap-1.5">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
                     <div class="flex items-center gap-1">
                       ${["#1e293b", "#dc2626", "#2563eb", "#16a34a", "#d97706", "#7c3aed"]
                         .map(
@@ -7348,7 +7366,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
                           .map(
                             (h) => `
                           <button type="button" data-action="pick-modal-hour" data-hour="${h}"
-                            class="w-full py-1.5 rounded-lg font-mono font-bold text-center"
+                            class="w-full py-2 rounded-lg font-mono font-bold text-center"
                             style="background:${timeModal.hour === h ? tokens.primary : "transparent"};color:${timeModal.hour === h ? "#ffffff" : tokens.ink}">
                             ${h} 時
                           </button>
@@ -7364,7 +7382,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
                           .map(
                             (m) => `
                           <button type="button" data-action="pick-modal-min" data-min="${m}"
-                            class="w-full py-1.5 rounded-lg font-mono font-bold text-center"
+                            class="w-full py-2 rounded-lg font-mono font-bold text-center"
                             style="background:${timeModal.minute === m ? tokens.primary : "transparent"};color:${timeModal.minute === m ? "#ffffff" : tokens.ink}">
                             ${m} 分
                           </button>
@@ -7409,9 +7427,9 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
                           </div>
 
                           <div class="flex items-center justify-between">
-                            <button type="button" data-action="cal-prev-month" class="px-2.5 py-1 rounded-xl border" style="border-color:${tokens.line}">◀ 上月</button>
+                            <button type="button" data-action="cal-prev-month" class="px-3 py-1 rounded-xl border" style="border-color:${tokens.line}">◀ 上月</button>
                             <span class="font-extrabold text-sm">${y} 年 ${m + 1} 月</span>
-                            <button type="button" data-action="cal-next-month" class="px-2.5 py-1 rounded-xl border" style="border-color:${tokens.line}">下月 ▶</button>
+                            <button type="button" data-action="cal-next-month" class="px-3 py-1 rounded-xl border" style="border-color:${tokens.line}">下月 ▶</button>
                           </div>
 
                           <div class="grid grid-cols-7 gap-1 text-center">
@@ -7470,7 +7488,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
           <div class="p-6 max-w-md mx-auto mt-10 rounded-2xl border border-rose-300 bg-rose-50 text-rose-800 text-xs space-y-2">
             <div class="font-extrabold text-sm">⚠️ 畫面渲染發生異常</div>
             <div>${escapeHtml(err?.message || "未知錯誤")}</div>
-            <button type="button" onclick="location.reload()" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white font-bold">重新整理</button>
+            <button type="button" onclick="location.reload()" class="px-3 py-2 rounded-lg bg-rose-600 text-white font-bold">重新整理</button>
           </div>
         `;
       } finally {
@@ -7906,7 +7924,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
             setTimeout(() => {
               insertHtmlIntoRichEditor(
                 sc,
-                `<div class="my-1.5"><img src="${imgDataUrl}" alt="手寫塗鴉筆記" class="max-h-52 rounded-xl border border-slate-300" /></div><div><br></div>`
+                `<div class="my-2"><img src="${imgDataUrl}" alt="手寫塗鴉筆記" class="max-h-52 rounded-xl border border-slate-300" /></div><div><br></div>`
               );
               notify("已將手寫塗鴉嵌入筆記");
             }, 30);
@@ -8016,7 +8034,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
           break;
         }
         case "open-popup-print":
-          openStandalonePrintPopup(trip, analytics, wholeStats);
+          openStandalonePrintPopup(trip, computeTripAnalytics(trip), computeWholeTripStats(trip));
           break;
 
         case "pick-trip-dates":
@@ -8116,31 +8134,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
           updateActiveTrip((t) => ({ ...t, flights: (t.flights || []).filter((f) => f.id !== fid) }));
           break;
         }
-        case "sync-flight-timeline": {
-          const fid = actionEl.getAttribute("data-flight-id");
-          const fl = (trip.flights || []).find((f) => f.id === fid);
-          if (!fl) return;
-          const targetIdx = fl.leg === "回程" ? trip.days.length - 1 : 0;
-          updateActiveTrip((t) => ({
-            ...t,
-            days: t.days.map((d, i) => {
-              if (i !== targetIdx) return d;
-              const nextItems = sortTimelineChronologically([
-                ...(d.tracks?.A?.items || []),
-                {
-                  id: uid(),
-                  time: fl.depTime || "09:00",
-                  cat: "flight",
-                  title: `✈️ [${fl.leg}] ${fl.airline} ${fl.flightNo} (${fl.depAirport}→${fl.arrAirport})`,
-                  note: `${fl.depTerminal ? `航廈 ${fl.depTerminal}` : ""} ${fl.code ? `訂位 ${fl.code}` : ""}`.trim()
-                }
-              ]);
-              return { ...d, tracks: { ...d.tracks, A: { ...d.tracks.A, items: nextItems } } };
-            })
-          }));
-          notify(`已同步航班至 Day ${targetIdx + 1} 時間軸`);
-          break;
-        }
+        case "sync-flight-timeline": { activePage="days"; renderApp(); document.getElementById("sec-days")?.scrollIntoView({block:"start"}); n32Notice("已顯示原航班衍生時間軸，未複製活動"); break; }
 
         case "pick-visa-date":
           openCalendarPicker("選取簽證效期", "single", trip.visa?.validUntil || "", "", (s) => {
@@ -8213,9 +8207,10 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
             notify("請輸入交通工具或票券名稱");
             return;
           }
+          if(transitDraft.n32EndDate&&transitDraft.n32EndTime){const s=n32Stamp(transitDraft.startDate,transitDraft.depTime),e=n32Stamp(transitDraft.n32EndDate,transitDraft.n32EndTime);if(s===null||e===null||e<=s){f9Error('結束日期與時間須晚於開始，請檢查欄位');return;}}
           if (!await f9Guards("transit", transitDraft)) return;
-          updateActiveTrip((t) => ({ ...t, transport: [...(t.transport || []), { ...transitDraft, id: uid() }] }));
-          transitDraft.passName = "";
+          updateActiveTrip((t) => ({ ...t, transport: transitDraft.id ? (t.transport || []).map(x=>x.id===transitDraft.id?{...transitDraft}:x) : [...(t.transport || []), { ...transitDraft, id: uid() }] }));
+          delete transitDraft.id; transitDraft.passName = ""; transitDraft.n32EndDate=""; transitDraft.n32EndTime="";
           notify("已新增當地交通");
           break;
         }
@@ -8244,8 +8239,10 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
             notify("請輸入預約項目名稱");
             return;
           }
-          updateActiveTrip((t) => ({ ...t, bookings: [...(t.bookings || []), { ...bookingDraft, id: uid() }] }));
-          bookingDraft.item = "";
+          if(bookingDraft.n32EndDate&&bookingDraft.n32EndTime){const s=n32Stamp(bookingDraft.startDate,bookingDraft.timeSlot),e=n32Stamp(bookingDraft.n32EndDate,bookingDraft.n32EndTime);if(s===null||e===null||e<=s){f9Error('結束日期與時間須晚於開始，請檢查欄位');return;}}
+          if (!await f9Guards("booking",bookingDraft)) return;
+          updateActiveTrip((t) => ({ ...t, bookings: bookingDraft.id ? (t.bookings || []).map(x=>x.id===bookingDraft.id?{...bookingDraft}:x) : [...(t.bookings || []), { ...bookingDraft, id: uid() }] }));
+          delete bookingDraft.id; bookingDraft.item = ""; bookingDraft.n32EndDate=""; bookingDraft.n32EndTime="";
           notify("已新增預約項目");
           break;
         }
@@ -9275,7 +9272,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
           const res = await compressImageFile(file);
           insertHtmlIntoRichEditor(
             sc,
-            `<div class="my-1.5"><img src="${res.dataUrl}" alt="${escapeHtml(file.name)}" class="max-h-56 rounded-xl border border-slate-300" /></div><div><br></div>`
+            `<div class="my-2"><img src="${res.dataUrl}" alt="${escapeHtml(file.name)}" class="max-h-56 rounded-xl border border-slate-300" /></div><div><br></div>`
           );
           notify(`已將圖片「${file.name}」嵌入筆記`);
         } else {
@@ -9288,7 +9285,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
           if (dataUrl) {
             insertHtmlIntoRichEditor(
               sc,
-              `<a href="${dataUrl}" download="${escapeHtml(file.name)}" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border border-slate-300 bg-slate-100 text-xs font-bold">📎 ${escapeHtml(file.name)} (${formatBytes(file.size)})</a>&nbsp;`
+              `<a href="${dataUrl}" download="${escapeHtml(file.name)}" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-slate-300 bg-slate-100 text-xs font-bold">📎 ${escapeHtml(file.name)} (${formatBytes(file.size)})</a>&nbsp;`
             );
             notify(`已將檔案「${file.name}」嵌入筆記`);
           }
@@ -9421,8 +9418,8 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
     });
 
 
-    // F9 · trip-planner-v31-morandi. In-memory undo only; no persisted tombstones.
-    const F9_VERSION = "trip-planner-v31-morandi";
+    // F9 · trip-planner-v32-fixes. In-memory undo only; no persisted tombstones.
+    const F9_VERSION = "trip-planner-v32-fixes";
     let f9Undo = null, f9UndoTimer = null, f9Deleting = false, f9Restoring = false;
     let f9Origin = null, f9Errors = [], f9DialogOpen = false;
     const f9Clone = value => structuredClone(value);
@@ -9486,7 +9483,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
       if (kind === "flight" && flightOrderWarning(draft)) { f9Error(flightOrderWarning(draft)); return false; }
       if (f9DialogOpen) return false;
       const trip = getActiveTrip(), signature = JSON.stringify(draft), tripId = trip.id;
-      const originals = kind === 'flight' ? trip.flights : kind === 'hotel' ? trip.hotels : [];
+      const originals = kind === 'flight' ? trip.flights : kind === 'hotel' ? trip.hotels : kind==='transit'?trip.transport:trip.bookings;
       if (draft.id && !(originals || []).some(x => x.id === draft.id)) { f9Error('請回原行程編輯，或取消編輯後新增'); return false; }
       if (f9Outside(kind, draft, trip)) {
         const range = f9Range(trip);
@@ -9494,10 +9491,10 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
       }
       if (kind === "flight" && flightOrderWarning(draft)) { f9Error(flightOrderWarning(draft)); return false; }
       if (getActiveTrip()?.id !== tripId || signature !== JSON.stringify(draft)) return false;
-      const list = kind === 'flight' ? trip.flights : kind === 'hotel' ? trip.hotels : [];
+      const list = kind === 'flight' ? trip.flights : kind === 'hotel' ? trip.hotels : kind==='transit'?trip.transport:trip.bookings;
       const duplicate = (list || []).some(other => other.id !== draft.id && (kind === 'flight'
         ? String(other.flightNo || "").trim().toUpperCase() === String(draft.flightNo || "").trim().toUpperCase() && other.depDate === draft.depDate
-        : String(other.name || '').trim().toLowerCase() === String(draft.name || '').trim().toLowerCase() && other.checkIn === draft.checkIn));
+        : String(kind==='hotel'?other.name:other.passName||other.item||'').trim().toLowerCase() === String(kind==='hotel'?draft.name:draft.passName||draft.item||'').trim().toLowerCase() && (kind==='hotel'?other.checkIn:other.startDate) === (kind==='hotel'?draft.checkIn:draft.startDate)));
       if (duplicate && !await f9Confirm('已有一筆相同資料，確定再新增？')) return false;
       if (kind === "flight" && flightOrderWarning(draft)) { f9Error(flightOrderWarning(draft)); return false; }
       return getActiveTrip()?.id === tripId && signature === JSON.stringify(draft);
@@ -9554,11 +9551,11 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
         bar.innerHTML = '已刪除（8 秒內可復原） <button type="button" style="color:#dc2626;font-weight:800">復原</button>'; bar.querySelector('button').onclick = f9Restore; document.body.append(bar);
       }
     }
-        function n2CompanionsHtml(trip,tokens) { return `<section data-n2-companions class="p-3 rounded-xl border space-y-2"><h3 class="font-extrabold">👥 旅伴管理</h3>            <div class="flex flex-wrap items-center gap-1.5">
+        function n2CompanionsHtml(trip,tokens) { return `<section data-n2-companions class="p-3 rounded-xl border space-y-2"><h3 class="font-extrabold">👥 旅伴管理</h3>            <div class="flex flex-wrap items-center gap-2">
               ${(trip.companions || ["我"])
                 .map(
                   (c) => `
-                <span class="px-2.5 py-1 rounded-full border font-bold inline-flex items-center gap-1.5" style="background:${tokens.softBg};border-color:${tokens.line}">
+                <span class="px-3 py-1 rounded-full border font-bold inline-flex items-center gap-2" style="background:${tokens.softBg};border-color:${tokens.line}">
                   <span>👤 ${escapeHtml(c)}</span>
                   ${
                     (trip.companions || []).length > 0
@@ -9570,9 +9567,9 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
                 )
                 .join("")}
               <div class="flex gap-1">
-                <input type="text" value="${escapeHtml(newCompanionName)}" data-bind="newCompanion" placeholder="新增旅伴..."
+                <input type="text" value="${escapeHtml(newCompanionName)}" data-bind="newCompanion" aria-label="旅伴名稱"
                   class="w-24 px-2 py-1 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
-                <button type="button" data-action="add-companion" class="px-2.5 py-1 rounded-xl font-bold text-white"
+                <button type="button" data-action="add-companion" class="px-3 py-1 rounded-xl font-bold text-white"
                   style="background:${tokens.primary}">＋</button>
               </div>
             </div>
@@ -9731,7 +9728,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
 
 
     /* N3 — local-file candidate; export/import preview, stable record metadata. */
-    const N3_VERSION = 'trip-planner-v31-morandi'; // confirmed cache/version label
+    const N3_VERSION = 'trip-planner-v32-fixes'; // confirmed cache/version label
     const N3_UNKNOWN = '1970-01-01T00:00:00.000Z';
     const n3Tech = new Set(['id','modifiedAt','exportMeta','n3Migration','sourceIds']);
     const n3View = new Set(['collapsedSections','activeTripId','compareTripId','activeSheetId','theme','bottomTabs','n3Settings','layout']);
@@ -10176,6 +10173,41 @@ function n31Rows(){document.querySelectorAll('.n27-tools,.n30-toolbar,.n29-updat
 function n31Fit(){requestAnimationFrame(()=>{document.querySelectorAll('button,summary,.n31-section-title').forEach(e=>{if(!e.checkVisibility({checkVisibilityCSS:true}))return;e.style.removeProperty('font-size');let size=parseFloat(getComputedStyle(e).fontSize);while(e.scrollWidth>e.clientWidth+1&&size>7){size-=.25;e.style.setProperty('font-size',size+'px','important');}});});}
 n28FitLabels=n31Fit;window.addEventListener("resize",n31Fit);
 new MutationObserver(()=>{n31Rows();n31WheelPaint();n31Skin();n31Contrast();n28FitLabels();n31Fit();}).observe(document.body,{childList:true,subtree:true});
+
+
+/* v32: view-only projections. Source arrays are never copied into saved Day items. */
+const N32_VERSION='trip-planner-v32-fixes';
+const n32E=escapeHtml,n32Fonts=new Map();let n32Timer,n32HelpFocus;
+function n32Notice(text){let p=document.getElementById('n32-notice');if(!p){p=document.createElement('div');p.id='n32-notice';p.className='n32-notice no-print';p.setAttribute('role','status');p.setAttribute('aria-live','polite');document.body.append(p)}p.textContent=text;clearTimeout(n32Timer);n32Timer=setTimeout(()=>p.remove(),3200)}
+function n32Stamp(d,t){if(typeof d!=='string'||typeof t!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(d)||!/^\d{2}:\d{2}$/.test(t))return null;const [y,m,day]=d.split('-').map(Number),[h,mi]=t.split(':').map(Number),v=Date.UTC(y,m-1,day,h,mi);return h<24&&mi<60&&new Date(v).toISOString().slice(0,10)===d?v/60000:null}
+function n32Date(v){return v===null?'':new Date(v*60000).toISOString().slice(0,10)}
+function n32Time(v){return v===null?'時間未提供':new Date(v*60000).toISOString().slice(11,16)}
+function n32Events(trip){const result=[],seen=new Set();const add=(kind,x,i,sd,st,ed,et,title,cat,dayId='',track='A')=>{const key=kind+':'+(x.id||'index-'+i)+(dayId?':'+dayId+':'+track:'');if(seen.has(key))return;seen.add(key);const start=n32Stamp(sd,st),end=n32Stamp(ed,et);result.push({key,kind,id:x.id||'',dayId,track,title:String(title||'未命名項目'),cat,start,end:end!==null&&start!==null&&end>start?end:null,date:sd||'',time:st||'',endDate:ed||'',endTime:et||''})};(trip.flights||[]).forEach((x,i)=>add('flights',x,i,x.depDate,x.depTime,x.arrDate,x.arrTime,[x.airline,x.flightNo,x.depAirport&&x.arrAirport?x.depAirport+' → '+x.arrAirport:''].filter(Boolean).join(' '),'flight'));(trip.hotels||[]).forEach((x,i)=>add('hotels',x,i,x.checkIn,x.checkInTime,x.checkOut,x.checkOutTime,x.name,'hotel'));(trip.transport||[]).forEach((x,i)=>add('transport',x,i,x.startDate,x.depTime,x.n32EndDate,x.n32EndTime,x.passName,'transit'));(trip.bookings||[]).forEach((x,i)=>add('bookings',x,i,x.startDate,x.timeSlot,x.n32EndDate,x.n32EndTime,x.item,'sight'));(trip.days||[]).forEach((d,i)=>{const day=addDaysToStr(trip.startDate,i);for(const track of ['A','B'])(d.tracks?.[track]?.items||[]).forEach((x,j)=>add('manual',x,j,day,x.time,x.n32EndDate,x.n32EndTime,x.title,x.cat||'sight',d.id,track))});return result.sort((a,b)=>(a.start??Infinity)-(b.start??Infinity)||a.key.localeCompare(b.key))}
+function n32OnDate(ev,day){const start=n32Stamp(day,'00:00');if(start===null)return [];return ev.filter(x=>x.start===null?x.date===day:x.end!==null?x.start<start+1440&&x.end>start:x.start>=start&&x.start<start+1440)}
+function n32Duration(minutes,cross=false){const d=Math.floor(minutes/1440),h=Math.floor(minutes%1440/60),m=minutes%60;return (cross&&!d?'跨日重疊 ':'重疊 ')+[d?d+' 天':'',h?h+' 小時':'',m?m+' 分':''].filter(Boolean).join(' ')}
+function n32Overlap(a,b){if(a.key===b.key||a.start===null||b.start===null||a.end===null||b.end===null)return '';const s=Math.max(a.start,b.start),e=Math.min(a.end,b.end);return e>s?n32Duration(e-s,n32Date(s)!==n32Date(e-1)):''}
+function n32Agenda(trip,day,events=n32Events(trip),mode='all'){const list=n32OnDate(events,day).filter(x=>mode!=='sources'||x.kind!=='manual');if(!list.length)return '<p class="n32-empty">這天尚未安排行程；可新增活動，或在航班／交通／住宿／票券填寫日期。</p>';const base=n32Stamp(day,'00:00');return '<div class="n32-agenda" data-n32-date="'+n32E(day)+'"><strong>'+n32E(day)+' · 00:00—24:00</strong>'+list.map(x=>{const s=x.start===null?0:Math.max(0,x.start-base),e=x.end===null?s:Math.min(1440,x.end-base),from=Math.min(24,Math.floor(s/60)+1),to=Math.max(from+1,Math.min(25,Math.ceil(e/60)+1));const overlaps=list.filter(y=>y.key>x.key).map(y=>{const text=n32Overlap(x,y);return text?'<div class="n32-overlap">'+n32E(text+' · '+y.title)+'</div>':''}).join('');return '<article class="n32-event" data-n32-event="'+n32E(x.key)+'"><button type="button" data-n32-trip="'+n32E(trip.id)+'" data-n32-edit="'+n32E(x.kind)+'" data-n32-id="'+n32E(x.id)+'" data-n32-day="'+n32E(x.dayId)+'" data-n32-track="'+n32E(x.track)+'"><strong>'+n32E(x.title)+'</strong><br><time>'+n32E(x.date+' '+(x.time||'時間未提供'))+(x.end!==null?' → '+n32E(n32Date(x.end)+' '+n32Time(x.end)):' · 未提供結束時間')+'</time><br><small>'+(x.kind==='manual'?'手動活動 '+x.track:'依原主題即時顯示；點選編輯原筆')+'</small></button>'+(x.end!==null?'<div class="n32-rail" aria-label="'+n32E(day+' 時間區塊 '+n32Time(Math.max(base,x.start))+' 至 '+(e===1440?'24:00':n32Time(Math.min(base+1440,x.end))))+'"><span class="n32-span" style="position:absolute;left:'+(s/1440*100)+'%;width:'+((e-s)/1440*100)+'%;height:100%"></span></div>':'')+overlaps+'</article>'}).join('')+'</div>'}
+const n32BaseStats=computeWholeTripStats;computeWholeTripStats=function(trip){const counts={};TL_CATEGORIES.forEach(c=>counts[c.key]=0);const all=n32Events(trip).filter(x=>x.kind!=='manual'||x.track==='A');for(const x of all)counts[x.cat in counts?x.cat:'sight']++;return {counts,totalActs:all.length}};
+function n32Ends(kind,draft){return '<div class="n32-ends"><label>結束日期（選填）<input type="date" data-n32-end="n32EndDate" data-n32-kind="'+kind+'" value="'+n32E(draft.n32EndDate||'')+'"></label><label>結束時間（選填）<input type="time" data-n32-end="n32EndTime" data-n32-kind="'+kind+'" value="'+n32E(draft.n32EndTime||'')+'"></label><p>未提供完整結束日期／時間：只顯示時間點，不推算跨日區塊或重疊。原日期區間不等於精確結束時間。</p></div>'}
+function n32Sorted(trip){const stamp=(x,d,t)=>n32Stamp(x[d],x[t])??Infinity;return {...trip,flights:[...(trip.flights||[])].sort((a,b)=>stamp(a,'depDate','depTime')-stamp(b,'depDate','depTime')),hotels:[...(trip.hotels||[])].sort((a,b)=>stamp(a,'checkIn','checkInTime')-stamp(b,'checkIn','checkInTime')),transport:[...(trip.transport||[])].sort((a,b)=>stamp(a,'startDate','depTime')-stamp(b,'startDate','depTime')),bookings:[...(trip.bookings||[])].sort((a,b)=>stamp(a,'startDate','timeSlot')-stamp(b,'startDate','timeSlot'))}}
+const n32BaseSection=renderSectionBodyHtml;renderSectionBodyHtml=function(sec,trip,t,a,w){const sorted=n32Sorted(trip),events=n32Events(trip);if(sec==='wholeTrip'){const stats=computeWholeTripStats(trip);return '<div class="n32-summary"><strong>'+trip.daysCount+' 天 · '+stats.totalActs+' 個活動</strong><span>跨日原筆僅計一次；平行備案不併入主線活動數。</span></div><div class="n32-summary">'+TL_CATEGORIES.map(c=>n32E(c.label)+' '+(stats.counts[c.key]||0)).join(' · ')+'</div>'+(trip.days||[]).map((d,i)=>'<section><div class="n32-summary"><strong>Day '+(i+1)+'</strong><input data-bind="dayCityTheme" data-day-id="'+n32E(d.id)+'" value="'+n32E(d.cityTheme||'')+'" aria-label="Day '+(i+1)+' 路線標題" placeholder="輸入當天路線標題"></div>'+n32Agenda(trip,addDaysToStr(trip.startDate,i),events.filter(x=>x.kind!=='manual'||x.track==='A'))+'</section>').join('')+(!trip.startDate?'<p class="n32-empty">先設定旅程出發日期，即可對應 Day；來源未填日期的項目不會被猜配日期。</p>':'')+events.filter(x=>!x.date).map(x=>'<p class="n32-empty">'+n32E(x.title)+' · 尚未提供日期</p>').join('')}
+const html=n32BaseSection(sec,sorted,t,a,computeWholeTripStats(trip));const box=document.createElement('template');box.innerHTML=html;if(sec==='days'){(trip.days||[]).forEach((d,i)=>{const card=box.content.querySelector('#day-card-'+CSS.escape(d.id));if(card){const p=document.createElement('div');p.innerHTML=n32Agenda(trip,addDaysToStr(trip.startDate,i),events.filter(x=>x.kind!=='manual'||x.dayId===d.id&&(x.track==='A'||d.parallelMode)));card.insertBefore(p,card.children[1]||null)}})}if(sec==='transport'||sec==='bookings'){const kind=sec==='transport'?'transit':'booking',draft=sec==='transport'?transitDraft:bookingDraft,add=box.content.querySelector('[data-action="add-'+kind+'"]');if(add){add.insertAdjacentHTML('beforebegin',n32Ends(kind,draft));if(draft.id){add.textContent='儲存修改';add.insertAdjacentHTML('afterend','<button type="button" data-n32-cancel="'+kind+'">取消編輯</button>')}}for(const del of box.content.querySelectorAll('[data-action="del-'+kind+'"]')){const id=del.dataset[sec==='transport'?'transitId':'bookingId'],x=sorted[sec].find(x=>x.id===id),b=document.createElement('button');b.type='button';b.dataset.n32Edit=sec;b.dataset.n32Id=id;b.textContent='編輯';del.before(b);const p=document.createElement('small');p.textContent=x?.n32EndDate&&x?.n32EndTime?'結束 '+x.n32EndDate+' '+x.n32EndTime:'未提供結束時間';del.parentElement.insertBefore(p,b)}}const lists={flights:'flights',hotels:'hotels',transport:'transport',bookings:'bookings',shopping:'shopping',checklist:'checklist',expenses:'expenses'};if(lists[sec]&&!(trip[lists[sec]]||[]).length){const p=document.createElement('p');p.className='n32-empty';p.textContent='目前還沒有資料；可使用上方欄位新增第一筆。';box.content.append(p)}return box.innerHTML};
+/* New optional endpoints survive JSON export/import as scalar source properties. */
+document.addEventListener('input',e=>{const el=e.target;if(el.matches('[data-n32-end]')){const draft=el.dataset.n32Kind==='transit'?transitDraft:bookingDraft;draft[el.dataset.n32End]=el.value}},true);document.addEventListener('change',e=>{const el=e.target;if(el.matches('[data-n32-end]')){const draft=el.dataset.n32Kind==='transit'?transitDraft:bookingDraft;draft[el.dataset.n32End]=el.value}},true);
+function n32ButtonSkin(){document.querySelectorAll('#root button').forEach(b=>{const act=b.dataset.action||'',primary=/^(add-|save-|confirm-|apply-)/.test(act)||b.hasAttribute('data-n3-apply'),bg=primary?(appState.theme?.mode==='custom'?getThemeTokens(appState.theme,systemDark).primary:'#435b50'):'var(--n31-card)',fg=primary?(appState.theme?.mode==='custom'?n31Ink(bg):'#ffffff'):'var(--n31-ink)';b.dataset.n32Tier=primary?'primary':'secondary';for(const [k,v]of [['background',bg],['color',fg],['border','1px solid var(--n31-line)'],['font-weight',primary?'800':'600']])b.style.setProperty(k,v,'important');const label=b.textContent.trim(),icon=/^[＋+－−×✕✖-]$/.test(label);b.toggleAttribute('data-n32-icon',icon);if(icon&&!b.getAttribute('aria-label'))b.setAttribute('aria-label',({'add-companion':'新增旅伴','del-companion':'刪除旅伴','close-time-modal':'關閉時間選擇器','del-transit':'刪除交通','del-booking':'刪除票券','del-hotel':'刪除住宿'})[act]||b.title||(/del|remove/.test(act)?'刪除項目':/close|cancel/.test(act)?'關閉':'新增項目'))})}
+function n32Rich(row,context='text'){row.dataset.n32Context=context;for(const el of row.children){if(!el.matches('button,label'))continue;const a=el.dataset.action||'',cmd=el.dataset.cmd||'',pop=el.dataset.type||'',group=/table/i.test(a+' '+pop)?'table':/open-link|upload|sketch|checklist/.test(a)||el.tagName==='LABEL'?'insert':/justify|indent|outdent|insertUnorderedList|insertOrderedList|formatBlock/.test(cmd)||a==='rich-jump'?'paragraph':'text';el.dataset.n32Group=group;el.hidden=!/rich-undo|rich-redo/.test(a)&&group!==context;el.style.setProperty('flex','0 0 auto','important');el.style.setProperty('width','auto','important');el.style.setProperty('min-width','44px','important')}const bar=row.previousElementSibling;if(bar?.classList.contains('n32-context'))bar.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.n32ContextChoice===context)))}
+function n32FontStatus(){for(const span of document.querySelectorAll('[data-n30-preview]')){const id=span.dataset.n30Preview;span.style.fontFamily=N29_FONTS.find(f=>f[0]===(id===n29Layout(appState.layout).font?id:'system'))[2];let p=span.parentElement.querySelector('[data-n32-font-status]');if(!p){p=document.createElement('span');p.className='n32-font-status';p.dataset.n32FontStatus=id;p.setAttribute('role','status');span.after(p)}const msg=id==='system'?'系統字體 · 無需下載':n32Fonts.get(id)||'尚未下載／尚未確認快取';if(p.textContent!==msg)p.textContent=msg}}
+n30LoadFont=async function(id){if(!N30_FONT_FILES[id]){n32FontStatus();return true}n32Fonts.set(id,'下載／載入中…');n32FontStatus();try{const loaded=await document.fonts.load('16px n30-'+id,'旅程');if(!loaded.length)throw Error('沒有載入字體');let cached=false;try{const url=new URL(N30_FONT_FILES[id][0],document.baseURI).href;cached=!!await caches.match(url);if(!cached){const r=await fetch(url);if(r.ok){const c=await caches.open(N32_VERSION);await c.put(url,r);cached=!!await caches.match(url)}}}catch(_){}n32Fonts.set(id,cached?'已載入 · 已確認快取':'已載入 · 尚未確認離線快取');n32FontStatus();return true}catch(err){n32Fonts.set(id,'下載／載入失敗 · 使用預設字體');n32FontStatus();n32Notice('字體載入失敗，將使用預設字體。');return false}};
+const n32OldNotify=notify;notify=function(message){if(/^(無變更|已|成功|合併完成|完整還原完成|[↩↪])/.test(String(message))){f9Errors=[];f9Mount();n32Notice(message)}else{n32OldNotify(message)}};
+const n32Persist=persistWorkspace;persistWorkspace=function(state,empty=false){const pending=n32Persist(state,empty);if(!empty&&!isBooting){const revision=saveRevision;pending.then(ok=>{if(ok&&revision===saveRevision)n32Notice(/^del-/.test(f9Origin?.action||'')?'已刪除並儲存':'已儲存變更')})}return pending};
+function n32Mount(){const top=document.querySelector('[data-action="add-trip"]')?.parentElement;if(top){top.classList.add("n32-topbar");for(const [action,text]of [["toggle-hub","總覽"],["add-trip","＋"],["ask-clear-trip","清空"],["open-export","備份"],["open-print","列印"]]){const b=top.querySelector('[data-action="'+action+'"]');if(b){b.title=b.title||b.textContent.trim();b.setAttribute("aria-label",b.title);b.textContent=text}}const sum=top.querySelector(".n29-layout>summary");if(sum){sum.title="版面配置";sum.textContent="版面"}const storage=top.querySelector("[data-storage-info], [data-action=\"open-storage\"]");if(storage){storage.title=storage.textContent;storage.textContent="💽"}}document.querySelectorAll('[data-bind="newCompanion"]').forEach(x=>{x.removeAttribute('placeholder');x.setAttribute('aria-label','旅伴名稱')});document.querySelectorAll('[data-n27-link],[data-n27-shop-link]').forEach(x=>x.remove());document.querySelectorAll('[data-action="sync-flight-timeline"]').forEach(b=>{b.removeAttribute('data-action');b.dataset.n32ViewDay=b.dataset.flightId;b.textContent='查看時間軸'});document.querySelectorAll('#root .n31-rich-actions').forEach(row=>{if(!row.previousElementSibling?.classList.contains('n32-context')){const bar=document.createElement('div');bar.className='n32-context no-print';bar.setAttribute('role','toolbar');bar.setAttribute('aria-label','文字工具情境');for(const [id,name]of [['text','文字'],['paragraph','段落'],['insert','插入'],['table','表格']]){const b=document.createElement('button');b.type='button';b.dataset.n32ContextChoice=id;b.textContent=name;bar.append(b)}row.before(bar)}n32Rich(row,row.dataset.n32Context||'text')});for(const bind of ['transitName','bookingItem','hotelName','shopName','checkText','expTitle'])document.querySelectorAll('[data-bind="'+bind+'"]').forEach(input=>{const row=input.parentElement;if(row&&row.querySelectorAll('input,select,button').length>1&&!row.matches('header')){row.classList.add('n32-form-grid');input.classList.add('n32-title-row')}});document.querySelectorAll('.n27-info>summary').forEach(s=>{s.setAttribute('aria-expanded','false');s.setAttribute('aria-haspopup','dialog')});const fn=document.querySelector('[data-bind="flightNo"]');if(fn){const field=fn.parentElement,row=field.parentElement;field.classList.add('n32-title-row');row.classList.add('n32-form-grid');row.prepend(field)}for(const [action,text]of [['open-weather','天氣'],['open-map','地圖'],['open-gcal','行事曆'],['export-ics','匯出ICS'],['add-sheet','＋表'],['export-sheet-csv','匯出']])document.querySelectorAll('[data-action="'+action+'"]').forEach(b=>{b.title=b.title||b.textContent.trim();b.setAttribute('aria-label',b.title);b.textContent=text});document.querySelectorAll('[data-action="switch-sheet"]').forEach((b,i)=>{b.title=b.title||b.textContent.trim();b.setAttribute('aria-label','切換紀錄表：'+b.title);b.textContent='表 '+(i+1)});n32FontStatus();n32ButtonSkin();n32NormalizeInline()}
+function n32NormalizeInline(){const scale=[0,4,8,12,16,20,24,28,32,40,48,64,80,96];for(const el of document.querySelectorAll('#root [style]')){if(el.closest('[contenteditable],.rich-note-editor,.n30-output'))continue;for(const prop of ['padding','paddingTop','paddingRight','paddingBottom','paddingLeft','margin','marginTop','marginRight','marginBottom','marginLeft','gap','rowGap','columnGap']){const value=el.style[prop];if(!value||!/^-?[\d.]+px(?:\s+-?[\d.]+px)*$/.test(value))continue;el.style[prop]=value.replace(/(-?[\d.]+)px/g,(_,s)=>{const n=Number(s),a=Math.abs(n);return (Math.sign(n)*scale.reduce((v,x)=>Math.abs(x-a)<Math.abs(v-a)?x:v,0))+'px'})}}}
+const n32OldRows=n31Rows;n31Rows=function(){n32OldRows();document.querySelectorAll('.n31-rich-actions').forEach(row=>n32Rich(row,row.dataset.n32Context||'text'))};n31Fit=function(){};n28FitLabels=n31Fit;const n32OldContrast=n31Contrast;n31Contrast=function(){n32OldContrast();n32ButtonSkin()};const n32OldRender=renderApp;renderApp=function(){n32OldRender();n32Mount()};
+function n32Help(summary){const old=document.getElementById('n32-help');if(old){old.close();old.remove();if(n32HelpFocus===summary){summary.setAttribute('aria-expanded','false');return}}n32HelpFocus=summary;summary.setAttribute('aria-expanded','true');const d=document.createElement('dialog');d.id='n32-help';const h=document.createElement('div'),title=document.createElement('strong'),close=document.createElement('button');title.textContent=summary.getAttribute('aria-label')||summary.title||'操作說明';close.type='button';close.textContent='關閉 ×';close.style.float='right';h.append(title,close);d.append(h);for(const child of summary.parentElement.children)if(child!==summary)d.append(child.cloneNode(true));document.body.append(d);const done=()=>{d.close();d.remove();summary.setAttribute('aria-expanded','false');if(summary.isConnected)summary.focus()};close.onclick=done;d.addEventListener('cancel',e=>{e.preventDefault();done()});d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)done()}});d.showModal();close.focus()}
+function n32Edit(kind,id,dayId='',track='A',tripId=''){if(tripId&&tripId!==appState.activeTripId&&appState.trips.some(t=>t.id===tripId))commitState({...appState,activeTripId:tripId},true);showHub=false;const t=getActiveTrip();if(kind==='manual'){activePage='days';renderApp();const button=[...document.querySelectorAll('[data-action="edit-tl-time"]')].find(b=>b.dataset.itemId===id&&b.dataset.dayId===dayId&&b.dataset.track===track);button?.scrollIntoView({block:'center'});button?.click();return}const item=(t[kind]||[]).find(x=>x.id===id);if(!item){n32Notice('原筆已不存在，畫面已更新');renderApp();return}flushActiveRichEditors();if(kind==='flights')flightDraft=structuredClone(item);if(kind==='hotels')hotelDraft=structuredClone(item);if(kind==='transport')transitDraft=structuredClone(item);if(kind==='bookings')bookingDraft=structuredClone(item);activePage='overview';if(t.collapsedSections?.[kind])t.collapsedSections[kind]=false;renderApp();requestAnimationFrame(()=>document.getElementById('sec-'+kind)?.scrollIntoView({block:'start'}))}
+document.addEventListener('click',async e=>{const target=e.target.closest('button,summary');if(!target)return;if(target.matches('.n27-info>summary')){e.preventDefault();e.stopImmediatePropagation();n32Help(target);return}if(target.hasAttribute('data-n32-context-choice')){e.preventDefault();e.stopImmediatePropagation();n32Rich(target.parentElement.nextElementSibling,target.dataset.n32ContextChoice);return}if(target.hasAttribute('data-n32-edit')){e.preventDefault();e.stopImmediatePropagation();n32Edit(target.dataset.n32Edit,target.dataset.n32Id,target.dataset.n32Day,target.dataset.n32Track,target.dataset.n32Trip);return}if(target.hasAttribute('data-n32-cancel')){e.preventDefault();e.stopImmediatePropagation();if(target.dataset.n32Cancel==='transit')transitDraft={passName:'',startDate:'',endDate:'',depTime:'09:00',route:'',n32EndDate:'',n32EndTime:''};else bookingDraft={item:'',startDate:'',endDate:'',timeSlot:'10:00',status:'已預約',n32EndDate:'',n32EndTime:''};renderApp();return}if(target.hasAttribute('data-n32-view-day')){e.preventDefault();e.stopImmediatePropagation();activePage='days';renderApp();document.getElementById('sec-days')?.scrollIntoView({block:'start'});return}const action=target.dataset.action;if(action==='open-popup-print'){e.preventDefault();e.stopImmediatePropagation();n32Notice('正在準備列印視窗…');let popup=null;try{popup=window.open('','_blank')}catch(_){}if(!popup){n32Notice('列印視窗被瀏覽器阻擋；請允許彈出視窗後再試，或使用瀏覽器列印。');return}try{const trip=getActiveTrip(),out='<style>'+document.getElementById('app-css').textContent+n30OutputCSS()+n31PopupCSS()+'</style><main class="n30-output">'+buildFullFiveTabsPrintHtml(trip,computeTripAnalytics(trip),computeWholeTripStats(trip),printSectionsConfig)+'</main>';popup.document.open();popup.document.write('<!doctype html><html lang="zh-Hant"><head><meta charset="UTF-8"><title>旅程列印</title></head><body><button id="print-now" type="button">列印／儲存PDF</button>'+out+'</body></html>');popup.document.close();popup.document.getElementById('print-now').onclick=()=>{popup.focus();popup.print()};n32Notice('已開啟列印視窗，請在新視窗按「列印／儲存PDF」。')}catch(err){n32Notice('列印視窗準備失敗，請重試。')}return}},true);
+document.addEventListener('selectionchange',()=>{const node=getSelection()?.anchorNode,cell=(node?.nodeType===1?node:node?.parentElement)?.closest('td,th');if(!cell)return;const box=cell.closest('[contenteditable]')?.parentElement,row=box?.querySelector('.n31-rich-actions');if(row&&row.dataset.n32Context!=='table')n32Rich(row,'table')});
+const n32BasePrint=buildFullFiveTabsPrintHtml;buildFullFiveTabsPrintHtml=function(trip,a,w,cfg){const ev=n32Events(trip),sorted=n32Sorted(trip),view={...sorted,days:(sorted.days||[]).map((d,i)=>({...d,tracks:{...d.tracks,A:{...d.tracks?.A,items:[...(d.tracks?.A?.items||[]),...n32OnDate(ev,addDaysToStr(trip.startDate,i)).filter(x=>x.kind!=='manual').map(x=>({id:'view:'+x.key,time:x.date===addDaysToStr(trip.startDate,i)?x.time:'00:00',title:x.title,cat:x.cat,note:'原主題衍生，未另存活動'}))]}}}))},html=n32BasePrint(view,a,computeWholeTripStats(trip),cfg);return html+(cfg?.overview===false&&cfg?.days===false?'':'<section class="n32-output-agenda"><h2>即時同步日程（原筆跨日只計一次）</h2><p>'+computeWholeTripStats(trip).totalActs+' 個活動</p>'+(trip.days||[]).map((d,i)=>'<h3>Day '+(i+1)+'</h3>'+n32Agenda(trip,addDaysToStr(trip.startDate,i),ev.filter(x=>x.kind!=='manual'||x.track==='A'))).join('')+'</section>')};
 
     window.addEventListener("load", async () => {
       if (window.matchMedia) {
