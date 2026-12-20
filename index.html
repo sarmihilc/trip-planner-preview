@@ -1780,7 +1780,77 @@ html body .r2-topic-row{display:flex!important;flex-wrap:wrap!important;gap:8px!
 html body .r2-card-actions{display:flex!important;flex-wrap:nowrap!important;gap:6px!important;align-items:center!important;flex:0 0 auto!important;max-width:100%;margin-left:auto}
 html body .r2-card-actions>button{flex:0 0 66px!important;min-width:66px!important;width:66px!important;max-width:66px!important;height:36px!important;min-height:36px!important;box-sizing:border-box;white-space:nowrap!important;padding:4px!important;font-size:11px!important;border:1px solid var(--n31-line,#9ba99e)!important;border-radius:8px!important;line-height:normal!important;margin:0!important;display:flex;justify-content:center;align-items:center}
 .r2-hotel-notes{flex:1 0 100%;font-size:11px;line-height:1.6;border-top:1px dotted var(--n31-line);padding-top:6px;color:inherit;overflow-wrap:anywhere}.r2-type-caption{font-size:11px;margin-bottom:4px;color:inherit}.r2-topic-row span{overflow-wrap:anywhere}.r2-topic-row .font-mono{white-space:normal}
-</style></head>
+</style><style id="redo3-shopping-art">
+
+/* redo3: shopping-only visual tokens. Spacing 4/8/12/16/24/32/40px; radii 4/8/12px. */
+#sec-shopping{--r3-xs:4px;--r3-sm:8px;--r3-md:12px;--r3-lg:16px;--r3-xl:24px;--r3-2xl:32px;--r3-control:40px;--r3-r1:4px;--r3-r2:8px;--r3-r3:12px}
+#sec-shopping h3,#sec-shopping h4{border:0!important;border-radius:0!important}
+#sec-shopping .n32-shop{display:flex!important;flex-wrap:wrap!important;gap:var(--r3-sm)!important;max-width:100%;min-width:0;padding:0;box-sizing:border-box}
+#sec-shopping .n32-shop *,#sec-shopping .n32-shop *::before,#sec-shopping .n32-shop *::after{box-sizing:border-box;min-width:0}
+#sec-shopping .n32-shop>div,#sec-shopping .n32-shop>details,#sec-shopping .n32-shop>p{flex:0 0 100%!important;width:100%!important;max-width:100%!important}
+#sec-shopping .n32-shop [data-n26-name]{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:var(--r3-sm)!important}
+@media(max-width:599.99px){#sec-shopping .n32-shop [data-n26-name]>label:first-child{order:2}#sec-shopping .n32-shop [data-n26-name]>label:last-child{order:1}}
+
+#sec-shopping .n32-shop [data-n26-name]>label{width:100%!important;max-width:none!important}
+#sec-shopping .n32-shop [data-n3-score-price]{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:var(--r3-sm)!important;align-items:start!important}
+#sec-shopping .n32-shop [data-n25-price],#sec-shopping .n32-shop [data-n25-price]>div{display:contents!important}
+#sec-shopping .n32-shop label:has(>[data-n1-field]:not([type=checkbox])){display:flex!important;flex-direction:column;gap:var(--r3-xs);margin:0!important;line-height:1.5;white-space:normal}
+#sec-shopping .n32-shop input:not([type=checkbox]):not([type=file]),#sec-shopping .n32-shop select{height:var(--r3-control)!important;min-height:var(--r3-control)!important;width:100%!important;max-width:100%!important;padding:var(--r3-sm)!important;line-height:1.5;border:1px solid var(--n31-line)!important;border-radius:var(--r3-r1)!important;background:var(--n31-card)!important;color:var(--n31-ink)!important;font:inherit}
+#sec-shopping .n32-shop textarea{width:100%!important;min-height:80px;padding:var(--r3-sm)!important;border:1px solid var(--n31-line)!important;border-radius:var(--r3-r1)!important;color:var(--n31-ink);background:var(--n31-card);resize:vertical;overflow-wrap:anywhere}
+#sec-shopping .n32-shop button,#sec-shopping .n32-shop [role=button],#sec-shopping .n32-shop summary,#sec-shopping .n32-shop a{border:1px solid var(--n31-line)!important;border-radius:var(--r3-r2)!important;padding:var(--r3-xs) var(--r3-sm)!important;display:inline-flex;align-items:center;justify-content:center;text-align:center;line-height:1.5;vertical-align:middle;max-width:100%;overflow-wrap:anywhere;text-decoration:none;min-height:var(--r3-control)}
+#sec-shopping .n32-shop button{background:var(--n31-soft)!important;color:var(--n31-ink)!important;white-space:nowrap}
+#sec-shopping .n32-shop .n31-plus{color:#1d5b35!important}
+#sec-shopping .n32-shop .n31-minus{color:#a72f35!important}
+#sec-shopping .n32-shop [data-n1-action=save]{background:var(--n31-primary)!important;color:var(--n31-ink)!important;border-color:var(--n31-primary)!important;font-weight:700!important}
+#sec-shopping .n32-shop .n27-tools,#sec-shopping .n32-save-row,#sec-shopping .n32-shop .n27-inline-buttons{display:grid!important;grid-auto-flow:initial!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:var(--r3-sm)!important;width:100%!important;overflow:visible!important}
+#sec-shopping .n32-shop .n27-tools{grid-template-columns:repeat(4,minmax(0,1fr)) var(--r3-2xl)!important}
+#sec-shopping .n32-shop .n27-tools>button,#sec-shopping .n32-save-row>button,#sec-shopping .n32-shop .n27-inline-buttons>button{width:100%!important;min-width:0!important;max-width:none!important;justify-self:stretch!important;height:var(--r3-control)!important;min-height:var(--r3-control)!important;padding:var(--r3-xs)!important;font-size:12px!important;letter-spacing:0!important}
+#sec-shopping .n32-shop .n27-record>img{border-radius:var(--r3-r2)}
+#sec-shopping .n32-shop .n32-note-content>p{line-height:1.55}
+#sec-shopping .n32-shop .n27-record{border:1px solid var(--n31-line)!important;border-radius:var(--r3-r3)!important;padding:var(--r3-md)!important;background:var(--n31-card);display:flex;flex-direction:column;gap:var(--r3-sm);overflow-wrap:anywhere}
+#sec-shopping .n32-shop .n27-record>:not([hidden]){margin:0!important;max-width:100%}
+#sec-shopping .n32-shop .n27-record>label{display:flex;align-items:start;gap:var(--r3-xs);flex-wrap:wrap}
+#sec-shopping .n32-shop .n27-record>label>span{flex:1 1 0;overflow-wrap:anywhere}
+#sec-shopping .n32-shop .n27-record>.n27-inline-buttons{margin-top:auto!important}
+#sec-shopping .n32-shop details{border:0!important;border-radius:var(--r3-r2)!important;max-width:100%}
+#sec-shopping .n32-shop details>div,#sec-shopping .n32-shop details>p{margin-top:var(--r3-sm)!important}
+#sec-shopping .n32-shop details summary{cursor:pointer;list-style:none;background:var(--n31-soft);color:var(--n31-ink);gap:var(--r3-xs)}
+#sec-shopping .n32-shop details summary::before{content:'▸'}
+#sec-shopping .n32-shop details[open]>summary::before{content:'▾'}
+#sec-shopping .n32-shop details>summary[hidden]{display:none!important}
+#sec-shopping .n32-shop .n27-reorder{gap:var(--r3-xs)}
+#sec-shopping .n32-shop .n27-grip{width:var(--r3-control);height:var(--r3-control);touch-action:none}
+#sec-shopping .n32-shop .n32-card-score{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--r3-sm)}
+#sec-shopping .n32-shop .n32-card-score>span{display:flex;flex-direction:column;gap:var(--r3-xs);padding:var(--r3-xs);border:1px solid var(--n31-line);border-radius:var(--r3-r1);overflow-wrap:anywhere}
+#sec-shopping .n32-shop .n32-card-score small{font-size:inherit;opacity:.8}
+#sec-shopping .n32-shop .n32-note-content{display:flex;flex-direction:column;gap:var(--r3-sm);overflow-wrap:anywhere}
+#sec-shopping .n32-shop .n32-note-content a{align-self:flex-start}
+#sec-shopping .n32-empty{margin:0;padding:var(--r3-lg);background:var(--n31-soft);border-radius:var(--r3-r3);color:var(--n31-ink)}
+#sec-shopping .n32-shop .n26-media-row{gap:var(--r3-sm);flex-wrap:wrap}
+#sec-shopping .n32-shop .n26-upload{flex:1 1 100%}
+#sec-shopping .n32-shop .n26-upload>label{margin:0;gap:var(--r3-xs);flex-wrap:wrap}
+#sec-shopping .n32-shop .n26-upload label:has(select){display:grid;grid-template-columns:minmax(0,1fr);width:100%}
+#sec-shopping .n32-shop :focus-visible{outline:2px solid var(--n31-primary);outline-offset:2px}
+@media(min-width:600px){#sec-shopping .n32-shop{padding-inline-end:4em!important}}
+#sec-shopping .n32-shop .n27-tools>details{order:5;margin:0!important;align-self:start}
+#sec-shopping .n32-shop .n27-tools>details>summary{width:var(--r3-2xl);height:var(--r3-control);padding:0!important}
+#sec-shopping .n32-shop .n27-tools>details>summary::before{content:none}
+#sec-shopping .n32-shop .n27-tools>details>p{position:relative;z-index:2;width:240px;max-width:calc(100vw - 48px);background:var(--n31-card);padding:var(--r3-sm);border:1px solid var(--n31-line);border-radius:var(--r3-r2);transform:translateX(calc(-100% + 32px))}
+#sec-shopping .n32-shop .n27-record>label{border:0!important;border-radius:0!important;padding:0!important}
+#sec-shopping .n32-shop [data-n1-action=save].n31-plus{color:#1d5b35!important}
+#sec-shopping .n32-shop label:has(>[data-n1-field=estimatedCustomCurrency]){grid-column:1/-1}
+@media(min-width:600px){
+#sec-shopping .n32-shop{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;align-items:start}
+#sec-shopping .n32-shop [data-n26-name],#sec-shopping .n32-shop [data-n3-score-price]{display:contents!important}
+#sec-shopping .n32-shop>div:not([data-n26-name]):not([data-n3-score-price]),#sec-shopping .n32-shop>details,#sec-shopping .n32-shop>p{grid-column:1/-1}
+}
+#sec-shopping .n32-shop .n27-record>label,#sec-shopping .n32-shop .n27-record>label>span,#sec-shopping .n32-shop .n32-note-content a{white-space:normal!important;word-break:break-word;overflow-wrap:anywhere}
+#sec-shopping .drag-handle,#sec-shopping button[data-action="toggle-collapse"]{border-radius:var(--r3-r2)!important}
+#sec-shopping .n32-shop .n26-media-row>label{border-radius:var(--r3-r1)!important}
+#sec-shopping .n32-shop [data-n26-notes]>summary{color:#1d5b35!important}
+#sec-shopping .n32-shop [data-n26-notes]>div{gap:var(--r3-sm)!important;padding-top:var(--r3-sm)!important}
+</style>
+</head>
 <body>
   <div id="root"></div>
 
@@ -9409,8 +9479,8 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
     });
 
 
-    // F9 · trip-planner-v32-redo2. In-memory undo only; no persisted tombstones.
-    const F9_VERSION = "trip-planner-v32-redo2";
+    // F9 · trip-planner-v32-redo4. In-memory undo only; no persisted tombstones.
+    const F9_VERSION = "trip-planner-v32-redo4";
     let f9Undo = null, f9UndoTimer = null, f9Deleting = false, f9Restoring = false;
     let f9Origin = null, f9Errors = [], f9DialogOpen = false;
     const f9Clone = value => structuredClone(value);
@@ -9719,7 +9789,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
 
 
     /* N3 — local-file candidate; export/import preview, stable record metadata. */
-    const N3_VERSION = 'trip-planner-v32-redo2'; // confirmed cache/version label
+    const N3_VERSION = 'trip-planner-v32-redo4'; // confirmed cache/version label
     const N3_UNKNOWN = '1970-01-01T00:00:00.000Z';
     const n3Tech = new Set(['id','modifiedAt','exportMeta','n3Migration','sourceIds']);
     const n3View = new Set(['collapsedSections','activeTripId','compareTripId','activeSheetId','theme','bottomTabs','n3Settings','layout']);
@@ -10085,7 +10155,7 @@ function n27Mount(){
  document.querySelectorAll('[data-n1-action="save"],button[data-action^="add-"],button[data-action^="save-"],button[data-action*="refresh"]').forEach(b=>{b.classList.add('n27-primary');b.dataset.n27Primary='';});
  document.querySelectorAll('.n27-record').forEach(el=>{const buttons=[...el.children].filter(c=>c.matches('button'));if(buttons.length>1){const group=document.createElement('div');group.className='n27-inline-buttons';el.append(group);buttons.forEach(b=>group.append(b));}});
  document.querySelectorAll('[data-kind="rich"]').forEach(b=>b.parentElement.classList.add('n27-tools'));
- const f=document.querySelector('.n26-form');if(f){const d=f.querySelector('.n27-supplement');if(d){const tools=document.createElement('div');tools.className='n27-tools';tools.innerHTML='<button type="button" data-n27-shop-file>＋ 加檔案</button><button type="button" data-n27-shop-bullet>＋ 條列</button><button type="button" data-n27-shop-rich>＋ 自由文字補充</button><button type="button" data-n27-shop-link>🔗 連結</button>';d.before(tools);d.querySelector('summary').hidden=true;const upload=d.querySelector('[data-n2-upload]');if(upload)upload.style.display='none';const cancel=f.querySelector('[data-n1-action="cancel"]');if(cancel)d.append(cancel);}}
+ const f=document.querySelector('.n26-form');if(f){const d=f.querySelector('.n27-supplement');if(d){const tools=document.createElement('div');tools.className='n27-tools';tools.innerHTML='<button type="button" data-n27-shop-file>＋ 加檔案</button><button type="button" data-n27-shop-bullet>＋ 條列</button><button type="button" data-n27-shop-rich>＋ 自由文字補充</button><button type="button" data-n27-shop-link>🔗 連結</button>';d.before(tools);d.querySelector('summary').hidden=true;const upload=d.querySelector('[data-n2-upload]');if(upload)upload.style.display='none';const cancel=f.querySelector('[data-n1-action="cancel"]');/* redo3: cancel stays beside save; layout only. */}}
 }
 document.addEventListener('click',async ev=>{
  const b=ev.target.closest('button');if(!b)return;const row=b.closest('[data-n27-kind]');
@@ -10167,7 +10237,7 @@ new MutationObserver(()=>{n31Rows();n31WheelPaint();n31Skin();n31Contrast();n28F
 
 
 /* redo1: only original-source projections, optional endpoints, neutral overlap. */
-const R1='trip-planner-v32-redo2',r1esc=x=>escapeHtml(String(x??''));
+const R1='trip-planner-v32-redo4',r1esc=x=>escapeHtml(String(x??''));
 function r1At(d,t){if(!/^\d{4}-\d{2}-\d{2}$/.test(d||'')||!/^\d{2}:\d{2}$/.test(t||''))return null;const v=Date.parse(d+'T'+t+':00Z');return Number.isFinite(v)?v/60000:null}
 function r1Source(tr){const rows=[];for(const [kind,items,sd,st,ed,et,cat]of [['flights',tr.flights,'depDate','depTime','arrDate','arrTime','flight'],['transport',tr.transport,'startDate','depTime','r1EndDate','r1EndTime','transit'],['hotels',tr.hotels,'checkIn','checkInTime','checkOut','checkOutTime','hotel'],['bookings',tr.bookings,'startDate','timeSlot','r1EndDate','r1EndTime','sight']])for(const x of items||[]){const a=r1At(x[sd],x[st]),b=r1At(x[ed],x[et]);rows.push({kind,id:x.id,cat:kind==='bookings'?({票券:'ticket',餐廳:'restaurant',體驗:'experience',其他:'other'}[x.bookingType||'票券']||'ticket'):cat,title:x.flightNo?[x.flightNo,x.depAirport?'('+x.depAirport+'→'+(x.arrAirport||'')+')':''].filter(Boolean).join(' '):x.passName||x.name||x.item||'未命名',date:x[sd]||'',time:x[st]||'',endDate:x[ed]||'',endTime:x[et]||'',a,b:a!==null&&b!==null&&b>a?b:null})}return rows.sort((x,y)=>(x.a??Infinity)-(y.a??Infinity))}
 function r1On(x,date){const a=r1At(date,'00:00');return a!==null&&(x.a===null?x.date===date:x.b!==null?x.a<a+1440&&x.b>a:x.date===date)}
@@ -10199,6 +10269,30 @@ renderSectionBodyHtml=function(sec,tr,t,a,w){const box=document.createElement('t
  return box.innerHTML;
 };
 for(const event of ['input','change'])document.addEventListener(event,e=>{if(e.target.matches('[data-r2-booking-type]'))bookingDraft.bookingType=e.target.value;},true);
+
+
+/* redo3: shopping markup only; existing events, drafts, persistence and sorting untouched. */
+const r3ShoppingBase=n1Render;
+n1Render=function(trip,tokens){
+ const template=document.createElement('template');template.innerHTML=r3ShoppingBase(trip,tokens);
+ const form=template.content.querySelector('.n26-form');if(!form)return template.innerHTML;form.classList.add('n32-shop');
+ const actions=[...form.children].filter(e=>e.matches('button[data-n1-action="save"],button[data-n1-action="cancel"]'));
+ if(actions.length){const row=document.createElement('div');row.className='n32-save-row';actions[0].before(row);actions.forEach(b=>row.append(b));}
+ for(const card of form.querySelectorAll('[data-n27-kind="shopping"]')){
+  const item=trip.shopping.find(x=>x.id===card.dataset.n27Id);if(!item)continue;
+  const note=card.querySelector('p[style*="white-space"]'),map=[...card.children].find(e=>e.matches('a')&&e.textContent==='開啟地圖');
+  const files=[...card.children].filter(e=>e.matches('a[download]'));
+  if(note?.textContent.trim()||map||files.length){const details=document.createElement('details');details.className='n32-card-notes';const summary=document.createElement('summary');summary.textContent='備註／連結';details.append(summary);const content=document.createElement('div');content.className='n32-note-content';details.append(content);(note||map||files[0]).before(details);if(map)content.append(map);if(note)content.append(note);files.forEach(a=>content.append(a));}else note?.remove();
+  const score=[...card.children].find(e=>e.tagName==='P'&&e.textContent.startsWith('評分：'));
+  if(score){score.className='n32-card-score';score.replaceChildren();[['評分',item.rating===''?'未填':Number(item.rating).toFixed(1)+' / 5'],['預估價格',item.estimatedPrice===''||item.estimatedPrice==null?'未填':item.estimatedPrice],['幣別',item.estimatedCurrency||'未指定']].forEach(([label,value])=>{const cell=document.createElement('span'),title=document.createElement('small'),body=document.createElement('span');title.textContent=label;body.textContent=value;cell.append(title,body);score.append(cell);});}
+ }
+ if(!(trip.shopping||[]).length){const empty=document.createElement('p');empty.className='n32-empty';empty.textContent='尚無必買項目；填寫上方名稱後，按「＋ 加入推薦」建立第一筆。';form.append(empty);}
+ return template.innerHTML;
+};
+
+/* The existing observer re-applies inline zero widths; normalize presentation only, scoped to shopping. */
+const r3RowsBase=n31Rows;
+n31Rows=function(){r3RowsBase();for(const b of document.querySelectorAll('.n32-shop .n27-tools>button'))for(const p of ['width','min-width','max-width','padding','flex','font-size'])b.style.removeProperty(p);};
 
     window.addEventListener("load", async () => {
       if (window.matchMedia) {
