@@ -1850,6 +1850,16 @@ html body .r2-card-actions>button{flex:0 0 66px!important;min-width:66px!importa
 #sec-shopping .n32-shop [data-n26-notes]>summary{color:#1d5b35!important}
 #sec-shopping .n32-shop [data-n26-notes]>div{gap:var(--r3-sm)!important;padding-top:var(--r3-sm)!important}
 </style>
+<style id="redo5-shared-frozen">
+/* redo5 FROZEN shared components: only edit with explicit approval. */
+html body .n27-tools:has(>details.n27-info),html body #sec-shopping .n32-shop .n27-tools:has(>details.n27-info){display:flex!important;flex-wrap:wrap!important;gap:8px!important;overflow:visible!important}
+html body details.n27-info.n27-info{display:block!important;grid-column:1/-1!important;flex:1 0 100%!important;width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important;order:5}
+html body details.n27-info.n27-info>:not(summary){position:static!important;transform:none!important;display:block;box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important;margin-left:0!important;margin-right:0!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere!important;opacity:1!important;font-size:12px!important;line-height:1.55!important;color:var(--n31-ink,#28332f)!important}
+html body details.n27-info.n27-info:not([open])>:not(summary){display:none!important}
+html body img{object-fit:contain!important;object-position:center!important}
+html body button.n31-plus.n31-plus,html body .n27-tools>button,html body [data-n2-upload],html body #sec-shopping .n32-shop .n27-tools>button{color:#28332f!important;background:#dce4dc!important;border-color:#a3aaa2!important;opacity:1!important}
+html body .n27-tools>button,html body #sec-shopping .n32-shop .n27-tools>button{flex:1 1 0!important;height:40px!important;min-height:40px!important;min-width:0!important;width:100%!important;max-width:none!important;padding:4px!important;border-radius:8px!important;white-space:nowrap!important;line-height:1.2!important;box-sizing:border-box!important}
+</style>
 </head>
 <body>
   <div id="root"></div>
@@ -9479,8 +9489,8 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
     });
 
 
-    // F9 · trip-planner-v32-redo4. In-memory undo only; no persisted tombstones.
-    const F9_VERSION = "trip-planner-v32-redo4";
+    // F9 · trip-planner-v32-redo5. In-memory undo only; no persisted tombstones.
+    const F9_VERSION = "trip-planner-v32-redo5";
     let f9Undo = null, f9UndoTimer = null, f9Deleting = false, f9Restoring = false;
     let f9Origin = null, f9Errors = [], f9DialogOpen = false;
     const f9Clone = value => structuredClone(value);
@@ -9789,7 +9799,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
 
 
     /* N3 — local-file candidate; export/import preview, stable record metadata. */
-    const N3_VERSION = 'trip-planner-v32-redo4'; // confirmed cache/version label
+    const N3_VERSION = 'trip-planner-v32-redo5'; // confirmed cache/version label
     const N3_UNKNOWN = '1970-01-01T00:00:00.000Z';
     const n3Tech = new Set(['id','modifiedAt','exportMeta','n3Migration','sourceIds']);
     const n3View = new Set(['collapsedSections','activeTripId','compareTripId','activeSheetId','theme','bottomTabs','n3Settings','layout']);
@@ -10237,7 +10247,7 @@ new MutationObserver(()=>{n31Rows();n31WheelPaint();n31Skin();n31Contrast();n28F
 
 
 /* redo1: only original-source projections, optional endpoints, neutral overlap. */
-const R1='trip-planner-v32-redo4',r1esc=x=>escapeHtml(String(x??''));
+const R1='trip-planner-v32-redo5',r1esc=x=>escapeHtml(String(x??''));
 function r1At(d,t){if(!/^\d{4}-\d{2}-\d{2}$/.test(d||'')||!/^\d{2}:\d{2}$/.test(t||''))return null;const v=Date.parse(d+'T'+t+':00Z');return Number.isFinite(v)?v/60000:null}
 function r1Source(tr){const rows=[];for(const [kind,items,sd,st,ed,et,cat]of [['flights',tr.flights,'depDate','depTime','arrDate','arrTime','flight'],['transport',tr.transport,'startDate','depTime','r1EndDate','r1EndTime','transit'],['hotels',tr.hotels,'checkIn','checkInTime','checkOut','checkOutTime','hotel'],['bookings',tr.bookings,'startDate','timeSlot','r1EndDate','r1EndTime','sight']])for(const x of items||[]){const a=r1At(x[sd],x[st]),b=r1At(x[ed],x[et]);rows.push({kind,id:x.id,cat:kind==='bookings'?({票券:'ticket',餐廳:'restaurant',體驗:'experience',其他:'other'}[x.bookingType||'票券']||'ticket'):cat,title:x.flightNo?[x.flightNo,x.depAirport?'('+x.depAirport+'→'+(x.arrAirport||'')+')':''].filter(Boolean).join(' '):x.passName||x.name||x.item||'未命名',date:x[sd]||'',time:x[st]||'',endDate:x[ed]||'',endTime:x[et]||'',a,b:a!==null&&b!==null&&b>a?b:null})}return rows.sort((x,y)=>(x.a??Infinity)-(y.a??Infinity))}
 function r1On(x,date){const a=r1At(date,'00:00');return a!==null&&(x.a===null?x.date===date:x.b!==null?x.a<a+1440&&x.b>a:x.date===date)}
