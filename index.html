@@ -1874,7 +1874,7 @@ html body .n27-tools.n31-actions>button,html body #sec-shopping .n32-shop .n27-t
 html body .drag-handle,html body [data-drag-start-scope]{color:#28332f!important;background-color:#dce4dc!important;opacity:1!important}
 html body .n31-rich-actions>label{color:#28332f!important;background-color:#dce4dc!important;border-color:#a3aaa2!important;opacity:1!important}
 </style>
-</head>
+<style id="redo8-shopping">#sec-shopping #extra-box-shopping:empty{display:none}html body #sec-shopping .n31-rich-actions{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;gap:8px!important;min-width:0;max-width:100%}html body #sec-shopping .n31-rich-actions>button,html body #sec-shopping .n31-rich-actions>label{flex:0 0 auto!important;min-width:48px!important;min-height:44px!important;height:44px!important}#sec-shopping .n27-record>img,#sec-shopping .n26-upload img{width:auto!important;height:auto!important;object-fit:contain;align-self:flex-start}</style></head>
 <body>
   <div id="root"></div>
 
@@ -6925,7 +6925,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
                             ? `
                           <div class="mt-3">
                             ${renderSectionBodyHtml(secKey, trip, tokens, analytics, wholeStats)}
-                            ${secKey !== "days" ? renderExtrasHtml(secKey, trip.sectionExtras?.[secKey], tokens) : ""}
+                            ${secKey !== "days" && secKey !== "shopping" ? renderExtrasHtml(secKey, trip.sectionExtras?.[secKey], tokens) : ""}
                           </div>
                         `
                             : ""
@@ -9503,8 +9503,8 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
     });
 
 
-    // F9 · trip-planner-v32-redo7. In-memory undo only; no persisted tombstones.
-    const F9_VERSION = "trip-planner-v32-redo7";
+    // F9 · trip-planner-v32-redo8. In-memory undo only; no persisted tombstones.
+    const F9_VERSION = "trip-planner-v32-redo8";
     let f9Undo = null, f9UndoTimer = null, f9Deleting = false, f9Restoring = false;
     let f9Origin = null, f9Errors = [], f9DialogOpen = false;
     const f9Clone = value => structuredClone(value);
@@ -9734,7 +9734,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
         (n1Unknown.size ? '<p style="color:#b45309">未列入對應表的舊分類（已保留於備註）：'+e([...n1Unknown].join('、'))+'</p>' : '') +
         '<div data-n26-name style="display:grid;grid-template-columns:90px minmax(0,1fr);gap:6px"><label>分類<select data-n1-field="category" style="display:block;width:100%;min-height:34px;background:transparent">'+N1_CATS.map(c=>'<option value="'+e(c)+'" '+(n1D.category===c?'selected':'')+'>'+e(c)+'</option>').join('')+'</select></label>'+field('name','名稱')+'</div>'+
         '<div data-n3-score-price style="display:grid;grid-template-columns:minmax(0,0.8fr) minmax(0,2fr);gap:6px;max-width:100%">'+field('rating','評分（0–5）','number','inputmode="decimal" min="0" max="5" step="0.1"')+'<div data-n25-price style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;min-width:0;align-items:start">'+field('estimatedPrice','預估價格','text','inputmode="decimal"')+'<div style="min-width:0">'+currencyField+'</div></div></div>'+
-        '<details class="n27-supplement" '+(n27SupplementOpen?'open':'')+'><summary>＋ 自由文字補充</summary><div>'+field('place','地點文字')+'</div><details data-n26-notes '+(n26NotesOpen?'open':'')+'><summary>＋備註／連結</summary><div style="display:grid;gap:6px;padding-top:6px">'+field('mapUrl','地圖連結（http / https）','url')+'<label style="display:block">備註<textarea data-n1-field="notes" style="width:100%;display:block;padding:6px;border:1px solid #999;background:transparent">'+e(n1D.notes)+'</textarea></label></div></details>'+
+        '<details class="n27-supplement" '+(n27SupplementOpen?'open':'')+'><summary>＋ 自由文字補充</summary><details data-n26-notes '+(n26NotesOpen?'open':'')+'><summary>＋備註／連結</summary><div style="display:grid;gap:6px;padding-top:6px">'+field('mapUrl','地圖連結（http / https）','url')+'<label style="display:block">備註<textarea data-n1-field="notes" style="width:100%;display:block;padding:6px;border:1px solid #999;background:transparent">'+e(n1D.notes)+'</textarea></label></div></details>'+
         '<div class="n26-media-row"><label><input type="checkbox" data-n1-field="bought" '+(n1D.bought?'checked':'')+'> 已完成</label>'+
         '<div class="space-y-2 n26-upload"><label style="display:inline-flex;align-items:center;border:1px solid currentColor;padding:6px 8px;border-radius:8px;cursor:pointer" tabindex="0" role="button" data-n2-upload>＋ 加檔案<input type="file" accept="image/*,.pdf,.doc,.docx,.txt,.csv,.json" data-n1-file style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden"></label>'+
         (n1Busy?'<p role="status">正在瀏覽器端壓縮，尚未儲存…</p>':'')+
@@ -9813,7 +9813,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
 
 
     /* N3 — local-file candidate; export/import preview, stable record metadata. */
-    const N3_VERSION = 'trip-planner-v32-redo7'; // confirmed cache/version label
+    const N3_VERSION = 'trip-planner-v32-redo8'; // confirmed cache/version label
     const N3_UNKNOWN = '1970-01-01T00:00:00.000Z';
     const n3Tech = new Set(['id','modifiedAt','exportMeta','n3Migration','sourceIds']);
     const n3View = new Set(['collapsedSections','activeTripId','compareTripId','activeSheetId','theme','bottomTabs','n3Settings','layout']);
@@ -10179,7 +10179,7 @@ function n27Mount(){
  document.querySelectorAll('[data-n1-action="save"],button[data-action^="add-"],button[data-action^="save-"],button[data-action*="refresh"]').forEach(b=>{b.classList.add('n27-primary');b.dataset.n27Primary='';});
  document.querySelectorAll('.n27-record').forEach(el=>{const buttons=[...el.children].filter(c=>c.matches('button'));if(buttons.length>1){const group=document.createElement('div');group.className='n27-inline-buttons';el.append(group);buttons.forEach(b=>group.append(b));}});
  document.querySelectorAll('[data-kind="rich"]').forEach(b=>b.parentElement.classList.add('n27-tools'));
- const f=document.querySelector('.n26-form');if(f){const d=f.querySelector('.n27-supplement');if(d){const tools=document.createElement('div');tools.className='n27-tools';tools.innerHTML='<button type="button" data-n27-shop-file>＋ 加檔案</button><button type="button" data-n27-shop-bullet>＋ 條列</button><button type="button" data-n27-shop-rich>＋ 自由文字補充</button><button type="button" data-n27-shop-link>🔗 連結</button>';d.before(tools);d.querySelector('summary').hidden=true;const upload=d.querySelector('[data-n2-upload]');if(upload)upload.style.display='none';const cancel=f.querySelector('[data-n1-action="cancel"]');/* redo3: cancel stays beside save; layout only. */}}
+ const f=document.querySelector('.n26-form');if(f){const d=f.querySelector('.n27-supplement');if(d){const tools=document.createElement('div');tools.className='n27-tools';tools.innerHTML='<button type="button" data-n27-shop-file>＋ 加檔案</button><button type="button" data-n27-shop-bullet>＋ 條列</button><button type="button" data-action="toggle-extra" data-scope="shopping" data-kind="rich">＋ 自由文字補充</button><button type="button" data-n27-shop-link>🔗 連結</button>';(f.querySelector("#extra-box-shopping")||d).before(tools);d.querySelector('summary').hidden=true;const upload=d.querySelector('[data-n2-upload]');if(upload)upload.style.display='none';const cancel=f.querySelector('[data-n1-action="cancel"]');/* redo3: cancel stays beside save; layout only. */}}
 }
 document.addEventListener('click',async ev=>{
  const b=ev.target.closest('button');if(!b)return;const row=b.closest('[data-n27-kind]');
@@ -10261,7 +10261,7 @@ new MutationObserver(()=>{n31Rows();n31WheelPaint();n31Skin();n31Contrast();n28F
 
 
 /* redo1: only original-source projections, optional endpoints, neutral overlap. */
-const R1='trip-planner-v32-redo7',r1esc=x=>escapeHtml(String(x??''));
+const R1='trip-planner-v32-redo8',r1esc=x=>escapeHtml(String(x??''));
 function r1At(d,t){if(!/^\d{4}-\d{2}-\d{2}$/.test(d||'')||!/^\d{2}:\d{2}$/.test(t||''))return null;const v=Date.parse(d+'T'+t+':00Z');return Number.isFinite(v)?v/60000:null}
 function r1Source(tr){const rows=[];for(const [kind,items,sd,st,ed,et,cat]of [['flights',tr.flights,'depDate','depTime','arrDate','arrTime','flight'],['transport',tr.transport,'startDate','depTime','r1EndDate','r1EndTime','transit'],['hotels',tr.hotels,'checkIn','checkInTime','checkOut','checkOutTime','hotel'],['bookings',tr.bookings,'startDate','timeSlot','r1EndDate','r1EndTime','sight']])for(const x of items||[]){const a=r1At(x[sd],x[st]),b=r1At(x[ed],x[et]);rows.push({kind,id:x.id,cat:kind==='bookings'?({票券:'ticket',餐廳:'restaurant',體驗:'experience',其他:'other'}[x.bookingType||'票券']||'ticket'):cat,title:x.flightNo?[x.flightNo,x.depAirport?'('+x.depAirport+'→'+(x.arrAirport||'')+')':''].filter(Boolean).join(' '):x.passName||x.name||x.item||'未命名',date:x[sd]||'',time:x[st]||'',endDate:x[ed]||'',endTime:x[et]||'',a,b:a!==null&&b!==null&&b>a?b:null})}return rows.sort((x,y)=>(x.a??Infinity)-(y.a??Infinity))}
 function r1On(x,date){const a=r1At(date,'00:00');return a!==null&&(x.a===null?x.date===date:x.b!==null?x.a<a+1440&&x.b>a:x.date===date)}
@@ -10310,13 +10310,14 @@ n1Render=function(trip,tokens){
   const score=[...card.children].find(e=>e.tagName==='P'&&e.textContent.startsWith('評分：'));
   if(score){score.className='n32-card-score';score.replaceChildren();[['評分',item.rating===''?'未填':Number(item.rating).toFixed(1)+' / 5'],['預估價格',item.estimatedPrice===''||item.estimatedPrice==null?'未填':item.estimatedPrice],['幣別',item.estimatedCurrency||'未指定']].forEach(([label,value])=>{const cell=document.createElement('span'),title=document.createElement('small'),body=document.createElement('span');title.textContent=label;body.textContent=value;cell.append(title,body);score.append(cell);});}
  }
+ form.querySelector(".n27-supplement").insertAdjacentHTML("beforebegin",renderExtrasHtml("shopping",trip.sectionExtras?.shopping,tokens));
  if(!(trip.shopping||[]).length){const empty=document.createElement('p');empty.className='n32-empty';empty.textContent='尚無必買項目；填寫上方名稱後，按「＋ 加入推薦」建立第一筆。';form.append(empty);}
  return template.innerHTML;
 };
 
 /* The existing observer re-applies inline zero widths; normalize presentation only, scoped to shopping. */
 const r3RowsBase=n31Rows;
-n31Rows=function(){r3RowsBase();for(const b of document.querySelectorAll('.n32-shop .n27-tools>button'))for(const p of ['width','min-width','max-width','padding','flex','font-size'])b.style.removeProperty(p);};
+n31Rows=function(){r3RowsBase();for(const b of document.querySelectorAll("#sec-shopping .n31-rich-actions>button,#sec-shopping .n31-rich-actions>label"))for(const p of ["width","min-width","max-width"])b.style.removeProperty(p);for(const b of document.querySelectorAll('.n32-shop .n27-tools>button'))for(const p of ['width','min-width','max-width','padding','flex','font-size'])b.style.removeProperty(p);};
 
     window.addEventListener("load", async () => {
       if (window.matchMedia) {
