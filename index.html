@@ -2088,7 +2088,7 @@ html body .n31-rich-actions>label{color:#28332f!important;background-color:#dce4
       push(`trailer\n<< /Size ${n} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
       return new Blob(parts, { type: "application/pdf" });
     }
-    async function compressPdfFile(f) {
+    async function compressPdfFile(f, maxEdge = 1600, quality = 0.82) {
       const lib = await loadPdfjs();
       const task = lib.getDocument({ data: new Uint8Array(await f.arrayBuffer()) });
       const doc = await task.promise;
@@ -2097,13 +2097,13 @@ html body .n31-rich-actions>label{color:#28332f!important;background-color:#dce4
         notify(`壓縮 PDF 中… ${i}/${doc.numPages}`);
         const page = await doc.getPage(i);
         const base = page.getViewport({ scale: 1 });
-        const vp = page.getViewport({ scale: Math.min(2.5, 1600 / base.width) });
+        const vp = page.getViewport({ scale: Math.min(2.5, maxEdge / base.width) });
         const c = document.createElement("canvas");
         c.width = Math.round(vp.width); c.height = Math.round(vp.height);
         const ctx = c.getContext("2d");
         ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, c.width, c.height);
         await page.render({ canvasContext: ctx, viewport: vp }).promise;
-        const blob = await new Promise((r) => c.toBlob(r, "image/jpeg", 0.82));
+        const blob = await new Promise((r) => c.toBlob(r, "image/jpeg", quality));
         const jpeg = new Uint8Array(await blob.arrayBuffer());
         pages.push({ w: c.width, h: c.height, pw: base.width, ph: base.height, jpeg });
         c.width = 0; c.height = 0; page.cleanup();
@@ -5200,7 +5200,7 @@ html body .n31-rich-actions>label{color:#28332f!important;background-color:#dce4
               <label class="w-28 h-24 rounded-xl border-2 border-dashed flex flex-col items-center justify-center gap-1 text-[11px] font-bold cursor-pointer"
                 style="border-color:${tokens.primary};color:${tokens.primary}">
                 <span>＋ 加檔案</span>
-                <span class="text-[9px] opacity-75">大檔會詢問壓縮</span>
+                <span class="text-[9px] opacity-75">自動壓縮；超過 1.5 MiB 才選程度</span>
                 <input type="file" multiple accept="image/*,.pdf,.doc,.docx,.txt,.csv,.json"
                   data-action="upload-extra-files" data-scope="${escapeHtml(scopeKey)}" class="hidden" />
               </label>
@@ -9318,8 +9318,8 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
         const files = Array.from(e.target.files || []);
         e.target.value = "";
         if (!files.length) return;
-        const big = files.filter((f) => f.size > LARGE_FILE_BYTES && (f.type.startsWith("image/") || isPdfFile(f)));
-        const bigOther = files.filter((f) => f.size > LARGE_FILE_BYTES && !big.includes(f));
+        const big = []; // redo7: capture-stage automatic compression already completed
+        const bigOther = [];
         const doCompress = big.length ? await askCompress(big.map((f) => ({ name: f.name, size: f.size, type: f.type }))) : false;
         if (bigOther.length) notify(`${bigOther.length} 個檔案較大且無法壓縮，已原樣加入`);
         const added = [];
@@ -9503,8 +9503,8 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
     });
 
 
-    // F9 · trip-planner-v32-redo6. In-memory undo only; no persisted tombstones.
-    const F9_VERSION = "trip-planner-v32-redo6";
+    // F9 · trip-planner-v32-redo7. In-memory undo only; no persisted tombstones.
+    const F9_VERSION = "trip-planner-v32-redo7";
     let f9Undo = null, f9UndoTimer = null, f9Deleting = false, f9Restoring = false;
     let f9Origin = null, f9Errors = [], f9DialogOpen = false;
     const f9Clone = value => structuredClone(value);
@@ -9736,7 +9736,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
         '<div data-n3-score-price style="display:grid;grid-template-columns:minmax(0,0.8fr) minmax(0,2fr);gap:6px;max-width:100%">'+field('rating','評分（0–5）','number','inputmode="decimal" min="0" max="5" step="0.1"')+'<div data-n25-price style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;min-width:0;align-items:start">'+field('estimatedPrice','預估價格','text','inputmode="decimal"')+'<div style="min-width:0">'+currencyField+'</div></div></div>'+
         '<details class="n27-supplement" '+(n27SupplementOpen?'open':'')+'><summary>＋ 自由文字補充</summary><div>'+field('place','地點文字')+'</div><details data-n26-notes '+(n26NotesOpen?'open':'')+'><summary>＋備註／連結</summary><div style="display:grid;gap:6px;padding-top:6px">'+field('mapUrl','地圖連結（http / https）','url')+'<label style="display:block">備註<textarea data-n1-field="notes" style="width:100%;display:block;padding:6px;border:1px solid #999;background:transparent">'+e(n1D.notes)+'</textarea></label></div></details>'+
         '<div class="n26-media-row"><label><input type="checkbox" data-n1-field="bought" '+(n1D.bought?'checked':'')+'> 已完成</label>'+
-        '<div class="space-y-2 n26-upload"><label style="display:inline-flex;align-items:center;border:1px solid currentColor;padding:6px 8px;border-radius:8px;cursor:pointer" tabindex="0" role="button" data-n2-upload>＋ 加檔案<input type="file" accept="image/*,.pdf,.doc,.docx,.txt,.csv,.json" data-n1-file style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden"></label><label>壓縮程度 <select data-n1-level style="color:#111"><option value="light" '+(n1Level==='light'?'selected':'')+'>輕度 / 1600px</option><option value="balanced" '+(n1Level==='balanced'?'selected':'')+'>建議 / 1280px</option><option value="strong" '+(n1Level==='strong'?'selected':'')+'>高度 / 960px</option></select></label><details class=n27-info><summary aria-label=圖片說明 title=圖片說明>ℹ️</summary><p>先選檔預覽，不會立即存入；請確認壓縮後再儲存。建議每張壓縮後不超過 350 KB；單張資料內容上限 350 KiB，儲存為 base64 約增加三分之一。</p></details>'+
+        '<div class="space-y-2 n26-upload"><label style="display:inline-flex;align-items:center;border:1px solid currentColor;padding:6px 8px;border-radius:8px;cursor:pointer" tabindex="0" role="button" data-n2-upload>＋ 加檔案<input type="file" accept="image/*,.pdf,.doc,.docx,.txt,.csv,.json" data-n1-file style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden"></label>'+
         (n1Busy?'<p role="status">正在瀏覽器端壓縮，尚未儲存…</p>':'')+
         (n1File?'<button type="button" data-n1-action="remove-image">捨棄待上傳圖片</button>':'')+
         (n1Candidate?'<div><p role="status">原始 '+formatBytes(n1File.size)+' → 建議壓縮後 '+formatBytes(n1Candidate.size)+'（'+n1Candidate.width+'×'+n1Candidate.height+'）</p><img alt="待確認壓縮圖片" style="max-width:240px;max-height:180px" src="'+n1Candidate.data+'"><button type="button" data-n1-action="accept-image">確認使用壓縮圖片</button></div>':'')+
@@ -9768,7 +9768,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
         }
         if(!blob || blob.size>350*1024) throw new Error('壓縮後仍過大，請改用較小圖片');
         const data=await new Promise((r,j)=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.onerror=()=>j(new Error('無法讀取壓縮圖片'));fr.readAsDataURL(blob);});
-        if(seq===n1Seq && tripId===n1Trip) n1Candidate={data,size:blob.size,width:canvas.width,height:canvas.height};
+        if(seq===n1Seq && tripId===n1Trip) {n1D.image=data;n1Candidate=null;n1File=null;}
       } catch(err) { if(seq===n1Seq) n1Error='圖片壓縮失敗：'+err.message+'。未寫入圖片，請重新選檔。'; }
       finally { if(objectUrl) URL.revokeObjectURL(objectUrl); if(seq===n1Seq) {n1Busy=false; renderApp();} }
     }
@@ -9813,7 +9813,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
 
 
     /* N3 — local-file candidate; export/import preview, stable record metadata. */
-    const N3_VERSION = 'trip-planner-v32-redo6'; // confirmed cache/version label
+    const N3_VERSION = 'trip-planner-v32-redo7'; // confirmed cache/version label
     const N3_UNKNOWN = '1970-01-01T00:00:00.000Z';
     const n3Tech = new Set(['id','modifiedAt','exportMeta','n3Migration','sourceIds']);
     const n3View = new Set(['collapsedSections','activeTripId','compareTripId','activeSheetId','theme','bottomTabs','n3Settings','layout']);
@@ -10229,7 +10229,7 @@ function n30Mount(){
  const shortNames={docs:'證件',tech:'電子',clothes:'衣物',meds:'藥品',toiletries:'盥洗'};document.querySelectorAll('[data-action="add-pack"]').forEach(b=>{const full=PACKING_BUNDLES.find(x=>x.key===b.dataset.packKey)?.title||'';b.textContent=shortNames[b.dataset.packKey]||full;b.title=full;b.setAttribute('aria-label','加入分類：'+full);});
  document.querySelectorAll('.flex,.grid,.n26-form').forEach(row=>{const kids=[...row.children].filter(x=>getComputedStyle(x).display!=='none');const controls=kids.filter(x=>x.matches('button,input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]),select')||x.matches('label')&&x.querySelector('input:not([type=checkbox]):not([type=radio]),select'));if(controls.length>1&&controls.length===kids.length&&!row.classList.contains('n30-pack-grid'))row.classList.add('n30-control-row');});
  document.querySelectorAll('.n27-tools,.rich-toolbar').forEach(row=>row.classList.add('n30-toolbar'));
- document.querySelectorAll('[data-n27-file],[data-n27-shop-file]').forEach(button=>{if(button.parentElement.querySelector('[data-n30-file-help]'))return;const details=document.createElement('details');details.className='n27-info';details.dataset.n30FileHelp='';details.innerHTML='<summary aria-label="加檔案說明">ℹ️</summary><p>點選「加檔案」後，使用裝置的檔案選擇器選取附件。</p><p>附件保存在工作台資料中，JSON 備份會包含附件資料。</p><p>出現壓縮選項時，可依畫面選擇是否壓縮。</p>';button.after(details);});
+ // redo7: toolbar info and its explanatory text removed.
  const panel=document.querySelector('.n29-panel');if(panel&&!panel.querySelector('[data-n30-font-options]')){const box=document.createElement('details');box.dataset.n30FontOptions='';box.innerHTML='<summary>字體與下載大小／預覽</summary>'+n30FontUI();panel.prepend(box);}
  document.querySelectorAll('[data-n30-preview]').forEach(el=>{if(n29Layout(appState.layout).font===el.dataset.n30Preview)el.style.fontFamily=N29_FONTS.find(f=>f[0]===el.dataset.n30Preview)[2];});
 }
@@ -10261,7 +10261,7 @@ new MutationObserver(()=>{n31Rows();n31WheelPaint();n31Skin();n31Contrast();n28F
 
 
 /* redo1: only original-source projections, optional endpoints, neutral overlap. */
-const R1='trip-planner-v32-redo6',r1esc=x=>escapeHtml(String(x??''));
+const R1='trip-planner-v32-redo7',r1esc=x=>escapeHtml(String(x??''));
 function r1At(d,t){if(!/^\d{4}-\d{2}-\d{2}$/.test(d||'')||!/^\d{2}:\d{2}$/.test(t||''))return null;const v=Date.parse(d+'T'+t+':00Z');return Number.isFinite(v)?v/60000:null}
 function r1Source(tr){const rows=[];for(const [kind,items,sd,st,ed,et,cat]of [['flights',tr.flights,'depDate','depTime','arrDate','arrTime','flight'],['transport',tr.transport,'startDate','depTime','r1EndDate','r1EndTime','transit'],['hotels',tr.hotels,'checkIn','checkInTime','checkOut','checkOutTime','hotel'],['bookings',tr.bookings,'startDate','timeSlot','r1EndDate','r1EndTime','sight']])for(const x of items||[]){const a=r1At(x[sd],x[st]),b=r1At(x[ed],x[et]);rows.push({kind,id:x.id,cat:kind==='bookings'?({票券:'ticket',餐廳:'restaurant',體驗:'experience',其他:'other'}[x.bookingType||'票券']||'ticket'):cat,title:x.flightNo?[x.flightNo,x.depAirport?'('+x.depAirport+'→'+(x.arrAirport||'')+')':''].filter(Boolean).join(' '):x.passName||x.name||x.item||'未命名',date:x[sd]||'',time:x[st]||'',endDate:x[ed]||'',endTime:x[et]||'',a,b:a!==null&&b!==null&&b>a?b:null})}return rows.sort((x,y)=>(x.a??Infinity)-(y.a??Infinity))}
 function r1On(x,date){const a=r1At(date,'00:00');return a!==null&&(x.a===null?x.date===date:x.b!==null?x.a<a+1440&&x.b>a:x.date===date)}
@@ -10339,5 +10339,13 @@ n31Rows=function(){r3RowsBase();for(const b of document.querySelectorAll('.n32-s
 /* redo6 frozen: synchronize inline important control ink after legacy skin. */
 (()=>{const base=n31Contrast;n31Contrast=function(){base();document.querySelectorAll('button,summary,[role=button],input[type=button],input[type=submit],.drag-handle,[data-drag-start-scope],.n31-rich-actions>label').forEach(e=>{if(e.matches('[data-action="sketch-color"],[data-cmd="foreColor"],[data-cmd="hiliteColor"],[data-cmd="backColor"]'))return;e.style.setProperty('color','#28332f','important');});};n31Contrast();})();
 </script>
+<script id="redo7-upload-policy">
+const r7ImageBase=compressImageFile,r7PdfBase=compressPdfFile,r7Ready=new WeakSet(),r7Passed=new WeakSet();
+compressImageFile=async function(file,...args){if(r7Ready.has(file))return {dataUrl:await readAsDataUrl(file),compressedSize:file.size,mimeType:file.type};return r7ImageBase(file,...args);};
+compressPdfFile=async function(file){return r7Ready.has(file)?file:r7PdfBase(file);};
+function r7Choose(files){return new Promise(resolve=>{const d=document.createElement('dialog');d.setAttribute('aria-label','大檔壓縮程度');d.innerHTML='<form method="dialog"><h3>檔案超過 1.5 MiB，選擇壓縮程度</h3><p>圖片與 PDF 自動壓縮；PDF 轉圖後文字不可選取、連結會失效。無法壓縮或未變小將保留原檔。</p><p></p><label>壓縮程度 <select><option value="light">輕度</option><option value="balanced" selected>建議</option><option value="strong">高度</option></select></label><button value="apply">繼續上傳</button><button value="cancel">取消上傳</button></form>';d.querySelectorAll('p')[1].textContent=files.map(f=>f.name+' '+formatBytes(f.size)).join('、');document.body.append(d);d.onclose=()=>{const level=d.returnValue==='apply'?d.querySelector('select').value:null;d.remove();resolve(level);};d.showModal();});}
+async function r7Prepare(files,shop=false){const big=files.filter(f=>f.size>LARGE_FILE_BYTES);const level=big.length?await r7Choose(big):'balanced';if(!level)return null;const profile={light:[1600,.86],balanced:[1280,.75],strong:[960,.6]}[level];const out=[];for(const f of files){if(shop&&f.type.startsWith('image/')){n1Level=level;out.push(f);continue;}let blob=f;try{if(f.type.startsWith('image/')){const res=await r7ImageBase(f,...profile);blob=await(await fetch(res.dataUrl)).blob();}else if(isPdfFile(f)){blob=await r7PdfBase(f,...profile);}else if(f.size>LARGE_FILE_BYTES)notify('此格式無法壓縮，保留原檔：'+f.name);if(blob.size>=f.size)blob=f;}catch(err){notify('壓縮失敗，保留原檔：'+f.name);}const next=new File([blob],f.name,{type:blob.type||f.type,lastModified:f.lastModified});r7Ready.add(next);out.push(next);}return out;}
+document.addEventListener('change',async ev=>{const el=ev.target;if(r7Passed.has(ev)||!el.matches?.('input[type=file][data-n1-file],input[type=file][data-action="upload-extra-files"],input[type=file][data-action="upload-flight-eticket"],input[type=file][data-action="rich-embed-file"]'))return;ev.stopImmediatePropagation();const files=Array.from(el.files||[]);if(!files.length)return;el.disabled=true;try{const prepared=await r7Prepare(files,el.hasAttribute('data-n1-file'));if(!prepared)return;const dt=new DataTransfer();prepared.forEach(f=>dt.items.add(f));el.files=dt.files;const change=new Event('change',{bubbles:true});r7Passed.add(change);el.dispatchEvent(change);}catch(err){notify('附件處理失敗，請重新選檔');}finally{el.disabled=false;}},true);
+</script><style id="redo7-full-location">html body #sec-shopping .n27-record>p:not(.n32-card-score){white-space:pre-wrap!important;overflow:visible!important;text-overflow:clip!important;display:block!important;-webkit-line-clamp:unset!important;max-height:none!important;overflow-wrap:anywhere!important}</style>
 </body>
 </html>
