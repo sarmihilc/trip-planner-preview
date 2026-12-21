@@ -9503,8 +9503,8 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
     });
 
 
-    // F9 · trip-planner-v32-redo8. In-memory undo only; no persisted tombstones.
-    const F9_VERSION = "trip-planner-v32-redo8";
+    // F9 · trip-planner-v32-redo9. In-memory undo only; no persisted tombstones.
+    const F9_VERSION = "trip-planner-v32-redo9";
     let f9Undo = null, f9UndoTimer = null, f9Deleting = false, f9Restoring = false;
     let f9Origin = null, f9Errors = [], f9DialogOpen = false;
     const f9Clone = value => structuredClone(value);
@@ -9813,7 +9813,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
 
 
     /* N3 — local-file candidate; export/import preview, stable record metadata. */
-    const N3_VERSION = 'trip-planner-v32-redo8'; // confirmed cache/version label
+    const N3_VERSION = 'trip-planner-v32-redo9'; // confirmed cache/version label
     const N3_UNKNOWN = '1970-01-01T00:00:00.000Z';
     const n3Tech = new Set(['id','modifiedAt','exportMeta','n3Migration','sourceIds']);
     const n3View = new Set(['collapsedSections','activeTripId','compareTripId','activeSheetId','theme','bottomTabs','n3Settings','layout']);
@@ -10261,7 +10261,7 @@ new MutationObserver(()=>{n31Rows();n31WheelPaint();n31Skin();n31Contrast();n28F
 
 
 /* redo1: only original-source projections, optional endpoints, neutral overlap. */
-const R1='trip-planner-v32-redo8',r1esc=x=>escapeHtml(String(x??''));
+const R1='trip-planner-v32-redo9',r1esc=x=>escapeHtml(String(x??''));
 function r1At(d,t){if(!/^\d{4}-\d{2}-\d{2}$/.test(d||'')||!/^\d{2}:\d{2}$/.test(t||''))return null;const v=Date.parse(d+'T'+t+':00Z');return Number.isFinite(v)?v/60000:null}
 function r1Source(tr){const rows=[];for(const [kind,items,sd,st,ed,et,cat]of [['flights',tr.flights,'depDate','depTime','arrDate','arrTime','flight'],['transport',tr.transport,'startDate','depTime','r1EndDate','r1EndTime','transit'],['hotels',tr.hotels,'checkIn','checkInTime','checkOut','checkOutTime','hotel'],['bookings',tr.bookings,'startDate','timeSlot','r1EndDate','r1EndTime','sight']])for(const x of items||[]){const a=r1At(x[sd],x[st]),b=r1At(x[ed],x[et]);rows.push({kind,id:x.id,cat:kind==='bookings'?({票券:'ticket',餐廳:'restaurant',體驗:'experience',其他:'other'}[x.bookingType||'票券']||'ticket'):cat,title:x.flightNo?[x.flightNo,x.depAirport?'('+x.depAirport+'→'+(x.arrAirport||'')+')':''].filter(Boolean).join(' '):x.passName||x.name||x.item||'未命名',date:x[sd]||'',time:x[st]||'',endDate:x[ed]||'',endTime:x[et]||'',a,b:a!==null&&b!==null&&b>a?b:null})}return rows.sort((x,y)=>(x.a??Infinity)-(y.a??Infinity))}
 function r1On(x,date){const a=r1At(date,'00:00');return a!==null&&(x.a===null?x.date===date:x.b!==null?x.a<a+1440&&x.b>a:x.date===date)}
@@ -10338,7 +10338,7 @@ n31Rows=function(){r3RowsBase();for(const b of document.querySelectorAll("#sec-s
   </script>
 <script id="redo6-controls-frozen">
 /* redo6 frozen: synchronize inline important control ink after legacy skin. */
-(()=>{const base=n31Contrast;n31Contrast=function(){base();document.querySelectorAll('button,summary,[role=button],input[type=button],input[type=submit],.drag-handle,[data-drag-start-scope],.n31-rich-actions>label').forEach(e=>{if(e.matches('[data-action="sketch-color"],[data-cmd="foreColor"],[data-cmd="hiliteColor"],[data-cmd="backColor"]'))return;e.style.setProperty('color','#28332f','important');});};n31Contrast();})();
+(()=>{const base=n31Contrast;n31Contrast=function(){base();document.querySelectorAll('button,summary,[role=button],input[type=button],input[type=submit],.drag-handle,[data-drag-start-scope],.n31-rich-actions>label').forEach(e=>{if(e.matches('[data-action="sketch-color"],[data-cmd="foreColor"],[data-cmd="hiliteColor"],[data-cmd="backColor"]'))return;e.style.setProperty('color','#28332f','important');});document.querySelectorAll('#sec-shopping :is(button,summary,[role=button],[role=tab],input[type=button],input[type=submit],.n31-rich-actions>label)').forEach(e=>{if(e.matches('[data-cmd=foreColor],[data-cmd=hiliteColor],[data-cmd=backColor],[data-action=sketch-color]'))return;const on=e.matches('[aria-selected=true],[aria-pressed=true],[aria-current=page],[data-state=active],[role=tab].active')||(e.dataset.action==='toggle-rich-popover'&&openRichPopover?.scope===e.dataset.scope&&openRichPopover?.type===e.dataset.pop);for(const [k,v] of Object.entries({'background-color':on?'#28332f':'#dce4dc','background-image':'none','color':on?'#ffffff':'#28332f','border-color':on?'#28332f':'#a3aaa2','opacity':'1','text-shadow':'none'}))e.style.setProperty(k,v,'important');e.querySelectorAll('span').forEach(z=>z.style.setProperty('color','inherit','important'));});};n31Contrast();})();
 </script>
 <script id="redo7-upload-policy">
 const r7ImageBase=compressImageFile,r7PdfBase=compressPdfFile,r7Ready=new WeakSet(),r7Passed=new WeakSet();
