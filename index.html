@@ -3588,7 +3588,7 @@ html body .n31-rich-actions>label{color:#28332f!important;background-color:#dce4
     let expFilterCat = "全部";
     let expFilterPayer = "全部";
     let expSearch = "";
-    let newCompanionName = "";
+    let newCompanionName = ""; let redo11CompanionOpen = false;
     let sheetSearch = "";
     let sheetSortCol = -1;
     let sheetSortDir = 1;
@@ -7151,7 +7151,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
                   </div>
 
                   <div class="space-y-1 pt-2 border-t" style="border-color:${tokens.line}">
-                    <div class="text-[11px] font-bold opacity-60 px-1">區塊排序目錄（跟隨總覽排序）</div><div class="flex gap-2"><button type="button" data-action="n26-sections-all" data-collapsed="false">全選</button><button type="button" data-action="n26-sections-all" data-collapsed="true">全收起</button></div>
+                    <div class="text-[11px] font-bold opacity-60 px-1">區塊排序目錄（跟隨總覽排序）</div><div class="flex gap-2"><button type="button" data-action="n26-sections-all" data-collapsed="false">全顯示</button><button type="button" data-action="n26-sections-all" data-collapsed="true">全隱藏</button></div>
                     ${orderedSections
                       .map((sk, idx) => {
                         const m = SECTION_META[sk];
@@ -8681,9 +8681,10 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
           break;
         }
 
+        case "redo11-companion-toggle": { redo11CompanionOpen = !redo11CompanionOpen; renderApp(); if(redo11CompanionOpen) document.querySelector('[data-bind="newCompanion"]')?.focus(); break; }
         case "add-companion": {
           const nm = newCompanionName.trim();
-          if (!nm) { notify("請輸入旅伴名稱"); return; }
+          if (!nm) return;
           if (!(trip.companions || []).includes(nm)) {
             updateActiveTrip((t) => {
               const order = [...new Set([...f6People(t), nm])];
@@ -8691,7 +8692,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
               return { ...t, f6Order: order, f6Removed: (t.f6Removed || []).filter((p) => p !== nm), companions: order.filter((p) => active.includes(p)) };
             });
           }
-          newCompanionName = "";
+          newCompanionName = ""; redo11CompanionOpen = false; renderApp();
           break;
         }
         case "del-companion": {
@@ -9503,8 +9504,8 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
     });
 
 
-    // F9 · trip-planner-v32-redo10. In-memory undo only; no persisted tombstones.
-    const F9_VERSION = "trip-planner-v32-redo10";
+    // F9 · trip-planner-v32-redo11. In-memory undo only; no persisted tombstones.
+    const F9_VERSION = "trip-planner-v32-redo11";
     let f9Undo = null, f9UndoTimer = null, f9Deleting = false, f9Restoring = false;
     let f9Origin = null, f9Errors = [], f9DialogOpen = false;
     const f9Clone = value => structuredClone(value);
@@ -9602,7 +9603,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
       if (action === 'add-check') return checkDraft.text.trim() ? '' : '請輸入行前清單內容';
       if (action === 'add-shop') return shopDraft.name.trim() ? '' : '請輸入購物項目名稱';
       if (action === 'add-extra-bullet') return (bulletDrafts[origin.scope] || '').trim() ? '' : '請輸入條列內容';
-      if (action === 'add-companion') return newCompanionName.trim() ? '' : '請輸入旅伴名稱';
+
       if (action === 'add-booking') return bookingDraft.item?.trim() ? '' : '請輸入預約項目名稱';
       return null;
     }
@@ -9636,7 +9637,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
         bar.innerHTML = '已刪除（8 秒內可復原） <button type="button" style="color:#dc2626;font-weight:800">復原</button>'; bar.querySelector('button').onclick = f9Restore; document.body.append(bar);
       }
     }
-        function n2CompanionsHtml(trip,tokens) { return `<section data-n2-companions class="p-3 rounded-xl border space-y-2"><h3 class="font-extrabold">👥 旅伴管理</h3>            <div class="flex flex-wrap items-center gap-1.5">
+        function n2CompanionsHtml(trip,tokens) { return `<section data-n2-companions class="p-3 rounded-xl border space-y-2"><h3 class="font-extrabold">👥 旅伴管理 <button type="button" data-action="redo11-companion-toggle" aria-label="展開或收起旅伴輸入" aria-expanded="${redo11CompanionOpen}" aria-controls="redo11-companion-entry" class="px-2.5 py-1 rounded-xl font-bold border">＋</button></h3>            <div class="flex flex-wrap items-center gap-1.5">
               ${(trip.companions || ["我"])
                 .map(
                   (c) => `
@@ -9651,12 +9652,12 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
               `
                 )
                 .join("")}
-              <div class="flex gap-1">
+              ${redo11CompanionOpen ? `<div id="redo11-companion-entry" class="flex gap-1 n31-companion-input">
                 <input type="text" value="${escapeHtml(newCompanionName)}" data-bind="newCompanion" placeholder="新增旅伴..."
                   class="w-24 px-2 py-1 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
                 <button type="button" data-action="add-companion" class="px-2.5 py-1 rounded-xl font-bold text-white"
-                  style="background:${tokens.primary}">＋</button>
-              </div>
+                  style="background:${tokens.primary}">新增</button>
+              </div>` : ""}
             </div>
 
 </section>`; }
@@ -9813,7 +9814,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
 
 
     /* N3 — local-file candidate; export/import preview, stable record metadata. */
-    const N3_VERSION = 'trip-planner-v32-redo10'; // confirmed cache/version label
+    const N3_VERSION = 'trip-planner-v32-redo11'; // confirmed cache/version label
     const N3_UNKNOWN = '1970-01-01T00:00:00.000Z';
     const n3Tech = new Set(['id','modifiedAt','exportMeta','n3Migration','sourceIds']);
     const n3View = new Set(['collapsedSections','activeTripId','compareTripId','activeSheetId','theme','bottomTabs','n3Settings','layout']);
@@ -10250,7 +10251,7 @@ const n31BaseTokens=getThemeTokens;
 getThemeTokens=function(theme,dark){const t=n31BaseTokens(theme,dark);if(theme?.mode==='custom')return t;return {...t,primary:({system:'#b7c7bd',journal:'#d0b9a9',ocean:'#aec2cd',forest:'#b8c9b3',sakura:'#d7bbc3',night:'#cbb5a8'})[theme?.mode]||'#b7c7bd',pageBg:t.dark?'#202725':'#eeeee7',cardBg:t.dark?'#29322f':'#f4f1eb',softBg:t.dark?'#35403a':'#e5e8df',inputBg:t.dark?'#252e29':'#f5f3ed',line:t.dark?'#77867b':'#9ba99e',ink:t.dark?'#f0f1e9':'#28332f',mute:t.dark?'#c1ccc1':'#536358'};};
 function n31Skin(){const t=getThemeTokens(appState.theme,systemDark);for(const [k,v]of Object.entries({card:t.cardBg,ink:t.ink,soft:t.softBg,line:t.line,primary:t.primary}))document.documentElement.style.setProperty('--n31-'+k,v);document.querySelectorAll('button').forEach(b=>{for(const node of b.childNodes)if(node.nodeType===3){const v=node.textContent.replaceAll('➕','＋').replaceAll('➖','－');if(v!==node.textContent)node.textContent=v;}const label=b.textContent.trim();b.classList.toggle('n31-plus',label.startsWith('＋'));b.classList.toggle('n31-minus',label.startsWith('－'));});if(appState.theme?.mode!=='custom')document.querySelectorAll('button,[class*="bg-"],[class*="text-"],[class*="rounded-full"]').forEach(e=>{if(e.closest('[data-action="close-palette"],.rich-note-editor,[contenteditable],[data-cmd="foreColor"],[data-cmd="hiliteColor"],[data-cmd="backColor"]')||e.matches('[data-action="sketch-color"]')||e.classList.contains('n31-plus')||e.classList.contains('n31-minus'))return;const c=getComputedStyle(e);for(const prop of ['backgroundColor','color']){const m=c[prop].match(/[\d.]+/g)?.map(Number);if(!m||m.length<3||(m[3]??1)===0)continue;const hi=Math.max(...m.slice(0,3)),lo=Math.min(...m.slice(0,3));if(hi-lo<35)return;const muted=m.slice(0,3).map(v=>Math.round(v*.23+(prop==='color'?(t.dark?223:55):190)*.77));e.style[prop]='rgb('+muted.join(',')+')';}});}
 function n31Contrast(){document.querySelectorAll('button,a[href],[class*="rounded-full"],[class*="text-white"]').forEach(e=>{if(e.closest('[data-action="close-palette"],.rich-note-editor,[contenteditable],[data-cmd="foreColor"],[data-cmd="hiliteColor"],[data-cmd="backColor"]')||e.matches('[data-action="sketch-color"]')||e.classList.contains('n31-plus')||e.classList.contains('n31-minus'))return;let bg=null,p=e;while(p){const c=getComputedStyle(p).backgroundColor.match(/[\d.]+/g)?.map(Number);if(c&&c.length>=3&&(c[3]??1)>.98){bg=c;break;}p=p.parentElement;}if(!bg)return;const l=bg.slice(0,3).map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});const lum=l[0]*.2126+l[1]*.7152+l[2]*.0722;e.style.setProperty('color',appState.theme?.mode==='custom'?(lum>.179?'#000000':'#ffffff'):(lum>.28?'#25332b':'#f3f4ed'),'important');e.querySelectorAll('span').forEach(s=>s.style.setProperty('color','inherit','important'));});}
-function n31Mount(){n31Rows();n31Skin();const csv=document.querySelector('[data-action="export-sheet-csv"]');if(csv){csv.title=csv.textContent.trim();csv.textContent='匯出篩選';}const names={docs:'證件',tech:'電子',clothes:'衣物',meds:'藥品',toiletries:'盥洗'},trip=getActiveTrip();document.querySelectorAll('[data-action="add-pack"],[data-action="add-all-packs"]').forEach(b=>{const bundle=PACKING_BUNDLES.find(x=>x.key===b.dataset.packKey),full=bundle?bundle.items.every(x=>(trip.checklist||[]).some(c=>c.text===x)):n30AllPacked(trip);b.textContent=(full?'－':'＋')+(bundle?names[bundle.key]:'');b.setAttribute('aria-pressed',String(full));b.setAttribute('aria-label',(full?'收回':'加入')+(bundle?bundle.title:'全部行前包'));});for(const btn of document.querySelectorAll('[data-action="add-companion"]')){const input=btn.parentElement.querySelector('[data-bind="newCompanion"]');if(input){const section=btn.closest('section'),heading=[...(section?.querySelectorAll('h3,h4')||[])].find(e=>e.textContent.includes('旅伴管理'));if(heading){heading.classList.add('n31-companion-title');heading.append(btn);input.parentElement.classList.add('n31-companion-input');}}}
+function n31Mount(){n31Rows();n31Skin();const csv=document.querySelector('[data-action="export-sheet-csv"]');if(csv){csv.title=csv.textContent.trim();csv.textContent='匯出篩選';}const names={docs:'證件',tech:'電子',clothes:'衣物',meds:'藥品',toiletries:'盥洗'},trip=getActiveTrip();document.querySelectorAll('[data-action="add-pack"],[data-action="add-all-packs"]').forEach(b=>{const bundle=PACKING_BUNDLES.find(x=>x.key===b.dataset.packKey),full=bundle?bundle.items.every(x=>(trip.checklist||[]).some(c=>c.text===x)):n30AllPacked(trip);b.textContent=(full?'－':'＋')+(bundle?names[bundle.key]:'');b.setAttribute('aria-pressed',String(full));b.setAttribute('aria-label',(full?'收回':'加入')+(bundle?bundle.title:'全部行前包'));});
 const panel=document.querySelector('.n29-panel'),print=document.querySelector('[data-action="open-popup-print"]'),open=document.querySelector('[data-action="open-print"]');if(print){print.title='開啟獨立列印視窗';print.textContent='列印視窗';}if(!panel&&print&&!document.querySelector('.n31-output')){const output=document.createElement('details');output.className='n31-output no-print';output.innerHTML='<summary>輸出設定</summary><div><label>輸出比例<select data-n29-layout="scale">'+Array.from({length:51},(_,i)=>'<option '+(n29Layout(appState.layout).scale===i+80?'selected':'')+'>'+(i+80)+'%</option>').join('')+'</select></label><label>輸出字體<select data-n29-layout="font">'+N29_FONTS.map(f=>'<option value="'+f[0]+'" '+(n29Layout(appState.layout).font===f[0]?'selected':'')+'>'+f[1]+'</option>').join('')+'</select></label></div>'+n30FontUI();output.querySelectorAll('[data-n29-layout="scale"] option').forEach((o,i)=>o.value=i+80);print.parentElement.classList.add('print-actions-row');print.parentElement.append(output);}n31Skin();n31Contrast();n28FitLabels();n31Fit();}
 function n31WheelPaint(){document.querySelectorAll('.wheel').forEach(w=>{const n=Math.round(w.scrollTop/40);w.querySelectorAll('.wheel-item').forEach((e,i)=>{const distance=Math.abs(i-n);e.classList.toggle('n31-wheel-selected',i===n);e.style.opacity=distance===0?'1':distance===1?'.55':'.25';});});}document.addEventListener('scroll',e=>{if(e.target.classList?.contains('wheel'))n31WheelPaint();},true);
 function n31Rows(){document.querySelectorAll('.n27-tools,.n30-toolbar,.n29-update-row,div.overflow-x-auto:has(>[data-action="rich-undo"])').forEach(row=>{row.classList.add('n31-actions');const rich=!!row.querySelector(':scope>[data-action="rich-undo"]');if(!rich)row.querySelectorAll('button').forEach(b=>{if((b.dataset.kind==='rich'||b.hasAttribute('data-n27-shop-rich'))&&b.textContent.includes('自由文字')){b.title=b.textContent.trim();b.setAttribute('aria-label',b.title);b.textContent='＋ 文字';}});if(rich){for(const e of row.children){if(e.tagName==='SPAN'&&!e.textContent.trim())e.style.display='none';if(!e.matches('button,label'))continue;const text=e.textContent.trim(),action=e.dataset.action;let short=text;if(action==='toggle-rich-popover')short=text.includes('格式')?'Aa':text.includes('表格')?'⊞':text.includes('螢光')?'螢':text;if(action==='rich-insert-checklist')short='☑';if(e.tagName==='LABEL')short='📎';if(action==='open-sketch-modal')short='✎';if(action==='open-link-modal')short='🔗';if(action==='rich-jump')short=e.dataset.pos==='top'?'⤒':'⤓';if(action==='rich-cmd')short=({'⇤ 左':'⇤','↔ 中':'↔','⇥ 右':'⇥','⇥ 縮排':'→','⇤ 凸排':'←','❝ 引言':'❝'})[text]||text;if(short!==text){e.title=e.title||text;e.setAttribute('aria-label',e.getAttribute('aria-label')||text);if(e.tagName==='LABEL'){for(const n of e.childNodes)if(n.nodeType===3&&n.textContent.trim())n.textContent=short;}else e.textContent=short;}}}for(const e of row.children)if(e.matches('button,label')){if(rich||row.classList.contains('n27-tools')){e.style.setProperty('flex','0 0 auto','important');e.style.setProperty('width','auto','important');e.style.setProperty('min-width',rich?'40px':'80px','important');e.style.setProperty('max-width','none','important');e.style.setProperty('padding','8px','important');}else{e.style.setProperty('flex','1 1 0','important');e.style.setProperty('width','0px','important');e.style.setProperty('min-width','0px','important');e.style.setProperty('max-width','none','important');e.style.setProperty('padding',rich?'2px 0':'4px 1px','important');}}row.classList.toggle('n31-rich-actions',rich);});}
@@ -10261,7 +10262,7 @@ new MutationObserver(()=>{n31Rows();n31WheelPaint();n31Skin();n31Contrast();n28F
 
 
 /* redo1: only original-source projections, optional endpoints, neutral overlap. */
-const R1='trip-planner-v32-redo10',r1esc=x=>escapeHtml(String(x??''));
+const R1='trip-planner-v32-redo11',r1esc=x=>escapeHtml(String(x??''));
 function r1At(d,t){if(!/^\d{4}-\d{2}-\d{2}$/.test(d||'')||!/^\d{2}:\d{2}$/.test(t||''))return null;const v=Date.parse(d+'T'+t+':00Z');return Number.isFinite(v)?v/60000:null}
 function r1Source(tr){const rows=[];for(const [kind,items,sd,st,ed,et,cat]of [['flights',tr.flights,'depDate','depTime','arrDate','arrTime','flight'],['transport',tr.transport,'startDate','depTime','r1EndDate','r1EndTime','transit'],['hotels',tr.hotels,'checkIn','checkInTime','checkOut','checkOutTime','hotel'],['bookings',tr.bookings,'startDate','timeSlot','r1EndDate','r1EndTime','sight']])for(const x of items||[]){const a=r1At(x[sd],x[st]),b=r1At(x[ed],x[et]);rows.push({kind,id:x.id,cat:kind==='bookings'?({票券:'ticket',餐廳:'restaurant',體驗:'experience',其他:'other'}[x.bookingType||'票券']||'ticket'):cat,title:x.flightNo?[x.flightNo,x.depAirport?'('+x.depAirport+'→'+(x.arrAirport||'')+')':''].filter(Boolean).join(' '):x.passName||x.name||x.item||'未命名',date:x[sd]||'',time:x[st]||'',endDate:x[ed]||'',endTime:x[et]||'',a,b:a!==null&&b!==null&&b>a?b:null})}return rows.sort((x,y)=>(x.a??Infinity)-(y.a??Infinity))}
 function r1On(x,date){const a=r1At(date,'00:00');return a!==null&&(x.a===null?x.date===date:x.b!==null?x.a<a+1440&&x.b>a:x.date===date)}
