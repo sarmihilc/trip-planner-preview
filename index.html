@@ -3234,9 +3234,9 @@ html body .n31-rich-actions>label{color:#28332f!important;background-color:#dce4
       if(!n29Dialog){
         n29Dialog=document.createElement('dialog');
         n29Dialog.className='no-print';
-        n29Dialog.setAttribute('aria-labelledby','redo30-update-title');
+        n29Dialog.setAttribute('aria-labelledby','redo29-update-title');
         n29Dialog.style.cssText='position:fixed;inset:0;margin:auto;height:fit-content;width:min(20rem,calc(100% - 32px));padding:16px;border:1px solid var(--n31-line,#ccc);border-radius:16px;background:var(--n31-card,#fff);color:var(--n31-ink,#222)';
-        n29Dialog.innerHTML='<h2 id="redo30-update-title" style="font-size:1.1rem;font-weight:bold">檢查更新</h2><div data-n29-ver style="font-size:13px;opacity:.7;margin-top:4px"></div><p role="status" style="margin:10px 0 14px;font-size:14px;line-height:1.5"></p><div data-n29-actions style="display:flex;gap:8px"><button type="button" autofocus data-n29-close>關閉</button><button type="button" data-n29-retry hidden>重試</button><button type="button" data-n29-reload hidden>重新整理</button></div>';
+        n29Dialog.innerHTML='<h2 id="redo29-update-title" style="font-size:1.1rem;font-weight:bold">檢查更新</h2><div data-n29-ver style="font-size:13px;opacity:.7;margin-top:4px"></div><p role="status" style="margin:10px 0 14px;font-size:14px;line-height:1.5"></p><div data-n29-actions style="display:flex;gap:8px"><button type="button" autofocus data-n29-close>關閉</button><button type="button" data-n29-retry hidden>重試</button><button type="button" data-n29-reload hidden>重新整理</button></div>';
         n29Dialog.querySelector('[data-n29-ver]').textContent='目前版本 '+(String(N3_VERSION).match(/redo\d+/)||[N3_VERSION])[0];
         n29Dialog.querySelectorAll('[data-n29-actions]>button').forEach(x=>x.style.cssText='flex:1;min-width:0;height:36px;box-sizing:border-box;border:1px solid #7d8a82;border-radius:12px;background:#dfe5df;color:#28332f;font-weight:bold');
         n29Dialog.querySelector('[data-n29-close]').onclick=()=>n29Dialog.close();
@@ -6719,15 +6719,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
                             </div>
                             <div class="hub-actions flex items-center gap-1.5 pt-1">
                               ${!isCur ? `<button type="button" data-action="select-hub-trip" data-trip-id="${escapeHtml(tr.id)}" class="rounded-xl border font-bold">開啟</button>` : ""}
-                              ${
-                                !isCur
-                                  ? `<button type="button" data-action="toggle-compare-trip" data-trip-id="${escapeHtml(tr.id)}"
-                                      class="px-2.5 py-1 rounded-xl border font-bold"
-                                      style="border-color:${isCmp ? tokens.primary : tokens.line};color:${isCmp ? tokens.primary : tokens.ink}">
-                                      ${isCmp ? "👁 對照中" : "右側對照"}
-                                    </button>`
-                                  : ""
-                              }
+                              
                               <button type="button" data-action="dup-trip" data-trip-id="${escapeHtml(tr.id)}"
                                 class="px-2 py-1 rounded-xl border font-semibold" style="border-color:${tokens.line}">複製</button>
                               ${isCur ? (() => `${
@@ -6759,29 +6751,7 @@ ${
                       .join("")}
                   </div>
 
-                  ${
-                    compareTrip
-                      ? (() => {
-                        const n = (t) => t.name || `行程 ${appState.trips.findIndex((x) => x.id === t.id) + 1}`;
-                        const day = (t) => (t.startDate ? t.startDate.replace(/-/g, "/") : "未設定");
-                        const money = (v) => `約 $${Math.round(v).toLocaleString()}`;
-                        const other = computeTripAnalytics(compareTrip).totalTwd;
-                        const rows = [
-                          ["目的地", trip.destination || "未填", compareTrip.destination || "未填"],
-                          ["出發日", day(trip), day(compareTrip)],
-                          ["天數", `${trip.daysCount} 天`, `${compareTrip.daysCount} 天`],
-                          ["花費", money(analytics.totalTwd), money(other)],
-                          ["住宿", `${(trip.hotels || []).length} 筆`, `${(compareTrip.hotels || []).length} 筆`],
-                          ["清單", `${(trip.checklist || []).length} 項`, `${(compareTrip.checklist || []).length} 項`]
-                        ];
-                        return `<div class="cmp-box p-2 rounded-2xl border text-xs" style="background:${tokens.softBg};border-color:${tokens.primary}">
-                          <table class="cmp-table"><thead><tr><th></th><th>${escapeHtml(n(trip))}（目前）</th><th>${escapeHtml(n(compareTrip))}</th></tr></thead>
-                          <tbody>${rows.map(([k, x, y]) => `<tr${x !== y ? ' class="cmp-diff"' : ""}><th>${k}</th><td>${escapeHtml(x)}</td><td>${escapeHtml(y)}</td></tr>`).join("")}</tbody></table>
-                          <div class="cmp-actions"><button type="button" data-action="copy-compare-checklist">匯入它的清單</button><button type="button" data-action="close-compare-trip">關閉對照</button></div>
-                        </div>`;
-                      })()
-                      : ""
-                  }
+                  
 <details class="hub-cal"><summary>跨行程月曆</summary>
 <div class="p-3 rounded-2xl border space-y-2 text-xs" style="background:${tokens.softBg};border-color:${tokens.line}">
                     <div class="flex items-center justify-between">
@@ -7707,7 +7677,7 @@ ${deviceStorageEst ? `<div class="flex justify-between"><span>裝置總配額</s
             .filter((c) => !existing.has(c.text))
             .map((c) => ({ ...c, id: uid(), done: false }));
           updateActiveTrip((t) => ({ ...t, checklist: [...(t.checklist || []), ...added] }));
-          notify(`已從對照行程匯入 ${added.length} 項行前清單`);
+          window.cmpToast(`已匯入 ${added.length} 項行前清單`);
           break;
         }
         case "dup-trip": {
@@ -9528,8 +9498,8 @@ ${deviceStorageEst ? `<div class="flex justify-between"><span>裝置總配額</s
     });
 
 
-    // F9 · trip-planner-v32-redo30. In-memory undo only; no persisted tombstones.
-    const F9_VERSION = "trip-planner-v32-redo30";
+    // F9 · trip-planner-v32-redo29. In-memory undo only; no persisted tombstones.
+    const F9_VERSION = "trip-planner-v32-redo29";
     let f9Undo = null, f9UndoTimer = null, f9Deleting = false, f9Restoring = false;
     let f9Origin = null, f9Errors = [], f9DialogOpen = false;
     const f9Clone = value => structuredClone(value);
@@ -9838,7 +9808,7 @@ ${deviceStorageEst ? `<div class="flex justify-between"><span>裝置總配額</s
 
 
     /* N3 — local-file candidate; export/import preview, stable record metadata. */
-    const N3_VERSION = 'trip-planner-v32-redo30'; // confirmed cache/version label
+    const N3_VERSION = 'trip-planner-v32-redo29'; // confirmed cache/version label
     const N3_UNKNOWN = '1970-01-01T00:00:00.000Z';
     const n3Tech = new Set(['id','modifiedAt','exportMeta','n3Migration','sourceIds']);
     const n3View = new Set(['collapsedSections','activeTripId','compareTripId','activeSheetId','theme','bottomTabs','n3Settings','layout']);
@@ -10286,7 +10256,7 @@ new MutationObserver(()=>{n31Rows();n31WheelPaint();n31Skin();n31Contrast();n28F
 
 
 /* redo1: only original-source projections, optional endpoints, neutral overlap. */
-const R1='trip-planner-v32-redo30',r1esc=x=>escapeHtml(String(x??''));
+const R1='trip-planner-v32-redo29',r1esc=x=>escapeHtml(String(x??''));
 function r1At(d,t){if(!/^\d{4}-\d{2}-\d{2}$/.test(d||'')||!/^\d{2}:\d{2}$/.test(t||''))return null;const v=Date.parse(d+'T'+t+':00Z');return Number.isFinite(v)?v/60000:null}
 function r1Source(tr){const rows=[];for(const [kind,items,sd,st,ed,et,cat]of [['flights',tr.flights,'depDate','depTime','arrDate','arrTime','flight'],['transport',tr.transport,'startDate','depTime','r1EndDate','r1EndTime','transit'],['hotels',tr.hotels,'checkIn','checkInTime','checkOut','checkOutTime','hotel'],['bookings',tr.bookings,'startDate','timeSlot','r1EndDate','r1EndTime','sight']])for(const x of items||[]){const r17day=kind==='transport'&&x.r17&&!x[st]&&x[ed],a=r1At(x[sd],r17day?'00:00':x[st]),b=r1At(x[ed],x[et]);rows.push({kind,id:x.id,cat:kind==='bookings'?({票券:'ticket',餐廳:'restaurant',體驗:'experience',其他:'other'}[x.bookingType||'票券']||'ticket'):cat,title:x.flightNo?[x.flightNo,x.depAirport?'('+x.depAirport+'→'+(x.arrAirport||'')+')':''].filter(Boolean).join(' '):x.passName||x.name||x.item||'未命名',date:x[sd]||'',time:x[st]||'',endDate:x[ed]||'',endTime:x[et]||'',r17day:!!r17day,r17n:kind==='transport'&&x.r17?.type==='natural'&&!x.r17.override&&x[sd]?+x.r17.count:0,a,b:a!==null&&b!==null&&b>a?b:null})}return rows.sort((x,y)=>(x.a??Infinity)-(y.a??Infinity))}
 function r1On(x,date){const a=r1At(date,'00:00');return a!==null&&(x.a===null?x.date===date:x.b!==null?x.a<a+1440&&x.b>a:x.date===date)}
@@ -10540,13 +10510,5 @@ document.addEventListener('scroll',e=>{if(e.target.classList?.contains('hub-shee
 document.addEventListener('toggle',e=>{if(e.target.classList?.contains('hub-cal')&&e.target.isConnected)cal=e.target.open},true);
 document.addEventListener('click',e=>{if(e.target.classList?.contains('hub-back'))e.target.querySelector('.hub-x')?.click()});
 new MutationObserver(()=>{const n=document.querySelector('.hub-sheet');if(!n){cur=null;top=0;cal=false;return}if(n!==cur){cur=n;const d=n.querySelector('.hub-cal');if(d)d.open=cal;n.scrollTop=top}}).observe(document.documentElement,{childList:true,subtree:true});})();</script>
-<style id="compare-table-layout">
-html body .hub-sheet .cmp-table{width:100%;table-layout:fixed;border-collapse:collapse}
-html body .hub-sheet .cmp-table th,html body .hub-sheet .cmp-table td{padding:7px 4px;text-align:center;vertical-align:middle;overflow-wrap:anywhere;border-bottom:1px solid rgba(127,140,132,.35)}
-html body .hub-sheet .cmp-table tr>:first-child{width:22%;font-weight:700;opacity:.85}
-html body .hub-sheet .cmp-table tr.cmp-diff td{background:rgba(214,160,70,.28)}
-html body .hub-sheet .cmp-actions{display:flex;gap:8px;margin-top:8px}
-html body .hub-sheet .cmp-actions>button{flex:1;min-width:0;height:36px!important;min-height:36px!important;display:flex;align-items:center;justify-content:center;border:1px solid #7d8a82!important;border-radius:12px;background:#dfe5df!important;color:#28332f!important;font-weight:700}
-</style>
 </body>
 </html>
