@@ -3234,9 +3234,9 @@ html body .n31-rich-actions>label{color:#28332f!important;background-color:#dce4
       if(!n29Dialog){
         n29Dialog=document.createElement('dialog');
         n29Dialog.className='no-print';
-        n29Dialog.setAttribute('aria-labelledby','redo27-update-title');
+        n29Dialog.setAttribute('aria-labelledby','redo28-update-title');
         n29Dialog.style.cssText='position:fixed;inset:0;margin:auto;height:fit-content;width:min(20rem,calc(100% - 32px));padding:16px;border:1px solid var(--n31-line,#ccc);border-radius:16px;background:var(--n31-card,#fff);color:var(--n31-ink,#222)';
-        n29Dialog.innerHTML='<h2 id="redo27-update-title" style="font-size:1.1rem;font-weight:bold">檢查更新</h2><div data-n29-ver style="font-size:13px;opacity:.7;margin-top:4px"></div><p role="status" style="margin:10px 0 14px;font-size:14px;line-height:1.5"></p><div data-n29-actions style="display:flex;gap:8px"><button type="button" autofocus data-n29-close>關閉</button><button type="button" data-n29-retry hidden>重試</button><button type="button" data-n29-reload hidden>重新整理</button></div>';
+        n29Dialog.innerHTML='<h2 id="redo28-update-title" style="font-size:1.1rem;font-weight:bold">檢查更新</h2><div data-n29-ver style="font-size:13px;opacity:.7;margin-top:4px"></div><p role="status" style="margin:10px 0 14px;font-size:14px;line-height:1.5"></p><div data-n29-actions style="display:flex;gap:8px"><button type="button" autofocus data-n29-close>關閉</button><button type="button" data-n29-retry hidden>重試</button><button type="button" data-n29-reload hidden>重新整理</button></div>';
         n29Dialog.querySelector('[data-n29-ver]').textContent='目前版本 '+(String(N3_VERSION).match(/redo\d+/)||[N3_VERSION])[0];
         n29Dialog.querySelectorAll('[data-n29-actions]>button').forEach(x=>x.style.cssText='flex:1;min-width:0;height:36px;box-sizing:border-box;border:1px solid #7d8a82;border-radius:12px;background:#dfe5df;color:#28332f;font-weight:bold');
         n29Dialog.querySelector('[data-n29-close]').onclick=()=>n29Dialog.close();
@@ -6634,21 +6634,12 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
                   class="w-8 h-8 rounded-xl border flex items-center justify-center font-extrabold text-sm shrink-0"
                   style="background:${tokens.softBg};border-color:${tokens.line}" title="目錄與尋找">☰</button><div class="redo10-update"><button type="button" class="px-2.5 py-1.5 rounded-xl border text-xs font-semibold shrink-0" data-n29-check>檢查更新</button></div>
 
-                <select data-bind="switchActiveTrip"
-                  class="px-2.5 py-1.5 rounded-xl border text-xs font-extrabold outline-none shrink-0 max-w-[135px]"
-                  style="background:${tokens.softBg};border-color:${tokens.line};color:${tokens.ink}">
-                  ${appState.trips
-                    .map(
-                      (t, i) =>
-                        `<option value="${escapeHtml(t.id)}" ${t.id === trip.id ? "selected" : ""}>${escapeHtml(t.name || `行程 ${i + 1}`)}</option>`
-                    )
-                    .join("")}
-                </select>
+                
 
                 <button type="button" data-action="toggle-hub" aria-expanded="${showHub}"
                   class="px-2.5 py-1.5 rounded-xl border text-xs font-extrabold shrink-0"
                   style="background:${showHub ? tokens.primary : tokens.softBg};border-color:${showHub ? tokens.primary : tokens.line};color:${showHub ? "#ffffff" : tokens.ink}">
-                  🗂 多行程總控台 (${appState.trips.length})
+                  ${escapeHtml(trip.name || `行程 ${appState.trips.findIndex((t) => t.id === trip.id) + 1}`)}（${appState.trips.length}）▾
                 </button>
 
                 <button type="button" data-action="add-trip"
@@ -6686,25 +6677,12 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
               ${
                 showHub
                   ? `
-                <section class="p-4 rounded-3xl border shadow-sm space-y-3" style="background:${tokens.cardBg};border-color:${tokens.line}">
-                  <div class="flex items-center justify-between">
-                    <div>
-                      <h2 class="font-extrabold text-sm">🗂 多行程總控台（倒數・統整月曆・重疊警示・並排對照）</h2>
-                      <p class="text-[11px] opacity-70">平行管理多趟獨立行程，自動標示重疊日期並支援左右對照</p>
-                    </div>
-                    <button type="button" data-action="toggle-hub" class="px-2.5 py-1 rounded-xl border text-xs font-bold" style="border-color:${tokens.line}">收合</button>
-                  </div>
-<div class="hdr-clear flex items-center gap-2">${
-                  !confirmClearTrip
-                    ? `<button type="button" data-action="ask-clear-trip"
-                        class="px-2.5 py-1.5 rounded-xl border text-xs font-semibold shrink-0"
-                        style="background:${tokens.softBg};border-color:${tokens.line}">清空本行程</button>`
-                    : `<span class="inline-flex items-center gap-1 px-2 py-1 rounded-xl border border-rose-400 bg-rose-500/10 text-[11px] shrink-0">
-                        <span class="text-rose-500 font-bold">確定清空？</span>
-                        <button type="button" data-action="confirm-clear-trip" class="px-1.5 py-0.5 rounded bg-rose-600 text-white font-bold">是</button>
-                        <button type="button" data-action="cancel-clear-trip" class="px-1">否</button>
-                      </span>`
-                }</div>
+                <div class="hub-back"><section role="dialog" aria-label="行程總控台" class="hub-sheet p-4 rounded-3xl border shadow-sm space-y-3" style="background:${tokens.cardBg};border-color:${tokens.line}">
+                  <div class="hub-head">
+<h2 class="font-extrabold text-sm">行程總控台</h2>
+<details class="hub-info"><summary aria-label="說明">ℹ️</summary><p class="text-[11px]">平行管理多趟獨立行程，自動標示重疊日期並支援左右對照。</p></details>
+<button type="button" data-action="toggle-hub" class="hub-x" aria-label="關閉">✕</button>
+</div>
 
                   ${
                     hubCal.overlaps.length > 0
@@ -6726,7 +6704,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
                             <div class="flex items-center justify-between gap-2">
                               <div class="flex items-center gap-2 min-w-0">
                                 <span class="w-3 h-3 rounded-full shrink-0" style="background:${color}"></span>
-                                <span class="font-extrabold truncate">${escapeHtml(tr.name || `（空白行程 ${idx + 1}）`)}</span>
+                                <span class="font-extrabold">${escapeHtml(tr.name || `行程 ${idx + 1}`)}${isCur ? "・編輯中" : ""}</span>
                               </div>
                               ${
                                 cd !== null
@@ -6739,26 +6717,34 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
                             <div class="text-[11px] opacity-80">
                               📍 ${escapeHtml(tr.destination || "未填目的地")} ｜ 📅 ${escapeHtml(tr.startDate || "未設出發日")}（${tr.daysCount} 天）
                             </div>
-                            <div class="flex flex-wrap items-center gap-1.5 pt-1">
-                              <button type="button" data-action="select-hub-trip" data-trip-id="${escapeHtml(tr.id)}"
-                                class="px-2.5 py-1 rounded-xl font-bold text-white" style="background:${isCur ? tokens.primary : "#475569"}">
-                                ${isCur ? "編輯中" : "切換編輯"}
-                              </button>
+                            <div class="hub-actions flex items-center gap-1.5 pt-1">
+                              ${!isCur ? `<button type="button" data-action="select-hub-trip" data-trip-id="${escapeHtml(tr.id)}" class="rounded-xl border font-bold">開啟</button>` : ""}
                               ${
                                 !isCur
                                   ? `<button type="button" data-action="toggle-compare-trip" data-trip-id="${escapeHtml(tr.id)}"
                                       class="px-2.5 py-1 rounded-xl border font-bold"
                                       style="border-color:${isCmp ? tokens.primary : tokens.line};color:${isCmp ? tokens.primary : tokens.ink}">
-                                      ${isCmp ? "👁 對照中" : "設為右側對照"}
+                                      ${isCmp ? "👁 對照中" : "右側對照"}
                                     </button>`
                                   : ""
                               }
                               <button type="button" data-action="dup-trip" data-trip-id="${escapeHtml(tr.id)}"
                                 class="px-2 py-1 rounded-xl border font-semibold" style="border-color:${tokens.line}">複製</button>
-                              ${
-                                confirmDeleteTripId !== tr.id
+                              ${isCur ? (() => `${
+                  !confirmClearTrip
+                    ? `<button type="button" data-action="ask-clear-trip"
+                        class="px-2.5 py-1.5 rounded-xl border text-xs font-semibold shrink-0"
+                        style="background:${tokens.softBg};border-color:${tokens.line}">清空</button>`
+                    : `<span class="inline-flex items-center gap-1 px-2 py-1 rounded-xl border border-rose-400 bg-rose-500/10 text-[11px] shrink-0">
+                        <span class="text-rose-500 font-bold">確定清空？</span>
+                        <button type="button" data-action="confirm-clear-trip" class="px-1.5 py-0.5 rounded bg-rose-600 text-white font-bold">是</button>
+                        <button type="button" data-action="cancel-clear-trip" class="px-1">否</button>
+                      </span>`
+                }`)() : ""}
+${
+                                isCur && appState.trips.length <= 1 ? "" : confirmDeleteTripId !== tr.id
                                   ? `<button type="button" data-action="ask-del-trip" data-trip-id="${escapeHtml(tr.id)}"
-                                      class="px-2 py-1 rounded-xl border border-rose-300 text-rose-500 font-bold ml-auto">
+                                      class="hub-del rounded-xl border font-bold">
                                       ${appState.trips.length <= 1 ? "清空卡片" : "刪除"}
                                     </button>`
                                   : `<span class="inline-flex items-center gap-1 ml-auto">
@@ -6773,9 +6759,10 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
                       .join("")}
                   </div>
 
-                  <div class="p-3 rounded-2xl border space-y-2 text-xs" style="background:${tokens.softBg};border-color:${tokens.line}">
+                  <details class="hub-cal"><summary>跨行程月曆</summary>
+<div class="p-3 rounded-2xl border space-y-2 text-xs" style="background:${tokens.softBg};border-color:${tokens.line}">
                     <div class="flex items-center justify-between">
-                      <span class="font-extrabold">🗓 跨行程統整月曆（點擊日期查看當日所有時段明細）</span>
+                      <span class="font-extrabold">點日期看當日明細</span>
                       <div class="flex items-center gap-1.5">
                         <button type="button" data-action="hub-prev-month" class="px-2 py-0.5 rounded border" style="border-color:${tokens.line}">◀</button>
                         <span class="font-bold">${hubCalDate.getFullYear()}/${hubCalDate.getMonth() + 1}</span>
@@ -6869,7 +6856,8 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
                   `
                       : ""
                   }
-                </section>
+</details>
+</section></div>
               `
                   : ""
               }
@@ -7694,7 +7682,7 @@ ${deviceStorageEst ? `<div class="flex justify-between"><span>裝置總配額</s
           notify("已清空目前行程資料");
           break;
         }
-        case "select-hub-trip": {
+        case "select-hub-trip": showHub = false; {
           flushActiveRichEditors();
           const tid = actionEl.getAttribute("data-trip-id");
           commitState({ ...appState, activeTripId: tid });
@@ -9541,8 +9529,8 @@ ${deviceStorageEst ? `<div class="flex justify-between"><span>裝置總配額</s
     });
 
 
-    // F9 · trip-planner-v32-redo27. In-memory undo only; no persisted tombstones.
-    const F9_VERSION = "trip-planner-v32-redo27";
+    // F9 · trip-planner-v32-redo28. In-memory undo only; no persisted tombstones.
+    const F9_VERSION = "trip-planner-v32-redo28";
     let f9Undo = null, f9UndoTimer = null, f9Deleting = false, f9Restoring = false;
     let f9Origin = null, f9Errors = [], f9DialogOpen = false;
     const f9Clone = value => structuredClone(value);
@@ -9851,7 +9839,7 @@ ${deviceStorageEst ? `<div class="flex justify-between"><span>裝置總配額</s
 
 
     /* N3 — local-file candidate; export/import preview, stable record metadata. */
-    const N3_VERSION = 'trip-planner-v32-redo27'; // confirmed cache/version label
+    const N3_VERSION = 'trip-planner-v32-redo28'; // confirmed cache/version label
     const N3_UNKNOWN = '1970-01-01T00:00:00.000Z';
     const n3Tech = new Set(['id','modifiedAt','exportMeta','n3Migration','sourceIds']);
     const n3View = new Set(['collapsedSections','activeTripId','compareTripId','activeSheetId','theme','bottomTabs','n3Settings','layout']);
@@ -10299,7 +10287,7 @@ new MutationObserver(()=>{n31Rows();n31WheelPaint();n31Skin();n31Contrast();n28F
 
 
 /* redo1: only original-source projections, optional endpoints, neutral overlap. */
-const R1='trip-planner-v32-redo27',r1esc=x=>escapeHtml(String(x??''));
+const R1='trip-planner-v32-redo28',r1esc=x=>escapeHtml(String(x??''));
 function r1At(d,t){if(!/^\d{4}-\d{2}-\d{2}$/.test(d||'')||!/^\d{2}:\d{2}$/.test(t||''))return null;const v=Date.parse(d+'T'+t+':00Z');return Number.isFinite(v)?v/60000:null}
 function r1Source(tr){const rows=[];for(const [kind,items,sd,st,ed,et,cat]of [['flights',tr.flights,'depDate','depTime','arrDate','arrTime','flight'],['transport',tr.transport,'startDate','depTime','r1EndDate','r1EndTime','transit'],['hotels',tr.hotels,'checkIn','checkInTime','checkOut','checkOutTime','hotel'],['bookings',tr.bookings,'startDate','timeSlot','r1EndDate','r1EndTime','sight']])for(const x of items||[]){const r17day=kind==='transport'&&x.r17&&!x[st]&&x[ed],a=r1At(x[sd],r17day?'00:00':x[st]),b=r1At(x[ed],x[et]);rows.push({kind,id:x.id,cat:kind==='bookings'?({票券:'ticket',餐廳:'restaurant',體驗:'experience',其他:'other'}[x.bookingType||'票券']||'ticket'):cat,title:x.flightNo?[x.flightNo,x.depAirport?'('+x.depAirport+'→'+(x.arrAirport||'')+')':''].filter(Boolean).join(' '):x.passName||x.name||x.item||'未命名',date:x[sd]||'',time:x[st]||'',endDate:x[ed]||'',endTime:x[et]||'',r17day:!!r17day,r17n:kind==='transport'&&x.r17?.type==='natural'&&!x.r17.override&&x[sd]?+x.r17.count:0,a,b:a!==null&&b!==null&&b>a?b:null})}return rows.sort((x,y)=>(x.a??Infinity)-(y.a??Infinity))}
 function r1On(x,date){const a=r1At(date,'00:00');return a!==null&&(x.a===null?x.date===date:x.b!==null?x.a<a+1440&&x.b>a:x.date===date)}
@@ -10533,5 +10521,25 @@ html body header .hdr-row.hdr-row.hdr-row [data-action="open-drawer"]{padding:0 
 html body header .hdr-row.hdr-row.hdr-row>button,html body header .hdr-row.hdr-row.hdr-row .redo10-update button:not([hidden]),html body header .hdr-row.hdr-row.hdr-row summary,html body header .hdr-row.hdr-row.hdr-row details>summary{width:auto!important;min-width:0!important;max-width:none!important;flex:0 0 auto!important;padding:0 12px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:4px}
 html body header .hdr-row.hdr-row.hdr-row>select{width:auto!important;min-width:0!important;max-width:none!important;padding:0 12px!important;field-sizing:content}
 </style>
+<style id="hub-sheet-layout">
+.hub-back{position:fixed;inset:0;z-index:55;background:rgba(0,0,0,.55);display:flex;align-items:flex-start;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 12px) 12px 12px;margin:0!important}
+.hub-sheet{width:100%;max-width:36rem;max-height:100%;overflow-y:auto;overscroll-behavior:contain}
+.hub-head{display:flex;align-items:flex-start;gap:8px;flex-wrap:nowrap}.hub-info{flex:1;min-width:0}html body .hub-sheet .hub-info>summary{width:36px;justify-content:center;list-style:none}.hub-info>summary::-webkit-details-marker{display:none}html body .hub-sheet .hub-info>summary{background:transparent!important;border:0!important;box-shadow:none!important}.hub-head h2{line-height:36px}
+html body .hub-sheet summary{min-height:36px;display:flex;align-items:center;cursor:pointer}
+html body .hub-sheet .hub-cal>summary{justify-content:center;border:1px solid #7d8a82;border-radius:12px;background:#dfe5df;color:#28332f;font-weight:700;font-size:13px;margin-bottom:8px}
+html body .hub-sheet .hub-x{width:36px;height:36px;flex:none;border:1px solid #7d8a82;border-radius:12px}
+html body .hub-sheet .hub-actions{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto}
+html body .hub-sheet .hub-actions>button,html body .hub-sheet .hub-actions>span{flex:1 0 auto;height:36px!important;min-height:36px!important;margin:0!important;padding:0 6px!important;display:flex;align-items:center;justify-content:center;text-align:center;white-space:nowrap;font-size:13px;border:1px solid #7d8a82!important;border-radius:12px;background:#dfe5df!important;color:#28332f!important}
+html body .hub-sheet .hub-actions>span{gap:4px;padding:0 4px!important}
+html body .hub-sheet .hub-actions>span button{height:28px;padding:0 8px;border-radius:8px}
+html body .hub-sheet .hub-actions>.hub-del{color:#a3433a!important}
+html body .hub-sheet .hub-actions>button,html body .hub-sheet .hub-actions>button *{font-size:13px!important;font-weight:700!important}
+html body #root .hub-sheet .hub-actions>button.hub-del.hub-del,html body .hub-sheet .hub-actions>button.hub-del.hub-del.hub-del{color:#a3433a!important;-webkit-text-fill-color:#a3433a!important}
+</style>
+<script id="hub-sheet-state">(()=>{let top=0,cal=false,cur=null;
+document.addEventListener('scroll',e=>{if(e.target.classList?.contains('hub-sheet'))top=e.target.scrollTop},true);
+document.addEventListener('toggle',e=>{if(e.target.classList?.contains('hub-cal')&&e.target.isConnected)cal=e.target.open},true);
+document.addEventListener('click',e=>{if(e.target.classList?.contains('hub-back'))e.target.querySelector('.hub-x')?.click()});
+new MutationObserver(()=>{const n=document.querySelector('.hub-sheet');if(!n){cur=null;top=0;cal=false;return}if(n!==cur){cur=n;const d=n.querySelector('.hub-cal');if(d)d.open=cal;n.scrollTop=top}}).observe(document.documentElement,{childList:true,subtree:true});})();</script>
 </body>
 </html>
