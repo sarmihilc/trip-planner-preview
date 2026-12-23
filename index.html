@@ -7109,7 +7109,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
                     </div>
 
                     <!-- Apple 備忘錄條件快選與尋找取代 -->
-                    <div class="flex flex-wrap items-center gap-1 text-[10px]">
+                    <div class="toc-opts flex items-center gap-1 text-[10px]">
                       <button type="button" data-action="toggle-find-opt" data-opt="wholeWord"
                         class="px-2 py-0.5 rounded-full border font-bold"
                         style="background:${findState.wholeWord ? `${tokens.primary}22` : tokens.cardBg};border-color:${findState.wholeWord ? tokens.primary : tokens.line};color:${findState.wholeWord ? tokens.primary : tokens.ink}">
@@ -7154,7 +7154,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
                     </div>
                   </div>
 
-                  <div class="space-y-1">
+                  <div class="toc-pages space-y-1">
                     <div class="text-[11px] font-bold opacity-60 px-1">功能頁面</div>
                     ${NAV_PAGES.map(
                       (pg) => `
@@ -7169,15 +7169,14 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
                   </div>
 
                   <div class="space-y-1 pt-2 border-t" style="border-color:${tokens.line}">
-                    <div class="text-[11px] font-bold opacity-60 px-1">區塊排序目錄（跟隨總覽排序）</div><div class="flex gap-2"><button type="button" data-action="n26-sections-all" data-collapsed="false">全顯示</button><button type="button" data-action="n26-sections-all" data-collapsed="true">全隱藏</button></div>
+                    <div class="text-[11px] font-bold opacity-60 px-1">區塊顯示與排序</div><div class="flex gap-2"><button type="button" data-action="n26-sections-all" data-collapsed="false">全顯示</button><button type="button" data-action="n26-sections-all" data-collapsed="true">全隱藏</button></div>
                     ${orderedSections
                       .map((sk, idx) => {
                         const m = SECTION_META[sk];
                         return `
-                          <div class="flex items-center gap-2"><input type="checkbox" data-action="toggle-collapse" data-sec-key="${sk}" aria-label="顯示 ${escapeHtml(m?.title)}" ${trip.collapsedSections?.[sk] ? "" : "checked"}><button type="button" data-action="n3-go-section" data-sec-key="${sk}"
+                          <div class="toc-row flex items-center gap-2" data-drag-scope="section" data-drag-idx="${idx}"><span class="toc-grip drag-handle" role="button" aria-label="拖移排序 ${escapeHtml(m?.title)}" data-drag-start-scope="section" data-drag-start-idx="${idx}">⋮⋮</span><input type="checkbox" data-action="toggle-collapse" data-sec-key="${sk}" aria-label="顯示 ${escapeHtml(m?.title)}" ${trip.collapsedSections?.[sk] ? "" : "checked"}><button type="button" data-action="n3-go-section" data-sec-key="${sk}"
                             class="w-full px-2.5 py-1.5 rounded-lg flex items-center gap-2 text-left">
-                            <span class="font-mono text-[10px] opacity-60">${idx + 1}.</span>
-                            <span class="truncate">${m?.icon} ${escapeHtml(m?.title)}</span>
+                                                        <span class="toc-name">${m?.icon} ${escapeHtml(m?.title)}</span>
                           </button></div>
                         `;
                       })
@@ -9527,8 +9526,8 @@ ${deviceStorageEst ? `<div class="flex justify-between"><span>裝置總配額</s
     });
 
 
-    // F9 · trip-planner-v32-redo22. In-memory undo only; no persisted tombstones.
-    const F9_VERSION = "trip-planner-v32-redo22";
+    // F9 · trip-planner-v32-redo23. In-memory undo only; no persisted tombstones.
+    const F9_VERSION = "trip-planner-v32-redo23";
     let f9Undo = null, f9UndoTimer = null, f9Deleting = false, f9Restoring = false;
     let f9Origin = null, f9Errors = [], f9DialogOpen = false;
     const f9Clone = value => structuredClone(value);
@@ -9837,7 +9836,7 @@ ${deviceStorageEst ? `<div class="flex justify-between"><span>裝置總配額</s
 
 
     /* N3 — local-file candidate; export/import preview, stable record metadata. */
-    const N3_VERSION = 'trip-planner-v32-redo22'; // confirmed cache/version label
+    const N3_VERSION = 'trip-planner-v32-redo23'; // confirmed cache/version label
     const N3_UNKNOWN = '1970-01-01T00:00:00.000Z';
     const n3Tech = new Set(['id','modifiedAt','exportMeta','n3Migration','sourceIds']);
     const n3View = new Set(['collapsedSections','activeTripId','compareTripId','activeSheetId','theme','bottomTabs','n3Settings','layout']);
@@ -10285,7 +10284,7 @@ new MutationObserver(()=>{n31Rows();n31WheelPaint();n31Skin();n31Contrast();n28F
 
 
 /* redo1: only original-source projections, optional endpoints, neutral overlap. */
-const R1='trip-planner-v32-redo22',r1esc=x=>escapeHtml(String(x??''));
+const R1='trip-planner-v32-redo23',r1esc=x=>escapeHtml(String(x??''));
 function r1At(d,t){if(!/^\d{4}-\d{2}-\d{2}$/.test(d||'')||!/^\d{2}:\d{2}$/.test(t||''))return null;const v=Date.parse(d+'T'+t+':00Z');return Number.isFinite(v)?v/60000:null}
 function r1Source(tr){const rows=[];for(const [kind,items,sd,st,ed,et,cat]of [['flights',tr.flights,'depDate','depTime','arrDate','arrTime','flight'],['transport',tr.transport,'startDate','depTime','r1EndDate','r1EndTime','transit'],['hotels',tr.hotels,'checkIn','checkInTime','checkOut','checkOutTime','hotel'],['bookings',tr.bookings,'startDate','timeSlot','r1EndDate','r1EndTime','sight']])for(const x of items||[]){const r17day=kind==='transport'&&x.r17&&!x[st]&&x[ed],a=r1At(x[sd],r17day?'00:00':x[st]),b=r1At(x[ed],x[et]);rows.push({kind,id:x.id,cat:kind==='bookings'?({票券:'ticket',餐廳:'restaurant',體驗:'experience',其他:'other'}[x.bookingType||'票券']||'ticket'):cat,title:x.flightNo?[x.flightNo,x.depAirport?'('+x.depAirport+'→'+(x.arrAirport||'')+')':''].filter(Boolean).join(' '):x.passName||x.name||x.item||'未命名',date:x[sd]||'',time:x[st]||'',endDate:x[ed]||'',endTime:x[et]||'',r17day:!!r17day,r17n:kind==='transport'&&x.r17?.type==='natural'&&!x.r17.override&&x[sd]?+x.r17.count:0,a,b:a!==null&&b!==null&&b>a?b:null})}return rows.sort((x,y)=>(x.a??Infinity)-(y.a??Infinity))}
 function r1On(x,date){const a=r1At(date,'00:00');return a!==null&&(x.a===null?x.date===date:x.b!==null?x.a<a+1440&&x.b>a:x.date===date)}
@@ -10492,5 +10491,25 @@ html body header .hdr-row>button[data-action="open-drawer"]{width:36px!important
 html body header .hdr-row>button[data-action="add-trip"],html body header .hdr-row>button[data-action="toggle-hub"]{background:#dfe5df!important;color:#28332f!important}
 html body header .hdr-row>button[data-action="toggle-hub"][aria-expanded="true"]{border-width:3px!important}
 </style>
+<style id="drawer-layout">
+html body aside .toc-opts{display:flex!important;flex-wrap:nowrap!important;gap:8px!important;overflow-x:auto}
+html body aside .toc-opts>button{flex:0 0 auto!important;white-space:nowrap!important;height:36px!important;min-height:36px!important;padding:0 10px!important}
+html body aside .toc-pages{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+html body aside .toc-pages>*{margin:0!important}
+html body aside .toc-pages>div{grid-column:1/-1}
+html body aside .toc-pages>button{height:36px!important;min-height:36px!important;white-space:nowrap}
+html body aside button[data-action="n26-sections-all"]{height:36px!important;min-height:36px!important;flex:1}
+html body aside [data-action="set-find-scope"],html body aside [data-action="clear-global-query"],html body aside input[data-bind="findDrawerInput"]{height:36px!important;min-height:36px!important}
+html body aside .toc-grip{flex:0 0 36px!important;width:36px;height:36px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;touch-action:none}
+html body aside .toc-row>button{flex:1;min-width:0;min-height:36px!important;height:auto!important}
+html body aside .toc-name{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere;line-height:1.4}
+</style>
+<script id="drawer-scroll-keep">(()=>{let top=0,el=null,drag=false;
+const scroller=()=>{const a=document.querySelector('aside');return a&&[a,...a.querySelectorAll('*')].find(e=>e.scrollHeight>e.clientHeight+20&&/auto|scroll/.test(getComputedStyle(e).overflowY))};
+document.addEventListener('scroll',e=>{if(e.target.closest?.('aside'))top=e.target.scrollTop},true);
+new MutationObserver(()=>{if(!document.querySelector('aside')){top=0;el=null;return}const s=scroller();if(s&&s!==el){el=s;s.scrollTop=top}}).observe(document.documentElement,{childList:true,subtree:true});
+document.addEventListener('pointerdown',e=>{drag=!!e.target.closest('.toc-grip')},true);
+for(const t of ['pointerup','pointercancel'])document.addEventListener(t,()=>drag=false,true);
+document.addEventListener('pointermove',e=>{if(!drag)return;const s=scroller();if(!s)return;if(e.clientY<70)s.scrollTop-=12;else if(e.clientY>innerHeight-70)s.scrollTop+=12},true);})();</script>
 </body>
 </html>
