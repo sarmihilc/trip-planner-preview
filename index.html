@@ -1882,7 +1882,7 @@ html body .n31-rich-actions>label{color:#28332f!important;background-color:#dce4
     // v29: explicit update checks; never deletes workspace storage.
     window.n29Updater = (()=>{
       let registration=null,boot=null,reloading=false,hadController=!!navigator.serviceWorker?.controller;
-      const u={phase:'idle',message:'',n30Notified:(()=>{try{return sessionStorage.getItem('n30-update-notified')==='1';}catch(_){return false;}})(),fail(err){set('error','檢查失敗：'+(err?.message||String(err)));},
+      const u={phase:'idle',message:'',n30Notified:false,fail(err){set('error','檢查失敗：'+(err?.message||String(err)));},
         async check(){if(u.phase==='checking')return;set('checking','正在檢查更新…');try{
           if(!('serviceWorker'in navigator))throw Error('此瀏覽器不支援 Service Worker');
           if(!navigator.onLine)throw Error('目前離線，請連線後重試；已快取內容仍可使用');
@@ -1893,10 +1893,10 @@ html body .n31-rich-actions>label{color:#28332f!important;background-color:#dce4
           if(reg.waiting||u.phase==='available')set('available','發現新版，請先儲存編輯後重新整理');else set('latest','已是最新版');
         }catch(err){u.fail(err);}},
         reload(){try{sessionStorage.setItem('n30-update-reloaded',N3_VERSION);}catch(_){}const w=registration?.waiting;if(w){reloading=true;set('checking','正在啟用新版…');w.postMessage({type:'SKIP_WAITING'});setTimeout(()=>{if(reloading){reloading=false;u.fail(Error('啟用逾時，請重試'));}},15000);}else location.reload();}};
-      function set(phase,message){const repeated=phase==='available'&&u.n30Notified;u.phase=phase;u.message=message;if(phase==='available'){u.n30Notified=true;try{sessionStorage.setItem('n30-update-notified','1');}catch(_){}}document.dispatchEvent(new Event('n29-update'));if(phase==='available'&&!repeated)document.dispatchEvent(new Event('n30-update-notice'));}
+      function set(phase,message){const repeated=phase==='available'&&u.n30Notified;u.phase=phase;u.message=message;if(phase==='available'){u.n30Notified=true;}document.dispatchEvent(new Event('n29-update'));if(phase==='available'&&!repeated)document.dispatchEvent(new Event('n30-update-notice'));}
       if('serviceWorker'in navigator){
         navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloading){reloading=false;location.reload();}else if(hadController)set('available','發現新版，重新整理即可使用');hadController=true;});
-        window.addEventListener('load',()=>{boot=navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{registration=reg;function watch(w){w?.addEventListener('statechange',()=>{if(w.state==='installed'&&hadController)set('available','發現新版，請先儲存編輯後重新整理');});}if(reg.waiting&&hadController)set('available','發現新版，請先儲存編輯後重新整理');watch(reg.installing);reg.addEventListener('updatefound',()=>watch(reg.installing));return reg;}).catch(err=>{u.fail(err);return null;});});
+        window.addEventListener('load',()=>{boot=navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{registration=reg;function watch(w){w?.addEventListener('statechange',()=>{if(w.state==='installed'&&hadController)set('available','發現新版，請先儲存編輯後重新整理');});}if(reg.waiting)set('available','發現新版，請先儲存編輯後重新整理');watch(reg.installing);reg.addEventListener('updatefound',()=>watch(reg.installing));return reg;}).catch(err=>{u.fail(err);return null;});});
       }
       return u;
     })();
@@ -3221,22 +3221,36 @@ html body .n31-rich-actions>label{color:#28332f!important;background-color:#dce4
       document.documentElement.style.setProperty('--font-sans',N29_FONTS.find(f=>f[0]===value.font)[2]);
       document.body.style.fontFamily='var(--font-sans)';
     }
+    let n29Dialog;
     function n29Status(){
-      const updater=window.n29Updater;
-      document.querySelectorAll('[data-n29-status]').forEach(el=>el.textContent=updater?.message||'');
-      document.querySelectorAll('[data-n29-check]').forEach(el=>{el.disabled=updater?.phase==='checking';el.textContent=updater?.phase==='error'?'重試':'檢查更新';});
-      document.querySelectorAll('[data-n29-reload]').forEach(el=>el.hidden=updater?.phase!=='available');
+      if(!n29Dialog)return;
+      const u=window.n29Updater;
+      n29Dialog.querySelector('[role="status"]').textContent=u.message;
+      n29Dialog.querySelector('[data-n29-reload]').hidden=u.phase!=='available';
+    }
+    function n29Open(){
+      if(!n29Dialog){
+        n29Dialog=document.createElement('dialog');
+        n29Dialog.className='no-print';
+        n29Dialog.setAttribute('aria-labelledby','redo25-update-title');
+        n29Dialog.style.cssText='width:min(26rem,calc(100% - 32px));padding:20px;border:1px solid var(--n31-line,#ccc);border-radius:16px;background:var(--n31-card,#fff);color:var(--n31-ink,#222)';
+        n29Dialog.innerHTML='<h2 id="redo25-update-title" style="font-size:1.1rem;font-weight:bold">檢查更新</h2><p role="status" style="margin:12px 0"></p><div style="display:flex;justify-content:flex-end;gap:12px"><button type="button" autofocus style="padding:8px">關閉</button><button type="button" data-n29-reload style="padding:8px;font-weight:bold" hidden>重新整理</button></div>';
+        n29Dialog.querySelector('[autofocus]').onclick=()=>n29Dialog.close();
+        document.body.append(n29Dialog);
+      }
+      n29Status();
+      if(!n29Dialog.open)n29Dialog.showModal();
     }
     document.addEventListener('n29-update',n29Status);
-    document.addEventListener('n30-update-notice',()=>{const notice=document.createElement('aside');notice.setAttribute('role','status');notice.className='no-print';notice.style.cssText='position:fixed;left:8px;bottom:80px;max-width:calc(100% - 16px);z-index:125000;background:var(--n31-card);color:var(--n31-ink);padding:8px;border:1px solid var(--n31-line);border-radius:8px';notice.innerHTML='<span>發現新版，請先儲存編輯後重新整理。</span> <button type="button" aria-label="關閉更新提示">關閉</button>';notice.querySelector('button').onclick=()=>notice.remove();document.body.append(notice);});
-    document.addEventListener('change',event=>{
+    document.addEventListener('n30-update-notice',n29Open);
+     document.addEventListener('change',event=>{
       const key=event.target.dataset.n29Layout;if(!key)return;
       flushActiveRichEditors();
       commitState({...appState,layout:n29Layout({...n29Layout(appState.layout),[key]:event.target.value})});
       if(key==='font')void n30LoadFont(event.target.value);
     });
     document.addEventListener('click',async event=>{
-      if(event.target.closest('[data-n29-check]'))window.n29Updater?.check();
+      if(event.target.closest('[data-n29-check]')){window.n29Updater?.check();n29Open();}
       if(event.target.closest('[data-n29-reload]')){
         try{flushActiveRichEditors();await saveQueue;if(!await persistWorkspace(appState))throw Error('資料儲存失敗，未重新整理');await saveQueue;window.n29Updater?.reload();}
         catch(error){window.n29Updater?.fail(error);}
@@ -6613,7 +6627,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
               <div class="hdr-row max-w-4xl mx-auto px-3 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar whitespace-nowrap">
                 <button type="button" data-action="open-drawer"
                   class="w-8 h-8 rounded-xl border flex items-center justify-center font-extrabold text-sm shrink-0"
-                  style="background:${tokens.softBg};border-color:${tokens.line}" title="目錄與尋找">☰</button><div class="redo10-update"><button type="button" class="px-2.5 py-1.5 rounded-xl border text-xs font-semibold shrink-0" data-n29-check>檢查更新</button><button type="button" data-n29-reload hidden>發現新版，重新整理</button></div><p data-n29-status role="status" aria-live="polite"></p>
+                  style="background:${tokens.softBg};border-color:${tokens.line}" title="目錄與尋找">☰</button><div class="redo10-update"><button type="button" class="px-2.5 py-1.5 rounded-xl border text-xs font-semibold shrink-0" data-n29-check>檢查更新</button></div>
 
                 <select data-bind="switchActiveTrip"
                   class="px-2.5 py-1.5 rounded-xl border text-xs font-extrabold outline-none shrink-0 max-w-[135px]"
@@ -9522,8 +9536,8 @@ ${deviceStorageEst ? `<div class="flex justify-between"><span>裝置總配額</s
     });
 
 
-    // F9 · trip-planner-v32-redo24. In-memory undo only; no persisted tombstones.
-    const F9_VERSION = "trip-planner-v32-redo24";
+    // F9 · trip-planner-v32-redo25. In-memory undo only; no persisted tombstones.
+    const F9_VERSION = "trip-planner-v32-redo25";
     let f9Undo = null, f9UndoTimer = null, f9Deleting = false, f9Restoring = false;
     let f9Origin = null, f9Errors = [], f9DialogOpen = false;
     const f9Clone = value => structuredClone(value);
@@ -9832,7 +9846,7 @@ ${deviceStorageEst ? `<div class="flex justify-between"><span>裝置總配額</s
 
 
     /* N3 — local-file candidate; export/import preview, stable record metadata. */
-    const N3_VERSION = 'trip-planner-v32-redo24'; // confirmed cache/version label
+    const N3_VERSION = 'trip-planner-v32-redo25'; // confirmed cache/version label
     const N3_UNKNOWN = '1970-01-01T00:00:00.000Z';
     const n3Tech = new Set(['id','modifiedAt','exportMeta','n3Migration','sourceIds']);
     const n3View = new Set(['collapsedSections','activeTripId','compareTripId','activeSheetId','theme','bottomTabs','n3Settings','layout']);
@@ -10280,7 +10294,7 @@ new MutationObserver(()=>{n31Rows();n31WheelPaint();n31Skin();n31Contrast();n28F
 
 
 /* redo1: only original-source projections, optional endpoints, neutral overlap. */
-const R1='trip-planner-v32-redo24',r1esc=x=>escapeHtml(String(x??''));
+const R1='trip-planner-v32-redo25',r1esc=x=>escapeHtml(String(x??''));
 function r1At(d,t){if(!/^\d{4}-\d{2}-\d{2}$/.test(d||'')||!/^\d{2}:\d{2}$/.test(t||''))return null;const v=Date.parse(d+'T'+t+':00Z');return Number.isFinite(v)?v/60000:null}
 function r1Source(tr){const rows=[];for(const [kind,items,sd,st,ed,et,cat]of [['flights',tr.flights,'depDate','depTime','arrDate','arrTime','flight'],['transport',tr.transport,'startDate','depTime','r1EndDate','r1EndTime','transit'],['hotels',tr.hotels,'checkIn','checkInTime','checkOut','checkOutTime','hotel'],['bookings',tr.bookings,'startDate','timeSlot','r1EndDate','r1EndTime','sight']])for(const x of items||[]){const r17day=kind==='transport'&&x.r17&&!x[st]&&x[ed],a=r1At(x[sd],r17day?'00:00':x[st]),b=r1At(x[ed],x[et]);rows.push({kind,id:x.id,cat:kind==='bookings'?({票券:'ticket',餐廳:'restaurant',體驗:'experience',其他:'other'}[x.bookingType||'票券']||'ticket'):cat,title:x.flightNo?[x.flightNo,x.depAirport?'('+x.depAirport+'→'+(x.arrAirport||'')+')':''].filter(Boolean).join(' '):x.passName||x.name||x.item||'未命名',date:x[sd]||'',time:x[st]||'',endDate:x[ed]||'',endTime:x[et]||'',r17day:!!r17day,r17n:kind==='transport'&&x.r17?.type==='natural'&&!x.r17.override&&x[sd]?+x.r17.count:0,a,b:a!==null&&b!==null&&b>a?b:null})}return rows.sort((x,y)=>(x.a??Infinity)-(y.a??Infinity))}
 function r1On(x,date){const a=r1At(date,'00:00');return a!==null&&(x.a===null?x.date===date:x.b!==null?x.a<a+1440&&x.b>a:x.date===date)}
@@ -10383,7 +10397,7 @@ function r7Choose(files){return new Promise(resolve=>{const d=document.createEle
 async function r7Prepare(files,shop=false){const big=files.filter(f=>f.size>LARGE_FILE_BYTES);const level=big.length?await r7Choose(big):'balanced';if(!level)return null;const profile={light:[1600,.86],balanced:[1280,.75],strong:[960,.6]}[level];const out=[];for(const f of files){if(shop&&f.type.startsWith('image/')){n1Level=level;out.push(f);continue;}let blob=f;try{if(f.type.startsWith('image/')){const res=await r7ImageBase(f,...profile);blob=await(await fetch(res.dataUrl)).blob();}else if(isPdfFile(f)){blob=await r7PdfBase(f,...profile);}else if(f.size>LARGE_FILE_BYTES)notify('此格式無法壓縮，保留原檔：'+f.name);if(blob.size>=f.size)blob=f;}catch(err){notify('壓縮失敗，保留原檔：'+f.name);}const next=new File([blob],f.name,{type:blob.type||f.type,lastModified:f.lastModified});r7Ready.add(next);out.push(next);}return out;}
 document.addEventListener('change',async ev=>{const el=ev.target;if(r7Passed.has(ev)||!el.matches?.('input[type=file][data-n1-file],input[type=file][data-action="upload-extra-files"],input[type=file][data-action="upload-flight-eticket"],input[type=file][data-action="rich-embed-file"]'))return;ev.stopImmediatePropagation();const files=Array.from(el.files||[]);if(!files.length)return;el.disabled=true;try{const prepared=await r7Prepare(files,el.hasAttribute('data-n1-file'));if(!prepared)return;const dt=new DataTransfer();prepared.forEach(f=>dt.items.add(f));el.files=dt.files;const change=new Event('change',{bubbles:true});r7Passed.add(change);el.dispatchEvent(change);}catch(err){notify('附件處理失敗，請重新選檔');}finally{el.disabled=false;}},true);
 </script><style id="redo7-full-location">html body #sec-shopping .n27-record>p:not(.n32-card-score){white-space:pre-wrap!important;overflow:visible!important;text-overflow:clip!important;display:block!important;-webkit-line-clamp:unset!important;max-height:none!important;overflow-wrap:anywhere!important}</style>
-<style>@media screen{.app-shell:has(>header.sticky){padding-top:var(--redo10-h,44px)}.app-shell>header.sticky{position:fixed!important;inset:0 0 auto!important}.app-shell section[id]{scroll-margin-top:calc(var(--redo10-h,44px) + 8px)}}.redo10-update{flex:none;display:flex;align-items:center;gap:4px}.redo10-update [hidden],.redo10-update p:empty{display:none!important}.redo10-update p{font-size:11px}.n29-panel [data-n30-font-options]{display:none!important}</style><script>(()=>{let last;const size=new ResizeObserver(([e])=>e.target.parentElement?.style.setProperty('--redo10-h',e.target.offsetHeight+'px'));const sync=()=>{const h=document.querySelector('.app-shell>header.sticky');if(h===last)return;size.disconnect();last=h;if(h)size.observe(h);};new MutationObserver(sync).observe(document.getElementById('root'),{childList:true,subtree:true});sync();})()</script><script>(function(){
+<style>@media screen{.app-shell:has(>header.sticky){padding-top:var(--redo10-h,44px)}.app-shell>header.sticky{position:fixed!important;inset:0 0 auto!important}.app-shell section[id]{scroll-margin-top:calc(var(--redo10-h,44px) + 8px)}}.redo10-update{flex:none;display:flex;align-items:center;gap:4px}.n29-panel [data-n30-font-options]{display:none!important}</style><script>(()=>{let last;const size=new ResizeObserver(([e])=>e.target.parentElement?.style.setProperty('--redo10-h',e.target.offsetHeight+'px'));const sync=()=>{const h=document.querySelector('.app-shell>header.sticky');if(h===last)return;size.disconnect();last=h;if(h)size.observe(h);};new MutationObserver(sync).observe(document.getElementById('root'),{childList:true,subtree:true});sync();})()</script><script>(function(){
 const key='redo17-ticket-templates', types={natural:'自然日',hour:'小時制',flex:'彈性任選',cap:'封頂',fixed:'固定起迄月票'}, rules={type:'natural',count:'',window:'',cycle:'daily',reset:'00:00',trigger:'指定日期',dayEnd:'23:59',zone:'Asia/Taipei',peak:'',holiday:'',estimate:false,multi:false,total:''}, esc=r1esc;
 const int=x=>Number.isSafeInteger(+x)&&+x>0, date=x=>/^\d{4}-\d\d-\d\d$/.test(x)&&new Date(x).toISOString().slice(0,10)===x, time=x=>/^([01]\d|2[0-3]):[0-5]\d$/.test(x), day=(d,n)=>{let x=new Date(Date.parse(d)+n*86400000);return Number.isFinite(+x)&&x.getUTCFullYear()<10000?x.toISOString().slice(0,10):''};
 function fmt(x,z){let p=Object.fromEntries(new Intl.DateTimeFormat('sv-SE',{timeZone:z,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(x).map(p=>[p.type,p.value]));return `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}`;}
