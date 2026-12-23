@@ -3232,9 +3232,9 @@ html body .n31-rich-actions>label{color:#28332f!important;background-color:#dce4
       if(!n29Dialog){
         n29Dialog=document.createElement('dialog');
         n29Dialog.className='no-print';
-        n29Dialog.setAttribute('aria-labelledby','redo25-update-title');
+        n29Dialog.setAttribute('aria-labelledby','redo26-update-title');
         n29Dialog.style.cssText='width:min(26rem,calc(100% - 32px));padding:20px;border:1px solid var(--n31-line,#ccc);border-radius:16px;background:var(--n31-card,#fff);color:var(--n31-ink,#222)';
-        n29Dialog.innerHTML='<h2 id="redo25-update-title" style="font-size:1.1rem;font-weight:bold">檢查更新</h2><p role="status" style="margin:12px 0"></p><div style="display:flex;justify-content:flex-end;gap:12px"><button type="button" autofocus style="padding:8px">關閉</button><button type="button" data-n29-reload style="padding:8px;font-weight:bold" hidden>重新整理</button></div>';
+        n29Dialog.innerHTML='<h2 id="redo26-update-title" style="font-size:1.1rem;font-weight:bold">檢查更新</h2><p role="status" style="margin:12px 0"></p><div style="display:flex;justify-content:flex-end;gap:12px"><button type="button" autofocus style="padding:8px">關閉</button><button type="button" data-n29-reload style="padding:8px;font-weight:bold" hidden>重新整理</button></div>';
         n29Dialog.querySelector('[autofocus]').onclick=()=>n29Dialog.close();
         document.body.append(n29Dialog);
       }
@@ -9536,8 +9536,8 @@ ${deviceStorageEst ? `<div class="flex justify-between"><span>裝置總配額</s
     });
 
 
-    // F9 · trip-planner-v32-redo25. In-memory undo only; no persisted tombstones.
-    const F9_VERSION = "trip-planner-v32-redo25";
+    // F9 · trip-planner-v32-redo26. In-memory undo only; no persisted tombstones.
+    const F9_VERSION = "trip-planner-v32-redo26";
     let f9Undo = null, f9UndoTimer = null, f9Deleting = false, f9Restoring = false;
     let f9Origin = null, f9Errors = [], f9DialogOpen = false;
     const f9Clone = value => structuredClone(value);
@@ -9846,7 +9846,7 @@ ${deviceStorageEst ? `<div class="flex justify-between"><span>裝置總配額</s
 
 
     /* N3 — local-file candidate; export/import preview, stable record metadata. */
-    const N3_VERSION = 'trip-planner-v32-redo25'; // confirmed cache/version label
+    const N3_VERSION = 'trip-planner-v32-redo26'; // confirmed cache/version label
     const N3_UNKNOWN = '1970-01-01T00:00:00.000Z';
     const n3Tech = new Set(['id','modifiedAt','exportMeta','n3Migration','sourceIds']);
     const n3View = new Set(['collapsedSections','activeTripId','compareTripId','activeSheetId','theme','bottomTabs','n3Settings','layout']);
@@ -10294,7 +10294,7 @@ new MutationObserver(()=>{n31Rows();n31WheelPaint();n31Skin();n31Contrast();n28F
 
 
 /* redo1: only original-source projections, optional endpoints, neutral overlap. */
-const R1='trip-planner-v32-redo25',r1esc=x=>escapeHtml(String(x??''));
+const R1='trip-planner-v32-redo26',r1esc=x=>escapeHtml(String(x??''));
 function r1At(d,t){if(!/^\d{4}-\d{2}-\d{2}$/.test(d||'')||!/^\d{2}:\d{2}$/.test(t||''))return null;const v=Date.parse(d+'T'+t+':00Z');return Number.isFinite(v)?v/60000:null}
 function r1Source(tr){const rows=[];for(const [kind,items,sd,st,ed,et,cat]of [['flights',tr.flights,'depDate','depTime','arrDate','arrTime','flight'],['transport',tr.transport,'startDate','depTime','r1EndDate','r1EndTime','transit'],['hotels',tr.hotels,'checkIn','checkInTime','checkOut','checkOutTime','hotel'],['bookings',tr.bookings,'startDate','timeSlot','r1EndDate','r1EndTime','sight']])for(const x of items||[]){const r17day=kind==='transport'&&x.r17&&!x[st]&&x[ed],a=r1At(x[sd],r17day?'00:00':x[st]),b=r1At(x[ed],x[et]);rows.push({kind,id:x.id,cat:kind==='bookings'?({票券:'ticket',餐廳:'restaurant',體驗:'experience',其他:'other'}[x.bookingType||'票券']||'ticket'):cat,title:x.flightNo?[x.flightNo,x.depAirport?'('+x.depAirport+'→'+(x.arrAirport||'')+')':''].filter(Boolean).join(' '):x.passName||x.name||x.item||'未命名',date:x[sd]||'',time:x[st]||'',endDate:x[ed]||'',endTime:x[et]||'',r17day:!!r17day,r17n:kind==='transport'&&x.r17?.type==='natural'&&!x.r17.override&&x[sd]?+x.r17.count:0,a,b:a!==null&&b!==null&&b>a?b:null})}return rows.sort((x,y)=>(x.a??Infinity)-(y.a??Infinity))}
 function r1On(x,date){const a=r1At(date,'00:00');return a!==null&&(x.a===null?x.date===date:x.b!==null?x.a<a+1440&&x.b>a:x.date===date)}
@@ -10521,5 +10521,11 @@ new MutationObserver(()=>{if(!document.querySelector('aside')){top=0;el=null;ret
 document.addEventListener('pointerdown',e=>{drag=!!e.target.closest('.toc-grip')},true);
 for(const t of ['pointerup','pointercancel'])document.addEventListener(t,()=>drag=false,true);
 document.addEventListener('pointermove',e=>{if(!drag)return;const s=scroller();if(!s)return;if(e.clientY<70)s.scrollTop-=12;else if(e.clientY>innerHeight-70)s.scrollTop+=12},true);})();</script>
+<style id="header-equal-padding">
+html body header .hdr-row.hdr-row.hdr-row>button[data-action="add-trip"]{width:auto!important;min-width:0!important;padding:0 12px!important;flex:0 0 auto!important}
+html body header .hdr-row.hdr-row.hdr-row [data-action="open-drawer"]{padding:0 12px!important;width:auto!important;min-width:0!important}
+html body header .hdr-row.hdr-row.hdr-row>button,html body header .hdr-row.hdr-row.hdr-row .redo10-update button:not([hidden]),html body header .hdr-row.hdr-row.hdr-row summary,html body header .hdr-row.hdr-row.hdr-row details>summary{width:auto!important;min-width:0!important;max-width:none!important;flex:0 0 auto!important;padding:0 12px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:4px}
+html body header .hdr-row.hdr-row.hdr-row>select{width:auto!important;min-width:0!important;max-width:none!important;padding:0 12px!important;field-sizing:content}
+</style>
 </body>
 </html>
