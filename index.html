@@ -1878,7 +1878,7 @@ html body .n31-rich-actions>label{color:#28332f!important;background-color:#dce4
 <body>
   <div id="root"></div>
 
-  <script>
+  <script>window.spanDays=(s,n)=>{const e=new Date(Date.parse(s)+(n-1)*86400000).toISOString().slice(0,10);return window.niceDate(s)+(n>1?' ～ '+window.niceDate(e):'')+'・共 '+n+' 天';};window.niceDate=t=>String(t).replace(/(\d{4})-(\d\d)-(\d\d)( (?=\d\d:))?/g,(_,y,m,d,sp)=>y+'/'+m+'/'+d+'（'+'日一二三四五六'[new Date(y+'-'+m+'-'+d).getUTCDay()]+'）');</script><script>
     // v29: explicit update checks; never deletes workspace storage.
     window.n29Updater = (()=>{
       let registration=null,boot=null,reloading=false,hadController=!!navigator.serviceWorker?.controller;
@@ -2261,14 +2261,14 @@ html body .n31-rich-actions>label{color:#28332f!important;background-color:#dce4
       const stamp = now.toISOString().replace(/[-:]/g, "").slice(0,15) + "Z";
       const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//TripPlanner//Standalone//ZH", "CALSCALE:GREGORIAN"];
       const used = new Map();
-      const event = (scope, dateValue, id, title, start, end, allDay, note = "", location = "") => {
+      const event = (scope, dateValue, id, title, start, end, allDay, note = "", location = "", utc = false) => {
         const key = [trip.id || "trip", dateText(dateValue), scope, id].map(v => encodeURIComponent(String(v)).split(".").join("%2E")).join(".");
         const occurrence = used.get(key) || 0;
         used.set(key, occurrence + 1);
         const uid = key + (occurrence ? ".duplicate-" + occurrence : "") + "@tripplanner";
         lines.push("BEGIN:VEVENT", "UID:" + uid, "DTSTAMP:" + stamp,
-          (allDay ? "DTSTART;VALUE=DATE:" : "DTSTART:") + (allDay ? dateText(start) : dateTime(start)),
-          (allDay ? "DTEND;VALUE=DATE:" : "DTEND:") + (allDay ? dateText(end) : dateTime(end)), "SUMMARY:" + text(title));
+          (allDay ? "DTSTART;VALUE=DATE:" : "DTSTART:") + (allDay ? dateText(start) : dateTime(start) + (utc ? "Z" : "")),
+          (allDay ? "DTEND;VALUE=DATE:" : "DTEND:") + (allDay ? dateText(end) : dateTime(end) + (utc ? "Z" : "")), "SUMMARY:" + text(title));
         if (note) lines.push("DESCRIPTION:" + text(note));
         if (location) lines.push("LOCATION:" + text(location));
         lines.push("END:VEVENT");
@@ -2298,6 +2298,28 @@ html body .n31-rich-actions>label{color:#28332f!important;background-color:#dce4
       });
       details(trip.flights, "flight");
       details(trip.hotels, "hotel");
+      const stampOf = (d, t) => { const n = Date.parse((d || "") + "T00:00:00Z"), m = /^(\d{1,2}):(\d{2})/.exec(t || ""); return Number.isFinite(n) ? { day: n, at: m ? n + (+m[1] * 60 + +m[2]) * 60000 : null } : null; };
+      (trip.bookings || []).forEach((it, i) => {
+        const a = stampOf(it.startDate, it.timeSlot); if (!a) return;
+        const b = stampOf(it.endDate, ""), multi = b && b.day > a.day, timed = !multi && a.at !== null;
+        event("booking", a.day, it.id || "booking-" + i, "🎟️ " + (it.item || "預約"), timed ? a.at : a.day, timed ? a.at + 3600000 : (multi ? b.day : a.day) + 86400000, !timed, multi && it.timeSlot ? "時間 " + it.timeSlot : "");
+      });
+      const toUTC = (local, zone) => {
+        const f = new Intl.DateTimeFormat("sv-SE", { timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" });
+        const offset = t => Date.parse(f.format(new Date(t)).replace(" ", "T") + "Z") - t;
+        return local - offset(local - offset(local));
+      };
+      (trip.transport || []).forEach((it, i) => {
+        if (it.r17?.type === "cap") return;
+        const e = stampOf(it.r1EndDate || it.endDate, it.r1EndTime); if (!e) return;
+        const first = stampOf(it.startDate, it.r17?.type === "hour" ? it.depTime : "00:00") || e;
+        const title = "🚆 " + (it.passName || "票券") + " 有效期", id = it.id || "ticket-" + i;
+        if (it.r17?.type === "natural" && !it.r17.override && +it.r17.count > 0) { event("ticket", first.day, id, title, first.day, first.day + +it.r17.count * 86400000, true); return; }
+        if (!it.r17 || e.at === null || first.at === null) { event("ticket", first.day, id, title, first.day, e.day + 86400000, true); return; }
+        let zone = it.r17.zone || "Asia/Taipei", start, end;
+        try { start = toUTC(first.at, zone); end = toUTC(e.at, zone); } catch (_) { zone = "Asia/Taipei"; start = toUTC(first.at, zone); end = toUTC(e.at, zone); }
+        if (end > start) event("ticket", first.day, id, title, start, end, false, "時區 " + zone + "，到期 " + it.r1EndDate + " " + it.r1EndTime, "", true);
+      });
       lines.push("END:VCALENDAR");
       const fold = line => {
         let out = "", width = 0;
@@ -4660,7 +4682,7 @@ html body .n31-rich-actions>label{color:#28332f!important;background-color:#dce4
                   ${(trip.transport || [])
                     .map(
                       (tr) => `
-                    <div class="p-2 rounded-lg border border-zinc-300">[交通] <strong>${escapeHtml(tr.passName)}</strong>${f9RangeHtml("transit", tr, trip)} ｜ ${escapeHtml(tr.startDate || "")}${tr.endDate && tr.endDate !== tr.startDate ? ` ~ ${escapeHtml(tr.endDate)}` : ""} ${escapeHtml(fmt12(tr.depTime))}</div>
+                    <div class="p-2 rounded-lg border border-zinc-300">[交通] <strong>${escapeHtml(tr.passName)}</strong>${f9RangeHtml("transit", tr, trip)} ｜ ${tr.r17?.type==="natural" && !tr.r17.override && +tr.r17.count>0 && tr.startDate ? window.spanDays(tr.startDate,+tr.r17.count) : ""}${tr.r17?.type==="natural" && !tr.r17.override ? "" : escapeHtml(tr.startDate || "")}${!(tr.r17?.type==="natural" && !tr.r17.override) && tr.endDate && tr.endDate !== tr.startDate ? ` ~ ${escapeHtml(tr.endDate)}` : ""} ${escapeHtml(fmt12(tr.depTime))}</div>
                   `
                     )
                     .join("")}
@@ -5845,7 +5867,7 @@ html body .n31-rich-actions>label{color:#28332f!important;background-color:#dce4
               <div class="px-3 py-2 rounded-xl border flex items-center justify-between gap-2" style="background:${tokens.softBg};border-color:${tokens.line}">
                 <div>
                   <strong>${escapeHtml(tr.passName)}</strong>${f9RangeHtml("transit", tr, trip)}
-                  <span class="ml-2 opacity-75 font-mono">${escapeHtml(tr.startDate)}${tr.endDate && tr.endDate !== tr.startDate ? `~${escapeHtml(tr.endDate)}` : ""} ${escapeHtml(fmt12(tr.depTime))}</span>
+                  <span class="ml-2 opacity-75 font-mono">${tr.r17?.type==="natural" && !tr.r17.override && +tr.r17.count>0 && tr.startDate ? escapeHtml(window.spanDays(tr.startDate,+tr.r17.count)) : tr.r17 ? escapeHtml(window.niceDate(tr.startDate+(tr.depTime&&tr.r17.type!=="natural"?" "+tr.depTime:""))) : `${escapeHtml(tr.startDate)}${tr.endDate && tr.endDate !== tr.startDate ? `~${escapeHtml(tr.endDate)}` : ""} ${escapeHtml(fmt12(tr.depTime))}`}</span>
                 </div>
                 <button type="button" data-action="del-transit" data-transit-id="${escapeHtml(tr.id)}" class="text-rose-500 font-bold">✕</button>
               </div>
@@ -8297,7 +8319,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
           }
           if (!await f9Guards("transit", transitDraft)) return;
           updateActiveTrip((t) => ({ ...t, transport: transitDraft.id ? (t.transport || []).map(x=>x.id===transitDraft.id?{...transitDraft}:x) : [...(t.transport || []), { ...transitDraft, id: uid() }] }));
-          transitDraft.passName = ""; delete transitDraft.id; transitDraft.r1EndDate=""; transitDraft.r1EndTime="";delete transitDraft.r13Mode;delete transitDraft.r13Count;delete transitDraft.r13Time;delete transitDraft.r15Window;delete transitDraft.r15Rule;delete transitDraft.r17;
+          transitDraft.passName = ""; delete transitDraft.id; transitDraft.r1EndDate=""; transitDraft.r1EndTime="";delete transitDraft.r13Mode;delete transitDraft.r13Count;delete transitDraft.r13Time;delete transitDraft.r15Window;delete transitDraft.r15Rule;delete transitDraft.r17; transitDraft.depTime="";
           notify("已新增當地交通");
           break;
         }
@@ -9504,8 +9526,8 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
     });
 
 
-    // F9 · trip-planner-v32-redo20. In-memory undo only; no persisted tombstones.
-    const F9_VERSION = "trip-planner-v32-redo20";
+    // F9 · trip-planner-v32-redo21. In-memory undo only; no persisted tombstones.
+    const F9_VERSION = "trip-planner-v32-redo21";
     let f9Undo = null, f9UndoTimer = null, f9Deleting = false, f9Restoring = false;
     let f9Origin = null, f9Errors = [], f9DialogOpen = false;
     const f9Clone = value => structuredClone(value);
@@ -9814,7 +9836,7 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
 
 
     /* N3 — local-file candidate; export/import preview, stable record metadata. */
-    const N3_VERSION = 'trip-planner-v32-redo20'; // confirmed cache/version label
+    const N3_VERSION = 'trip-planner-v32-redo21'; // confirmed cache/version label
     const N3_UNKNOWN = '1970-01-01T00:00:00.000Z';
     const n3Tech = new Set(['id','modifiedAt','exportMeta','n3Migration','sourceIds']);
     const n3View = new Set(['collapsedSections','activeTripId','compareTripId','activeSheetId','theme','bottomTabs','n3Settings','layout']);
@@ -10262,13 +10284,13 @@ new MutationObserver(()=>{n31Rows();n31WheelPaint();n31Skin();n31Contrast();n28F
 
 
 /* redo1: only original-source projections, optional endpoints, neutral overlap. */
-const R1='trip-planner-v32-redo20',r1esc=x=>escapeHtml(String(x??''));
+const R1='trip-planner-v32-redo21',r1esc=x=>escapeHtml(String(x??''));
 function r1At(d,t){if(!/^\d{4}-\d{2}-\d{2}$/.test(d||'')||!/^\d{2}:\d{2}$/.test(t||''))return null;const v=Date.parse(d+'T'+t+':00Z');return Number.isFinite(v)?v/60000:null}
-function r1Source(tr){const rows=[];for(const [kind,items,sd,st,ed,et,cat]of [['flights',tr.flights,'depDate','depTime','arrDate','arrTime','flight'],['transport',tr.transport,'startDate','depTime','r1EndDate','r1EndTime','transit'],['hotels',tr.hotels,'checkIn','checkInTime','checkOut','checkOutTime','hotel'],['bookings',tr.bookings,'startDate','timeSlot','r1EndDate','r1EndTime','sight']])for(const x of items||[]){const r17day=kind==='transport'&&x.r17&&!x[st]&&x[ed],a=r1At(x[sd],r17day?'00:00':x[st]),b=r1At(x[ed],x[et]);rows.push({kind,id:x.id,cat:kind==='bookings'?({票券:'ticket',餐廳:'restaurant',體驗:'experience',其他:'other'}[x.bookingType||'票券']||'ticket'):cat,title:x.flightNo?[x.flightNo,x.depAirport?'('+x.depAirport+'→'+(x.arrAirport||'')+')':''].filter(Boolean).join(' '):x.passName||x.name||x.item||'未命名',date:x[sd]||'',time:x[st]||'',endDate:x[ed]||'',endTime:x[et]||'',r17day:!!r17day,a,b:a!==null&&b!==null&&b>a?b:null})}return rows.sort((x,y)=>(x.a??Infinity)-(y.a??Infinity))}
+function r1Source(tr){const rows=[];for(const [kind,items,sd,st,ed,et,cat]of [['flights',tr.flights,'depDate','depTime','arrDate','arrTime','flight'],['transport',tr.transport,'startDate','depTime','r1EndDate','r1EndTime','transit'],['hotels',tr.hotels,'checkIn','checkInTime','checkOut','checkOutTime','hotel'],['bookings',tr.bookings,'startDate','timeSlot','r1EndDate','r1EndTime','sight']])for(const x of items||[]){const r17day=kind==='transport'&&x.r17&&!x[st]&&x[ed],a=r1At(x[sd],r17day?'00:00':x[st]),b=r1At(x[ed],x[et]);rows.push({kind,id:x.id,cat:kind==='bookings'?({票券:'ticket',餐廳:'restaurant',體驗:'experience',其他:'other'}[x.bookingType||'票券']||'ticket'):cat,title:x.flightNo?[x.flightNo,x.depAirport?'('+x.depAirport+'→'+(x.arrAirport||'')+')':''].filter(Boolean).join(' '):x.passName||x.name||x.item||'未命名',date:x[sd]||'',time:x[st]||'',endDate:x[ed]||'',endTime:x[et]||'',r17day:!!r17day,r17n:kind==='transport'&&x.r17?.type==='natural'&&!x.r17.override&&x[sd]?+x.r17.count:0,a,b:a!==null&&b!==null&&b>a?b:null})}return rows.sort((x,y)=>(x.a??Infinity)-(y.a??Infinity))}
 function r1On(x,date){const a=r1At(date,'00:00');return a!==null&&(x.a===null?x.date===date:x.b!==null?x.a<a+1440&&x.b>a:x.date===date)}
 function r1Duration(a,b){let n=b-a;const d=Math.floor(n/1440);n%=1440;const h=Math.floor(n/60),m=n%60;return (Math.floor(a/1440)!==Math.floor((b-1)/1440)?'跨日重疊 ':'重疊 ')+[d?d+' 天':'',h?h+' 小時':'',m?m+' 分':''].filter(Boolean).join(' ')}
 function r1Overlap(x,all){if(x.a===null||x.b===null)return [];return all.filter(y=>y!==x&&y.a!==null&&y.b!==null&&Math.min(x.b,y.b)>Math.max(x.a,y.a)).map(y=>r1Duration(Math.max(x.a,y.a),Math.min(x.b,y.b))+' · '+y.title+(x.kind==='hotels'&&y.kind==='hotels'?' · 住宿時段重疊；換宿當天重疊屬正常情況，可照常儲存':''))}
-function r1Card(x,all,date){let rail='';if(x.a!==null&&x.b!==null&&date){const t=r1At(date,'00:00'),a=Math.max(0,x.a-t),b=Math.min(1440,x.b-t);if(b>a)rail='<div class="r1-rail" aria-label="當日連續時間區塊"><i style="left:'+(a/14.4)+'%;width:'+((b-a)/14.4)+'%"></i></div>'}const complete=x.b!==null,text=(x.date||'未填日期')+(x.r17day?'':' '+(x.time||'未填時間'))+(complete?' → '+x.endDate+' '+x.endTime:' · 未提供結束時間');return '<article class="r1-event" data-r1-ref="'+r1esc(x.kind+':'+x.id)+'"><div class="r1-top"><strong>'+r1esc(x.title)+'</strong><button type="button" data-r1-kind="'+x.kind+'" data-r1-id="'+r1esc(x.id)+'">編輯原筆</button></div><div class="r1-line">'+r1esc(text)+'</div>'+rail+r1Overlap(x,all).map(s=>'<div class="r1-overlap">'+r1esc(s)+'</div>').join('')+'</article>'}
+function r1Card(x,all,date){let rail='';if(x.a!==null&&x.b!==null&&date){const t=r1At(date,'00:00'),a=Math.max(0,x.a-t),b=Math.min(1440,x.b-t);if(b>a)rail='<div class="r1-rail" aria-label="當日連續時間區塊"><i style="left:'+(a/14.4)+'%;width:'+((b-a)/14.4)+'%"></i></div>'}const complete=x.b!==null,text=x.r17n>0?window.spanDays(x.date,x.r17n):window.niceDate((x.date||'未填日期')+(x.r17day?'':' '+(x.time||'未填時間')))+(complete?' → '+window.niceDate(x.endDate+' '+x.endTime):' · 未提供結束時間');return '<article class="r1-event" data-r1-ref="'+r1esc(x.kind+':'+x.id)+'"><div class="r1-top"><strong>'+r1esc(x.title)+'</strong><button type="button" data-r1-kind="'+x.kind+'" data-r1-id="'+r1esc(x.id)+'">編輯原筆</button></div><div class="r1-line">'+r1esc(text)+'</div>'+rail+r1Overlap(x,all).map(s=>'<div class="r1-overlap">'+r1esc(s)+'</div>').join('')+'</article>'}
 function r1Agenda(tr,date,all=r1Source(tr)){const rows=all.filter(x=>r1On(x,date));return '<div class="r1-agenda"><div class="r1-caption">'+r1esc(date||'未設定日期')+' · 00:00—24:00</div>'+rows.map(x=>r1Card(x,all,date)).join('')+(!rows.length?'<div class="r1-empty">此日尚無航班／交通／住宿／票券；手動活動維持原有清單。</div>':'')+'</div>'}
 const r1StatsBase=computeWholeTripStats;computeWholeTripStats=function(tr){const s=r1StatsBase(tr);for(const x of r1Source(tr)){s.totalActs++;s.counts[x.cat]=(s.counts[x.cat]||0)+1}return s};
 function r1View(tr){const sort=(list,d,t)=>[...(list||[])].sort((a,b)=>(r1At(a[d],a[t])??Infinity)-(r1At(b[d],b[t])??Infinity));return {...tr,transport:sort(tr.transport,'startDate','depTime'),bookings:sort(tr.bookings,'startDate','timeSlot'),hotels:sort(tr.hotels,'checkIn','checkInTime')}}
@@ -10366,30 +10388,46 @@ async function r7Prepare(files,shop=false){const big=files.filter(f=>f.size>LARG
 document.addEventListener('change',async ev=>{const el=ev.target;if(r7Passed.has(ev)||!el.matches?.('input[type=file][data-n1-file],input[type=file][data-action="upload-extra-files"],input[type=file][data-action="upload-flight-eticket"],input[type=file][data-action="rich-embed-file"]'))return;ev.stopImmediatePropagation();const files=Array.from(el.files||[]);if(!files.length)return;el.disabled=true;try{const prepared=await r7Prepare(files,el.hasAttribute('data-n1-file'));if(!prepared)return;const dt=new DataTransfer();prepared.forEach(f=>dt.items.add(f));el.files=dt.files;const change=new Event('change',{bubbles:true});r7Passed.add(change);el.dispatchEvent(change);}catch(err){notify('附件處理失敗，請重新選檔');}finally{el.disabled=false;}},true);
 </script><style id="redo7-full-location">html body #sec-shopping .n27-record>p:not(.n32-card-score){white-space:pre-wrap!important;overflow:visible!important;text-overflow:clip!important;display:block!important;-webkit-line-clamp:unset!important;max-height:none!important;overflow-wrap:anywhere!important}</style>
 <style>@media screen{.app-shell:has(>header.sticky){padding-top:var(--redo10-h,44px)}.app-shell>header.sticky{position:fixed!important;inset:0 0 auto!important}.app-shell section[id]{scroll-margin-top:calc(var(--redo10-h,44px) + 8px)}}.redo10-update{flex:none;display:flex;align-items:center;gap:4px}.redo10-update [hidden],.redo10-update p:empty{display:none!important}.redo10-update p{font-size:11px}.n29-panel [data-n30-font-options]{display:none!important}</style><script>(()=>{let last;const size=new ResizeObserver(([e])=>e.target.parentElement?.style.setProperty('--redo10-h',e.target.offsetHeight+'px'));const sync=()=>{const h=document.querySelector('.app-shell>header.sticky');if(h===last)return;size.disconnect();last=h;if(h)size.observe(h);};new MutationObserver(sync).observe(document.getElementById('root'),{childList:true,subtree:true});sync();})()</script><script>(function(){
-const key='redo17-ticket-templates', types={natural:'自然日',hour:'小時制',flex:'彈性任選',cap:'封頂',fixed:'固定起迄月票'}, rules={type:'natural',count:'',window:'',cycle:'daily',reset:'00:00',trigger:'指定日期',dayEnd:'23:59',zone:Intl.DateTimeFormat().resolvedOptions().timeZone,peak:'',holiday:'',estimate:false,multi:false,total:''}, esc=r1esc;
+const key='redo17-ticket-templates', types={natural:'自然日',hour:'小時制',flex:'彈性任選',cap:'封頂',fixed:'固定起迄月票'}, rules={type:'natural',count:'',window:'',cycle:'daily',reset:'00:00',trigger:'指定日期',dayEnd:'23:59',zone:'Asia/Taipei',peak:'',holiday:'',estimate:false,multi:false,total:''}, esc=r1esc;
 const int=x=>Number.isSafeInteger(+x)&&+x>0, date=x=>/^\d{4}-\d\d-\d\d$/.test(x)&&new Date(x).toISOString().slice(0,10)===x, time=x=>/^([01]\d|2[0-3]):[0-5]\d$/.test(x), day=(d,n)=>{let x=new Date(Date.parse(d)+n*86400000);return Number.isFinite(+x)&&x.getUTCFullYear()<10000?x.toISOString().slice(0,10):''};
 function fmt(x,z){let p=Object.fromEntries(new Intl.DateTimeFormat('sv-SE',{timeZone:z,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(x).map(p=>[p.type,p.value]));return `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}`;}
 function instant(d,t,z){let wall=d+' '+t, x=Date.parse(d+'T'+t+'Z'), hits=new Set;for(let off of [-86400000,0,86400000]){let s=x+off, local=Date.parse(fmt(s,z).replace(' ','T')+'Z'), guess=x-(local-s);if(fmt(guess,z)===wall)hits.add(guess)}return hits.size===1?[...hits][0]:NaN;}
 function natural18(d,o){const n=+o.count, start=d.startDate, valid=int(n)&&n<=30&&date(start), end=valid?day(start,n-1):'', mode=o.dayEnd, next=end&&day(end,1), last=o.last18||'', at=last.slice(1);let actual=end&&((mode==='mid18'||mode==='three18')?next+' '+(mode==='mid18'?'00:00':'03:00'):mode==='last18'?(/^[01]/.test(last)&&time(at)?(last[0]==='1'?next:end)+' '+at:''):mode==='次日05:00'?next+' 05:00':end+' '+mode);if(!next&&actual?.startsWith(' '))actual='';return {end,actual,summary:[mode==='last18'?'末班車':mode==='three18'?'凌晨 3 點':'',o.peak==='全天'?'':o.peak,o.holiday==='每天'?'':o.holiday].filter(Boolean).join('／')};}
-function result(d,o,force=false){const no=s=>['無法判斷',s], yes=s=>[o.estimate?'估計':'確定',s+(o.estimate?'（規則尚未查證）':'')];if(o.type!=='cap'&&o.override&&!force)return ['確定',o.override.replace('T',' ')+'（人工覆寫）'];if(o.pending)return ['待啟用',o.trigger+(o.redeem?'｜兌換截止 '+o.redeem:'')];let s=d.startDate;if(!date(s))return no('請填開始日期');try{if(o.type==='hour'){if(!o.confirmed||!time(d.depTime))return no('請確認啟用時間');if(!int(o.count))return no('請填正整數小時');let i=instant(s,d.depTime,o.zone);return Number.isFinite(i)?yes(fmt(i+o.count*3600000,o.zone)+' '+o.zone):no('當地時間不存在或重複，請改填非歧義時間');}if(o.type==='cap'){if(!time(o.reset))return no('請填重置時刻');let w=new Date(s).getUTCDay(), first=o.cycle==='weekly'?day(s,-((w+6)%7)):s, next=day(first,o.cycle==='daily'?1:7);return next?yes('本週期 '+first+' '+o.reset+' → 下次重置 '+next+' '+o.reset+'（非到期）'):no('超出日期範圍');}if(o.type==='fixed')return date(o.fixedEnd)&&o.fixedEnd>=s?yes(o.fixedEnd+' '+o.dayEnd):no('請填不早於首日的迄日');if(!int(o.count)||o.type==='flex'&&(!int(o.window)||+o.count>+o.window))return no('請填有效長度');let end=day(s,+(o.type==='flex'?o.window:o.count)-1);if(!end)return no('超出日期範圍');if(o.type==='flex')return yes('窗口迄日 '+end+'｜任選 '+o.count+' 天');const x=natural18(d,o);return !x.end?no('天數必須介於 1–30 天'):!x.actual?(o.dayEnd==='last18'&&!o.last18?['估計',x.end+' 最後一天（末班車時刻未填）'+(x.summary?'｜'+x.summary:'')]:no('超出日期範圍'+(x.summary?'｜'+x.summary:''))):yes(x.actual+(x.summary?'｜'+x.summary:''));}catch{return no('請檢查日期或時區');}}
+function result(d,o,force=false){const no=s=>['無法判斷',s], yes=s=>[o.estimate?'估計':'確定',s+(o.estimate?'（規則尚未查證）':'')];if(o.type!=='cap'&&o.override&&!force)return ['確定',o.override.replace('T',' ')+'（人工覆寫）'];if(o.pending)return ['待啟用',o.trigger+(o.redeem?'｜兌換截止 '+o.redeem:'')];let s=d.startDate;if(!date(s))return no('請填開始日期');try{if(o.type==='hour'){if(!o.confirmed||!time(d.depTime))return no('請確認啟用時間');if(!int(o.count))return no('請填正整數小時');let i=instant(s,d.depTime,o.zone);return Number.isFinite(i)?yes(fmt(i+o.count*3600000,o.zone)):no('當地時間不存在或重複，請改填非歧義時間');}if(o.type==='cap'){if(!time(o.reset))return no('請填重置時刻');let w=new Date(s).getUTCDay(), first=o.cycle==='weekly'?day(s,-((w+6)%7)):s, next=day(first,o.cycle==='daily'?1:7);return next?yes('本週期 '+first+' '+o.reset+' → 下次重置 '+next+' '+o.reset+'（非到期）'):no('超出日期範圍');}if(o.type==='fixed')return date(o.fixedEnd)&&o.fixedEnd>=s?yes(o.fixedEnd+' '+o.dayEnd):no('請填不早於首日的迄日');if(!int(o.count)||o.type==='flex'&&(!int(o.window)||+o.count>+o.window))return no('請填有效長度');let end=day(s,+(o.type==='flex'?o.window:o.count)-1);if(!end)return no('超出日期範圍');if(o.type==='flex')return yes('窗口迄日 '+end+'｜任選 '+o.count+' 天');const x=natural18(d,o);return !x.end?no('天數必須介於 1–30 天'):!x.actual?(o.dayEnd==='last18'&&!o.last18?['估計',x.end+' 最後一天（末班車時刻未填）'+(x.summary?'｜'+x.summary:'')]:no('超出日期範圍'+(x.summary?'｜'+x.summary:''))):yes(x.actual+(x.summary?'｜'+x.summary:''));}catch{return no('請檢查日期或時區');}}
 function list(){try{return JSON.parse(localStorage.getItem(key)||'[]')}catch{return []}}
 const oldEnds=r1Ends, oldSource=r1Source, oldCard=r1Card, oldSection=renderSectionBodyHtml;
 const opt=(a,v)=>Object.entries(a).map(([k,l])=>`<option value="${esc(k)}" ${k===v?'selected':''}>${esc(l)}</option>`).join('');
-function draw(d){const h=draw0(d),o=d.r17||rules;if(o.type!=='natural'||d.id&&!d.r17)return h;
-const t=document.createElement('template');t.innerHTML=h;const box=t.content.firstElementChild,q=x=>box.querySelector(x),det=q('details'),out=q('output'),sm=box.querySelector(':scope>small');box.dataset.natural='';det.querySelector('summary').textContent='更多設定';
+function draw(d){fillDays(d);const h=draw0(d),o=d.r17||rules;if(o.type==='hour'&&!(d.id&&!d.r17))return hourForm(h,o);if(o.type!=='natural'||d.id&&!d.r17)return h;
+const t=document.createElement('template');t.innerHTML=h;const box=t.content.firstElementChild,q=x=>box.querySelector(x),det=q('details'),out=q('output'),sm=box.querySelector(':scope>small');box.dataset.natural='';if(/^\d{4}-\d\d-\d\d$/.test(d.startDate||'')&&+o.count>0&&!o.override){const p=document.createElement('p');p.dataset.span='';p.textContent=window.spanDays(d.startDate,+o.count);out.before(p);}out.textContent=out.textContent.replace('無法判斷｜請填有效長度','請選擇天數');det.querySelector('summary').textContent='更多設定';
 if(q('[aria-label="涵蓋日曆"]'))sm?.remove();
 for(const e of [...box.children]){if(e.matches('label')&&e.querySelector('[data-t17="multi"],[data-t17="total"],[data-t17="manual"]')||e.matches('[data-t17-btn="override"],[data-t17-btn="restore"]')||e.matches('div:not([aria-label])'))det.append(e);}
-out.textContent=out.textContent.replace(/^確定｜(?=\d{4}-\d{2}-\d{2} \d{2}:\d{2})/,'有效至 ');
+out.textContent=out.textContent.replace(/^確定｜(\d{4})-(\d\d)-(\d\d) (\d\d:\d\d)/,(_,y,m,dd,tm)=>'有效至 '+y+'/'+m+'/'+dd+'（'+'日一二三四五六'[new Date(y+'-'+m+'-'+dd).getUTCDay()]+'）'+tm);
 return t.innerHTML;}
+function hourForm(h,o){const t=document.createElement('template');t.innerHTML=h;const box=t.content.firstElementChild,q=x=>box.querySelector(x),det=q('details'),out=q('output');box.dataset.hour='';det.querySelector('summary').textContent='更多設定';
+const toSelect=(k,list,unit='')=>{const i=q('input[data-t17="'+k+'"]');if(!i)return;const v=i.getAttribute('value')||'',e=document.createElement('select'),all=[...list.map(String)];if(v&&!all.includes(v))all.unshift(v);e.dataset.t17=k;e.innerHTML=['',...all].map(x=>'<option value="'+esc(x)+'"'+(x===v?' selected':'')+'>'+(x?esc(x)+unit:'請選擇')+'</option>').join('');i.replaceWith(e);return e;};
+const range=n=>Array.from({length:n},(_,i)=>i+1),hours=toSelect('count',range(72),' 小時');
+const clock=q('input[data-t17="clock"]');if(clock){const v=clock.getAttribute('value')||'',[hh,mm]=v.split(':'),list=(n,cur,label)=>'<option value="">'+label+'</option>'+Array.from({length:n},(_,i)=>String(i).padStart(2,'0')).map(x=>'<option'+(x===cur?' selected':'')+'>'+x+'</option>').join('');clock.type='hidden';clock.insertAdjacentHTML('afterend','<span data-ct><select data-part="h" aria-label="啟用時（0–23）">'+list(24,hh,'時')+'</select><select data-part="m" aria-label="啟用分">'+list(60,mm,'分')+'</select></span>');}
+if(hours)hours.parentElement.insertAdjacentHTML('afterend','<div data-hq>'+[24,48,72].map(n=>'<button type="button" data-h="'+n+'" aria-pressed="'+(+o.count===n)+'">'+n+' 小時</button>').join('')+'</div>');
+toSelect('total',range(100),' 次');toSelect('trigger',['首次使用','指定啟用時間','購買時']);toSelect('dayEnd',['23:59','午夜','末班車','次日03:00','次日05:00']);toSelect('zone',['Asia/Taipei','Asia/Bangkok','Asia/Tokyo','Asia/Seoul','Asia/Hong_Kong','Asia/Singapore','Europe/London','Europe/Paris']);toSelect('peak',['全天','離峰','尖峰']);toSelect('holiday',['每天','平日','假日']);
+for(const e of [...box.children]){if(e.matches('label')&&e.querySelector('[data-t17="multi"],[data-t17="total"],[data-t17="manual"]')||e.matches('[data-t17-btn="override"],[data-t17-btn="restore"]')||e.matches('div:not([data-hq])'))det.append(e);}
+out.textContent=out.textContent.replace(/^確定｜(\d{4})-(\d\d)-(\d\d) (\d\d:\d\d)/,(_,y,m,dd,tm)=>'有效至 '+y+'/'+m+'/'+dd+'（'+'日一二三四五六'[new Date(y+'-'+m+'-'+dd).getUTCDay()]+'）'+tm);
+return t.innerHTML;}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-hq] [data-h]');if(!b)return;const s=b.closest('[data-r17-box]').querySelector('select[data-t17="count"]');s.value=b.dataset.h;s.dispatchEvent(new Event('change',{bubbles:true}));});
+window.addEventListener('click',e=>{const b=e.target.closest('[data-action="add-transit"]'),box=b&&b.parentElement.querySelector('[data-r17-box][data-natural]');if(!box||box.querySelector('output').textContent.includes('人工覆寫'))return;const st=box.querySelector('[data-t17="start"]'),n=box.querySelector('select[data-t17="count"]'),miss=st&&!st.value?'開始日期':n&&!n.value?'天數':'';if(!miss)return;e.preventDefault();e.stopImmediatePropagation();const o=box.querySelector('output');o.textContent='尚未加入｜請先選'+miss;o.scrollIntoView({block:'nearest'});},true);
+document.addEventListener('change',e=>{const w=e.target.closest('[data-ct]');if(!w)return;const h=w.querySelector('[data-part=h]').value,m=w.querySelector('[data-part=m]').value,i=w.parentElement.querySelector('[data-t17="clock"]');i.value=h?h+':'+(m||'00'):'';i.dispatchEvent(new Event('change',{bubbles:true}));});
+function leftLine(p,d){const o=d.r17;if(o.type!=='hour'||!['確定','估計'].includes(result(d,o)[0]))return;const zone=o.zone,a=instant(d.startDate,d.depTime,zone),[ed,et]=String(o.override||'').split('T'),b=o.override?instant(ed,(et||'').slice(0,5),zone):a+o.count*3600000;if(!Number.isFinite(b)||!Number.isFinite(a)&&!o.override)return;const n=document.createElement('p');n.dataset.leftStart=Number.isFinite(a)?a:0;n.dataset.leftEnd=b;paintLeft(n);p.after(n);}
+function paintLeft(n){const now=Date.now(),a=+n.dataset.leftStart,b=+n.dataset.leftEnd,ms=b-now,min=Math.floor(ms/60000),day=Math.floor(min/1440),h=Math.floor(min%1440/60),m=min%60,soon=now>=a&&ms>0&&ms<3*3600000;n.textContent=now<a?'尚未開始':ms<=0?'已到期':day?'剩餘 '+day+' 天 '+h+' 小時':soon?'剩餘 '+(h?h+' 小時 ':'')+m+' 分':'剩餘 '+h+' 小時';n.style.cssText='font-weight:700'+(soon?';color:#e07b12':'');}
+const tickLeft=()=>document.querySelectorAll('[data-left-end]').forEach(paintLeft);setInterval(tickLeft,30000);document.addEventListener('visibilitychange',tickLeft);
+function fillDays(d){if(!d.id||!d.startDate||d.r17&&(d.r17.type!=='natural'||+d.r17.count>0))return;const end=d.r1EndDate||d.endDate;if(!end)return;const n=Math.round((Date.parse(end)-Date.parse(d.startDate))/86400000)+(d.r1EndDate&&d.r1EndTime==='00:00'?0:1);if(n>=1&&n<=30)d.r17={...rules,...d.r17,count:String(n)};}
 function draw0(d){let o=d.r17||rules,m=o.type;const field=(k,l,t='text',v=o[k])=>`<label>${l}<input type="${t}" data-t17="${k}" ${t==='checkbox'?(v?'checked':''):`value="${esc(v??'')}"`} ${t==='number'?'min="0" step="1"':''}></label>`;const select=(k,l,a)=>`<label>${l}<select data-t17="${k}">${opt(a,o[k])}</select></label>`;const old=d.id&&!d.r17;if(old)return '<div class="r1-ends"><output>舊票券：保留原值，不重算</output></div>';const end=day(d.startDate,+o.window-1), chosen=(o.days||[]);let [state,msg]=result(d,o), sys=o.override?result(d,o,true).join('｜'):'';
 const range18=m==='natural'?natural18(d,o):null, calendar18=range18?.end?'<div aria-label="涵蓋日曆" style="grid-column:1/-1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px">'+Array.from({length:new Date(d.startDate).getUTCDay()},()=>'<span></span>').join('')+Array.from({length:+o.count},(_,i)=>{let v=day(d.startDate,i),mark=(i===0?'首日 ':'')+(i===+o.count-1?'末日 ':'');return '<span title="'+mark+v+'" aria-label="'+mark+v+'" style="text-align:center;background:#dfefe8;color:#173d34;border-radius:4px">'+v.slice(5).replace('-','/')+'</span>'}).join('')+'</div>':'', endModes={mid18:'午夜（次日 00:00）',last18:'末班車',three18:'凌晨 3 點（次日）'}, keep=(a,k,f)=>Object.hasOwn(a,o[k])?a:o[k]?{[o[k]]:'保留既有：'+o[k],...a}:{[f]:a[f],...a}, pick=(k,l,a,v)=>'<label>'+l+'<select data-t17="'+k+'">'+opt(a,v)+'</select></label>', times=()=>{let a={'':'選擇末班車時間'};for(let d=0;d<2;d++)for(let i=0;i<1440;i++){let v=String(i/60|0).padStart(2,'0')+':'+String(i%60).padStart(2,'0');a[d+v]=(d?'次日 ':'末日 ')+v}return a}, rangeText=range18?.end?d.startDate+' ～ '+range18.end:'選擇首日與天數以顯示涵蓋範圍';
 return `<div class="r1-ends" data-r17-box><label>我的範本<select data-t17="template"><option value="">自訂</option>${opt(Object.fromEntries(list().map((x,i)=>[String(i),x.name])),o.template)}</select></label>${!o.template||o.adjust?select('type','效期類型',types):'<span>效期：'+esc(types[m])+'</span><button data-t17-btn="adjust">人工調整規則</button>'}${field('start',m==='flex'?'窗口起日':m==='hour'?'啟用日期':'開始日期','date',d.startDate)}${range18?'<small style="grid-column:1/-1">涵蓋：'+esc(rangeText)+'</small>'+calendar18:''}${m==='fixed'?field('fixedEnd','迄日','date'):''}${m==='hour'?field('clock','啟用時間','time',o.clock)+field('confirmed','確認啟用時間','checkbox'):''}${!o.template||o.adjust?(['natural','hour','flex'].includes(m)?(m==='natural'?pick('count','天數',{'':'選擇天數',...Object.fromEntries(Array.from({length:30},(_,i)=>[String(i+1),String(i+1)+' 天']))},String(o.count)):field('count',m==='hour'?'小時':'可用天數','number')):'')+(m==='flex'?field('window','窗口長度','number'):'')+(m==='cap'?select('cycle','週期',{daily:'每日',weekly:'每週固定（週一）',rolling:'滾動七日'})+field('reset','換日點','time'):''):''}${m==='flex'?field('useDate','使用日','date',o.useDate)+'<button data-t17-btn="plan">加入預計日</button><button data-t17-btn="used">確認使用日</button><small>已選 '+chosen.length+'/'+esc(o.count)+' '+chosen.map(x=>esc(x.date)+(x.used?' 已確認':' 預計')+` <button data-t17-btn="remove:${esc(x.date)}">取消</button>`).join(' ')+'</small>':''}<details data-t17-details ${o.open?'open':''}><summary>進階修飾</summary>${!o.template||o.adjust?(m==='natural'?pick('dayEnd','日末',keep(endModes,'dayEnd','mid18'),o.dayEnd||'mid18')+pick('peak','時段',keep({'全天':'全天','離峰':'離峰'},'peak','全天'),o.peak||'全天')+pick('holiday','平假日',keep({'每天':'每天','平日':'平日','假日':'假日'},'holiday','每天'),o.holiday||'每天')+(o.dayEnd==='last18'?pick('last18','末班車時間',times(),o.last18||''):''):field('trigger','起始方式')+field('dayEnd','日末（例：次日05:00）')+field('zone','票券時區')+field('peak','尖離峰（可用／計價）')+field('holiday','平假日規則'))+field('estimate','規則未查證','checkbox'):''}${field('pending','尚未啟用','checkbox')}${o.pending?field('redeem','兌換截止','date'):''}</details>${!o.template||o.adjust?field('multi','次數票','checkbox'):''}${o.multi?(!o.template||o.adjust?field('total','總次數','number'):'')+`<div>已用 ${o.used||0}／${esc(o.total)}；剩餘 ${Math.max(0,(+o.total||0)-(o.used||0))} <button data-t17-btn="minus">−</button> <button data-t17-btn="plus">＋</button></div>`:''}${field('route','備註（路線／區域）','text',d.route)}<output role="status" style="grid-column:1/-1">${esc(state+'｜'+msg+(sys?'｜系統：'+sys:''))}</output>${m!=='cap'?field('manual','人工結束時間','datetime-local',o.manual||o.override)+ '<button data-t17-btn="override">套用覆寫</button><button data-t17-btn="restore">還原系統值</button>':''}<button data-t17-btn="saveTemplate">存成我的範本</button></div>`;}
 r1Ends=(k,d)=>k==='transit'?draw(d):oldEnds(k,d);
-renderSectionBodyHtml=(sec,...a)=>{let html=oldSection(sec,...a);if(sec!=='transport')return html;let b=document.createElement('template');b.innerHTML=html;if(!transitDraft.id||transitDraft.r17)b.content.querySelectorAll('[data-action="pick-transit-range"],[data-action="pick-transit-time"]').forEach(e=>e.remove());for(const del of b.content.querySelectorAll('[data-action="del-transit"]')){let d=(a[0].transport||[]).find(x=>x.id===del.dataset.transitId);if(d?.r17){let p=document.createElement('p');p.textContent=result(d,d.r17).join('｜')+(d.route?'｜'+d.route:'');del.parentElement.after(p);}}b.content.querySelectorAll('[data-action="add-transit"]').forEach(e=>e.textContent='加入票券');return b.innerHTML;};
+renderSectionBodyHtml=(sec,...a)=>{let html=oldSection(sec,...a);if(sec!=='transport')return html;let b=document.createElement('template');b.innerHTML=html;if(!transitDraft.id||transitDraft.r17)b.content.querySelectorAll('[data-action="pick-transit-range"],[data-action="pick-transit-time"]').forEach(e=>e.remove());for(const del of b.content.querySelectorAll('[data-action="del-transit"]')){let d=(a[0].transport||[]).find(x=>x.id===del.dataset.transitId);if(d?.r17){let p=document.createElement('p');p.textContent=window.niceDate(result(d,d.r17).join('｜').replace(/^確定｜(?=\d{4}-)/,'有效至 '))+(d.route?'｜'+d.route:'');del.parentElement.after(p);leftLine(p,d);}}b.content.querySelectorAll('[data-action="add-transit"]').forEach(e=>e.textContent='加入票券');return b.innerHTML;};
 function refresh(b){let t=document.createElement('template');t.innerHTML=draw(transitDraft);b.replaceWith(t.content);}
 function draft(){return transitDraft.r17||=( {...rules});}
 document.addEventListener('toggle',e=>{if(e.target.matches?.('[data-t17-details]'))draft().open=e.target.open;},true);
-document.addEventListener('change',e=>{let k=e.target.dataset.t17,b=e.target.closest('[data-r17-box]');if(!k||!b)return;let d=transitDraft,o=draft(),v=e.target.type==='checkbox'?e.target.checked:e.target.value;if(k==='template'){let x=list()[v];d.r17=x?{...rules,...x.rules,template:v}:{...rules};d.depTime='';if(x&&(!d.passName.trim()||list().some(t=>t.name===d.passName))){d.passName=x.name;const i=b.parentElement.querySelector('[data-bind="transitName"]');if(i)i.value=x.name;}}else if(k==='start'){d.startDate=v;d.endDate='';o.confirmed=false;if(o.type==='natural'){if(!d.id&&!o.template&&o.dayEnd==='23:59')o.dayEnd='mid18';}}else if(k==='route')d.route=v;else{o[k]=v;if(k==='clock'){d.depTime=v;o.confirmed=false;}if(k==='type'){o.confirmed=false;o.pending=false;}if(k==='pending'&&v)o.confirmed=false;}refresh(b);},true);
+document.addEventListener('change',e=>{let k=e.target.dataset.t17,b=e.target.closest('[data-r17-box]');if(!k||!b)return;let d=transitDraft,o=draft(),v=e.target.type==='checkbox'?e.target.checked:e.target.value;if(k==='template'){let x=list()[v];d.r17=x?{...rules,...x.rules,template:v}:{...rules};d.depTime='';if(x&&(!d.passName.trim()||list().some(t=>t.name===d.passName))){d.passName=x.name;const i=b.parentElement.querySelector('[data-bind="transitName"]');if(i)i.value=x.name;}}else if(k==='start'){d.startDate=v;d.endDate='';o.confirmed=false;if(o.type==='natural'){if(!d.id&&!o.template&&o.dayEnd==='23:59')o.dayEnd='mid18';}}else if(k==='route')d.route=v;else{if(k==='type'&&v!==o.type){const keys=['count','clock','dayEnd','last18','manual','override','confirmed','pending','redeem'],m=o.byType||(o.byType={});m[o.type]={...Object.fromEntries(keys.map(x=>[x,o[x]])),date:d.startDate};const next=m[v]||rules;d.endDate='';keys.forEach(x=>o[x]=next[x]??rules[x]);if(next.date!==d.startDate){o.confirmed=false;}d.depTime=v==='hour'?o.clock||'':'';}o[k]=v;if(k==='clock'){d.depTime=v;o.confirmed=false;}if(k==='pending'&&v)o.confirmed=false;}refresh(b);},true);
 document.addEventListener('click',e=>{let a=e.target.closest('[data-t17-btn]'),b=a?.closest('[data-r17-box]');if(!b)return;e.preventDefault();let k=a.dataset.t17Btn,d=transitDraft,o=draft();if(k==='adjust')o.adjust=true;if(k==='restore')o.override=o.manual='';if(k==='override'&&o.manual)o.override=o.manual;if(k==='plus'||k==='minus')o.used=Math.min(+o.total||0,Math.max(0,(o.used||0)+(k==='plus'?1:-1)));if(k==='plan'||k==='used'){let ds=o.days||=[],v=o.useDate,end=day(d.startDate,+o.window-1);if(!int(o.count)||!date(v)||!end||v<d.startDate||v>end)return notify('請選窗口內日期');let x=ds.find(x=>x.date===v);if(x)x.used=k==='used';else if(ds.length<+o.count)ds.push({date:v,used:k==='used'});else return notify('已達可用天數');}if(k.startsWith('remove:'))o.days=(o.days||[]).filter(x=>x.date!==k.slice(7));if(k==='saveTemplate'){let name=d.passName.trim();if(!name)return notify('請先輸入票券名稱');try{let entries=list();entries.push({name,rules:Object.fromEntries(Object.keys(rules).map(k=>[k,o[k]]))});localStorage.setItem(key,JSON.stringify(entries));notify('已存為我的範本');}catch{return notify('無法儲存範本');}}refresh(b);},true);
 document.addEventListener('click',e=>{if(!e.target.closest('[data-action="add-transit"]'))return;let d=transitDraft;if(!d.passName.trim()||d.id&&!d.r17)return;let o=draft(),[state,text]=result(d,o);let hit=text.match(/^([0-9-]{10}) (\d\d:\d\d)/);d.r1EndDate=hit?.[1]||'';d.r1EndTime=hit?.[2]||'';d.endDate=o.type==='fixed'?o.fixedEnd||'':'';if(!o.confirmed&&o.type==='hour')d.depTime=o.clock||'';},true);
 })();</script><style id="fix-ticket-layout">html body .r1-ends{align-items:start}html body .r1-ends label{min-width:0;overflow:hidden}
@@ -10399,6 +10437,7 @@ html body .r1-ends input[type=checkbox]{width:22px!important;height:22px!importa
 html body .r1-ends label:has(>[data-t17="manual"]){grid-column:1/-1}
 html body .r1-ends>button{min-height:38px;height:auto!important;position:static}</style>
 <style id="natural-ticket-layout">
+html body .r1-ends[data-natural]>p[data-span]{order:4;margin:0}
 html body #sec-transport div:has(>.r1-ends[data-natural])>[data-action=add-transit]{width:100%!important;max-width:none!important;justify-self:stretch!important;min-height:44px}
 html body #sec-transport .r1-ends[data-natural] select,html body #sec-transport .r1-ends[data-natural] input[type=date]{height:38px!important;min-height:38px!important}
 html body div:has(>.r1-ends[data-natural]){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 8px}
@@ -10417,6 +10456,29 @@ html body .r1-ends[data-natural]>label:has([data-t17=route]){order:6}
 html body .r1-ends[data-natural]>details{order:7}
 html body .r1-ends[data-natural] details>*{margin-top:8px}
 html body .r1-ends[data-natural]>[data-t17-btn=saveTemplate]{order:10}
+</style>
+<style id="hour-ticket-layout">
+html body #sec-transport [data-ct]{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+html body #sec-transport div:has(>.r1-ends[data-hour]){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 8px}
+html body #sec-transport div:has(>.r1-ends[data-hour])>*{grid-column:1/-1;order:20;margin:0!important}
+html body #sec-transport .r1-ends[data-hour]{display:contents!important}
+html body #sec-transport .r1-ends[data-hour]>*{grid-column:1/-1;order:6;min-width:0}
+html body #sec-transport .r1-ends[data-hour]~*{order:20}
+html body #sec-transport .r1-ends[data-hour]>label:has([data-t17=template]),html body #sec-transport .r1-ends[data-hour]>label:has([data-t17=type]),html body #sec-transport .r1-ends[data-hour]>span,html body #sec-transport .r1-ends[data-hour]>[data-t17-btn=adjust]{grid-column:auto;order:1}
+html body #sec-transport div:has(>.r1-ends[data-hour])>[data-bind=transitName]{order:2}
+html body #sec-transport .r1-ends[data-hour]>label:has([data-t17=start]),html body #sec-transport .r1-ends[data-hour]>label:has([data-t17=clock]){grid-column:auto;order:3}
+html body #sec-transport .r1-ends[data-hour]>label:has([data-t17=count]),html body #sec-transport .r1-ends[data-hour]>[data-hq]{order:4}
+html body #sec-transport .r1-ends[data-hour]>[data-hq]{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+html body #sec-transport .r1-ends[data-hour] [data-hq] button{min-height:38px}
+html body #sec-transport .r1-ends[data-hour] [data-hq] button[aria-pressed=true]{outline:3px solid #6fbf9f;font-weight:700}
+html body #sec-transport .r1-ends[data-hour]>label:has([data-t17=confirmed]){order:5}
+html body #sec-transport .r1-ends[data-hour]>output{order:6;font-size:15px;font-weight:700}
+html body #sec-transport .r1-ends[data-hour]>label:has([data-t17=route]){order:7}
+html body #sec-transport .r1-ends[data-hour]>details{order:8}
+html body #sec-transport .r1-ends[data-hour] details>*{margin-top:8px}
+html body #sec-transport .r1-ends[data-hour]>[data-t17-btn=saveTemplate]{order:30}
+html body #sec-transport .r1-ends[data-hour] select,html body #sec-transport .r1-ends[data-hour] input[type=date],html body #sec-transport .r1-ends[data-hour] input[type=time]{width:100%!important;min-width:0!important;height:38px!important;min-height:38px!important}
+html body #sec-transport div:has(>.r1-ends[data-hour])>[data-action=add-transit]{width:100%!important;max-width:none!important;justify-self:stretch!important;min-height:44px}
 </style>
 </body>
 </html>
