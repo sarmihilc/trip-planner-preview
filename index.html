@@ -4563,7 +4563,11 @@ html body .n31-rich-actions>label{color:#28332f!important;background-color:#dce4
           <div class="border-b-2 border-zinc-900 pb-4 space-y-2.5 print-break-avoid">
             <div class="flex flex-wrap items-baseline justify-between gap-2">
               <div>
-                <span class="px-2 py-0.5 rounded bg-zinc-900 text-white text-[10px] font-bold">完整五大分頁旅遊手冊</span>
+                <span class="px-2 py-0.5 rounded bg-zinc-900 text-white text-[10px] font-bold">${(() => {
+ const n = [cfg.overview, cfg.days, cfg.expenses, cfg.split, cfg.sheets]
+ .filter(Boolean).length;
+ return n === 5 ? '完整五大分頁旅遊手冊' : '旅遊手冊（已選 ' + n + ' 個分頁）';
+})()}</span>
                 <h1 class="text-2xl font-extrabold mt-1">${escapeHtml(trip.name || "旅遊行程完整手冊")}</h1>
               </div>
               <span class="font-mono text-zinc-500">列印時間：${new Date().toLocaleString("zh-TW")}</span>
@@ -9432,8 +9436,8 @@ ${syncPanelHtml(tokens)}
     });
 
 
-    // F9 · trip-planner-v32-redo39. In-memory undo only; no persisted tombstones.
-    const F9_VERSION = "trip-planner-v32-redo39";
+    // F9 · trip-planner-v32-redo40. In-memory undo only; no persisted tombstones.
+    const F9_VERSION = "trip-planner-v32-redo40";
     let f9Undo = null, f9UndoTimer = null, f9Deleting = false, f9Restoring = false;
     let f9Origin = null, f9Errors = [], f9DialogOpen = false;
     const f9Clone = value => structuredClone(value);
@@ -9552,7 +9556,10 @@ ${syncPanelHtml(tokens)}
         const anchor = candidates.find(e => e.dataset.action === error.origin?.action && (!error.origin.day || e.dataset.dayId === error.origin.day) && (!error.origin.track || e.dataset.track === error.origin.track) && (!error.origin.scope || e.dataset.scope === error.origin.scope) && (!error.origin.dayNumber || e.dataset.dayNumber === error.origin.dayNumber));
         const p = document.createElement('p'); p.dataset.f9Error = ''; p.setAttribute('role', 'alert');
         p.style.cssText = 'color:#dc2626;font-weight:800;font-size:13px;margin:6px 0'; p.textContent = error.message;
-        if (anchor) anchor.insertAdjacentElement('beforebegin', p);
+        if (error.origin?.action === 'add-trip' &&
+         error.message.startsWith('儲存失敗：') && anchor?.closest('header')) {
+         anchor.closest('header').insertAdjacentElement('afterend', p);
+        } else if (anchor) anchor.insertAdjacentElement('beforebegin', p);
         else (document.getElementById('app') || document.body).prepend(p);
       }
       document.querySelectorAll('#workspace-save-status').forEach(e => e.style.color = /失敗/.test(e.textContent) ? '#dc2626' : '');
@@ -9742,7 +9749,7 @@ ${syncPanelHtml(tokens)}
 
 
     /* N3 — local-file candidate; export/import preview, stable record metadata. */
-    const N3_VERSION = 'trip-planner-v32-redo39'; // confirmed cache/version label
+    const N3_VERSION = 'trip-planner-v32-redo40'; // confirmed cache/version label
     const N3_UNKNOWN = '1970-01-01T00:00:00.000Z';
     const n3Tech = new Set(['id','modifiedAt','exportMeta','n3Migration','sourceIds']);
     const n3View = new Set(['collapsedSections','activeTripId','compareTripId','activeSheetId','theme','bottomTabs','n3Settings','layout']);
@@ -10195,7 +10202,7 @@ new MutationObserver(()=>{n31Rows();n31WheelPaint();n31Skin();n31Contrast();n28F
 
 
 /* redo1: only original-source projections, optional endpoints, neutral overlap. */
-const R1='trip-planner-v32-redo39',r1esc=x=>escapeHtml(String(x??''));
+const R1='trip-planner-v32-redo40',r1esc=x=>escapeHtml(String(x??''));
 function r1At(d,t){if(!/^\d{4}-\d{2}-\d{2}$/.test(d||'')||!/^\d{2}:\d{2}$/.test(t||''))return null;const v=Date.parse(d+'T'+t+':00Z');return Number.isFinite(v)?v/60000:null}
 function r1Source(tr){const rows=[];for(const [kind,items,sd,st,ed,et,cat]of [['flights',tr.flights,'depDate','depTime','arrDate','arrTime','flight'],['transport',tr.transport,'startDate','depTime','r1EndDate','r1EndTime','transit'],['hotels',tr.hotels,'checkIn','checkInTime','checkOut','checkOutTime','hotel'],['bookings',tr.bookings,'startDate','timeSlot','r1EndDate','r1EndTime','sight']])for(const x of items||[]){const r17day=kind==='transport'&&x.r17&&!x[st]&&x[ed],a=r1At(x[sd],r17day?'00:00':x[st]),b=r1At(x[ed],x[et]);rows.push({kind,id:x.id,cat:kind==='bookings'?({票券:'ticket',餐廳:'restaurant',體驗:'experience',其他:'other'}[x.bookingType||'票券']||'ticket'):cat,title:x.flightNo?[x.flightNo,x.depAirport?'('+x.depAirport+'→'+(x.arrAirport||'')+')':''].filter(Boolean).join(' '):x.passName||x.name||x.item||'未命名',date:x[sd]||'',time:x[st]||'',endDate:x[ed]||'',endTime:x[et]||'',r17day:!!r17day,r17n:kind==='transport'&&x.r17?.type==='natural'&&!x.r17.override&&x[sd]?+x.r17.count:0,a,b:a!==null&&b!==null&&b>a?b:null})}return rows.sort((x,y)=>(x.a??Infinity)-(y.a??Infinity))}
 function r1On(x,date){const a=r1At(date,'00:00');return a!==null&&(x.a===null?x.date===date:x.b!==null?x.a<a+1440&&x.b>a:x.date===date)}
@@ -10545,5 +10552,19 @@ html body .print-only-sheet.pv-settings>.no-print:not(.pv-bar) div,html body .pr
 html body .print-only-sheet.pv-settings .n30-font-option,html body .print-only-sheet.pv-settings .n30-font-option *{color:#28332f!important}
 }
 </style>
+<script>
+(() => {
+ let previous;
+ new MutationObserver(() => {
+ const sheet = document.querySelector('.print-only-sheet');
+ if (!sheet) { previous = null; return; }
+ const next = sheet.querySelector('details.n31-output');
+ if (next && next !== previous) {
+ if (previous) next.open = previous.open;
+ previous = next;
+ }
+ }).observe(document.documentElement, {childList:true, subtree:true});
+})();
+</script>
 </body>
 </html>
