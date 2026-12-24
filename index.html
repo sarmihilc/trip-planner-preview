@@ -2013,23 +2013,12 @@ html body .n31-rich-actions>label{color:#28332f!important;background-color:#dce4
       return { ...parsed, trips };
     }
     function syncPanelHtml(t) {
-      return `<div class="p-2.5 rounded-2xl border space-y-2" style="background:${t.softBg};border-color:${t.line}">
-        <div class="font-extrabold">☁️ 跨裝置備份 / 智慧合併</div>
-        <details class=n27-info><summary aria-label=跨裝置備份說明 title=跨裝置備份說明>ℹ️</summary><p class="opacity-75 leading-relaxed">把備份檔（.json）用 LINE、AirDrop、iCloud 雲端硬碟或電子郵件傳給另一台裝置，就能把手機與電腦的紀錄合成同一份。備份檔包含附件。</p></details>
-        <div class="font-bold">步驟 1：匯出本機資料</div>
-        <button type="button" data-action="export-json" class="w-full py-2.5 rounded-xl font-extrabold text-white" style="background:${t.primary}">💾 下載備份檔 (.json)</button>
-        <details class=n27-info><summary aria-label=分享備份檔說明 title=分享備份檔說明>ℹ️</summary><p class="opacity-70 text-[10px] leading-relaxed">下載後到「檔案」App 的「下載項目」，長按檔案選「分享」，就能用 LINE、AirDrop 或存到 iCloud 雲端硬碟。</p></details>
-        <div class="font-bold pt-1">步驟 2：還原或合併資料</div>
-        <label class="block py-2 px-3 rounded-xl border font-bold text-center cursor-pointer" style="background:${t.cardBg};border-color:${t.line}">
-          📂 選擇 .json 備份檔 <span id="sync-file-name" class="opacity-70">${syncPending ? "（已選：" + escapeHtml(syncPending.name) + "）" : ""}</span>
-          <input type="file" accept=".json,application/json" data-action="sync-pick-file" class="hidden" />
-        </label>
-        <div class="grid grid-cols-2 gap-2">
-          <button type="button" data-action="sync-merge" class="py-2 rounded-xl font-extrabold text-white" style="background:#2f8f6b">🔀 智慧合併（保留不重複）</button>
-          <button type="button" data-action="sync-overwrite" class="py-2 rounded-xl font-extrabold text-white" style="background:${syncArmed ? "#9f1239" : "#e11d48"}">${syncArmed ? "⚠️ 再按一次確認覆蓋" : "♻️ 完整覆蓋還原"}</button>
-        </div>
-        ${syncMsg ? `<div class="leading-relaxed font-bold" style="color:${t.primary}">${escapeHtml(syncMsg)}</div>` : ""}
-        <details class=n27-info><summary aria-label=合併與保護副本規則 title=合併與保護副本規則>ℹ️</summary><p class="opacity-60 text-[10px] leading-relaxed">智慧合併依 id 與修改時間比對，較新內容可更新，保留本地獨有紀錄；同時間衝突預設保留本地。先預覽、確認才套用；完整覆蓋會以備份為主，保留本機純記帳行程的支出；若同一筆支出有衝突則取消覆蓋。每次合併或覆蓋前都會自動存一份保護副本。</p></details>
+      return `<div class="bk-main">
+        <button type="button" data-action="export-json" class="bk-btn">💾 下載備份檔</button>
+        <label class="bk-btn">📂 選擇備份檔還原<input type="file" accept=".json,application/json" data-action="sync-pick-file" class="hidden" /></label>
+        <div class="bk-note">選好檔案後，先預覽再決定合併或覆蓋</div>
+        <span id="sync-file-name" class="bk-note">${syncPending ? "已選：" + escapeHtml(syncPending.name) : ""}</span>
+        ${syncMsg ? `<div class="bk-note" style="font-weight:700">${escapeHtml(syncMsg)}</div>` : ""}
       </div>`;
     }
 
@@ -2400,9 +2389,9 @@ html body .n31-rich-actions>label{color:#28332f!important;background-color:#dce4
           <button type="button" data-action="snap-del" data-snap-id="${escapeHtml(sn.id)}" class="px-2 py-1 rounded-lg font-bold shrink-0" style="border:1px solid #e11d48;background:${armed ? "#e11d48" : "transparent"};color:${armed ? "#ffffff" : "#e11d48"}">${armed ? "確定刪除" : "刪除"}</button></div>`;
       }).join("");
       return `<div class="p-2.5 rounded-2xl border space-y-2" style="background:${t.softBg};border-color:${t.line}">
-        <div class="flex items-center justify-between gap-2"><span class="font-extrabold">🛡️ 修改前保護副本快照（${snapshots.length}/12）</span>
-        <button type="button" data-action="snap-save" class="px-2.5 py-1 rounded-full font-extrabold text-white shrink-0" style="background:${t.primary}">＋ 立即存副本</button></div>
-        ${rows || '<div class="opacity-60 text-center py-2">尚無副本</div>'}</div>`;
+        <details class="snap-box space-y-2"><summary class="bk-btn">保護副本（${snapshots.length}/12）</summary>
+        <button type="button" data-action="snap-save" class="bk-btn">＋ 立即存副本</button>
+        ${rows || '<div class="opacity-60 text-center py-2">尚無副本</div>'}</details></div>`;
     }
     /* ---- 獨立彈窗層（時間滾輪、日曆）：不重繪整頁，避免 iOS 捲動重置與點擊遺失 ---- */
     let modalRootEl = null;
@@ -3234,9 +3223,9 @@ html body .n31-rich-actions>label{color:#28332f!important;background-color:#dce4
       if(!n29Dialog){
         n29Dialog=document.createElement('dialog');
         n29Dialog.className='no-print';
-        n29Dialog.setAttribute('aria-labelledby','redo34-update-title');
+        n29Dialog.setAttribute('aria-labelledby','redo35-update-title');
         n29Dialog.style.cssText='position:fixed;inset:0;margin:auto;height:fit-content;width:min(20rem,calc(100% - 32px));padding:16px;border:1px solid var(--n31-line,#ccc);border-radius:16px;background:var(--n31-card,#fff);color:var(--n31-ink,#222)';
-        n29Dialog.innerHTML='<h2 id="redo34-update-title" style="font-size:1.1rem;font-weight:bold">檢查更新</h2><div data-n29-ver style="font-size:13px;opacity:.7;margin-top:4px"></div><p role="status" style="margin:10px 0 14px;font-size:14px;line-height:1.5"></p><div data-n29-actions style="display:flex;gap:8px"><button type="button" autofocus data-n29-close>關閉</button><button type="button" data-n29-retry hidden>重試</button><button type="button" data-n29-reload hidden>重新整理</button></div>';
+        n29Dialog.innerHTML='<h2 id="redo35-update-title" style="font-size:1.1rem;font-weight:bold">檢查更新</h2><div data-n29-ver style="font-size:13px;opacity:.7;margin-top:4px"></div><p role="status" style="margin:10px 0 14px;font-size:14px;line-height:1.5"></p><div data-n29-actions style="display:flex;gap:8px"><button type="button" autofocus data-n29-close>關閉</button><button type="button" data-n29-retry hidden>重試</button><button type="button" data-n29-reload hidden>重新整理</button></div>';
         n29Dialog.querySelector('[data-n29-ver]').textContent='目前版本 '+(String(N3_VERSION).match(/redo\d+/)||[N3_VERSION])[0];
         n29Dialog.querySelectorAll('[data-n29-actions]>button').forEach(x=>x.style.cssText='flex:1;min-width:0;height:36px;box-sizing:border-box;border:1px solid #7d8a82;border-radius:12px;background:#dfe5df;color:#28332f;font-weight:bold');
         n29Dialog.querySelector('[data-n29-close]').onclick=()=>n29Dialog.close();
@@ -7354,22 +7343,20 @@ ${
               showExportModal
                 ? `
               <div data-action="close-export" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55 backdrop-blur-xs no-print">
-                <div data-stop-prop="1" class="w-full max-w-md max-h-[88vh] overflow-y-auto rounded-3xl border p-4 shadow-2xl space-y-3 text-xs"
+                <div data-stop-prop="1" class="bk-box w-full max-w-md max-h-[88vh] overflow-y-auto rounded-3xl border p-4 shadow-2xl space-y-3 text-xs"
                   style="background:${tokens.cardBg};border-color:${tokens.line};color:${tokens.ink}">
                   <div class="flex items-center justify-between">
-                    <h3 class="font-extrabold text-sm">💾 檔案系統備份與還原（JSON）</h3>
+                    <h3 class="font-extrabold text-sm">檔案備份</h3>
+<details class="bk-info"><summary aria-label="說明">ℹ️</summary><div class="space-y-1 leading-relaxed">
+<p>備份檔（.json）包含所有行程、記帳、附件與主題。下載後在「檔案」App 長按可分享到 LINE、AirDrop 或 iCloud。</p>
+<p>智慧合併：保留本機獨有資料，同筆以較新者為準。完整覆蓋：以備份為主，可能移除本機資料。套用前會自動存保護副本。</p>
+<p>持久化保護：${isStoragePersisted ? "已取得" : "依裝置配置"}${deviceStorageEst ? `；裝置總配額 ${formatBytes(deviceStorageEst.quota)}` : ""}</p>
+</div></details>
                     <button type="button" data-action="close-export" class="px-2">✕</button>
                   </div>
-<div class="hdr-storage p-3 rounded-2xl border space-y-1" style="background:${tokens.softBg};border-color:${tokens.line}">
-<div class="flex justify-between"><span>💽 已用容量</span><strong class="font-mono">${usedStorage.usedLabel}</strong></div>
-<div class="flex justify-between"><span>持久化保護</span><strong>${isStoragePersisted ? "已取得" : "依裝置配置"}</strong></div>
-${deviceStorageEst ? `<div class="flex justify-between"><span>裝置總配額</span><strong class="font-mono">${formatBytes(deviceStorageEst.quota)}</strong></div>` : ""}
-</div>
-                  <p class="opacity-75 leading-relaxed">
-                    所有行程、每日時間軸、記帳明細、附件與主題設定都能匯出成 <code>.json</code> 備份檔，並從備份檔合併或完整還原。
-                  </p>
-                  ${syncPanelHtml(tokens)}
+${syncPanelHtml(tokens)}
                   ${snapPanelHtml(tokens)}
+<div class="hdr-storage bk-note">已用 ${usedStorage.usedLabel}</div>
                 </div>
               </div>
             `
@@ -9445,8 +9432,8 @@ ${deviceStorageEst ? `<div class="flex justify-between"><span>裝置總配額</s
     });
 
 
-    // F9 · trip-planner-v32-redo34. In-memory undo only; no persisted tombstones.
-    const F9_VERSION = "trip-planner-v32-redo34";
+    // F9 · trip-planner-v32-redo35. In-memory undo only; no persisted tombstones.
+    const F9_VERSION = "trip-planner-v32-redo35";
     let f9Undo = null, f9UndoTimer = null, f9Deleting = false, f9Restoring = false;
     let f9Origin = null, f9Errors = [], f9DialogOpen = false;
     const f9Clone = value => structuredClone(value);
@@ -9755,7 +9742,7 @@ ${deviceStorageEst ? `<div class="flex justify-between"><span>裝置總配額</s
 
 
     /* N3 — local-file candidate; export/import preview, stable record metadata. */
-    const N3_VERSION = 'trip-planner-v32-redo34'; // confirmed cache/version label
+    const N3_VERSION = 'trip-planner-v32-redo35'; // confirmed cache/version label
     const N3_UNKNOWN = '1970-01-01T00:00:00.000Z';
     const n3Tech = new Set(['id','modifiedAt','exportMeta','n3Migration','sourceIds']);
     const n3View = new Set(['collapsedSections','activeTripId','compareTripId','activeSheetId','theme','bottomTabs','n3Settings','layout']);
@@ -10203,7 +10190,7 @@ new MutationObserver(()=>{n31Rows();n31WheelPaint();n31Skin();n31Contrast();n28F
 
 
 /* redo1: only original-source projections, optional endpoints, neutral overlap. */
-const R1='trip-planner-v32-redo34',r1esc=x=>escapeHtml(String(x??''));
+const R1='trip-planner-v32-redo35',r1esc=x=>escapeHtml(String(x??''));
 function r1At(d,t){if(!/^\d{4}-\d{2}-\d{2}$/.test(d||'')||!/^\d{2}:\d{2}$/.test(t||''))return null;const v=Date.parse(d+'T'+t+':00Z');return Number.isFinite(v)?v/60000:null}
 function r1Source(tr){const rows=[];for(const [kind,items,sd,st,ed,et,cat]of [['flights',tr.flights,'depDate','depTime','arrDate','arrTime','flight'],['transport',tr.transport,'startDate','depTime','r1EndDate','r1EndTime','transit'],['hotels',tr.hotels,'checkIn','checkInTime','checkOut','checkOutTime','hotel'],['bookings',tr.bookings,'startDate','timeSlot','r1EndDate','r1EndTime','sight']])for(const x of items||[]){const r17day=kind==='transport'&&x.r17&&!x[st]&&x[ed],a=r1At(x[sd],r17day?'00:00':x[st]),b=r1At(x[ed],x[et]);rows.push({kind,id:x.id,cat:kind==='bookings'?({票券:'ticket',餐廳:'restaurant',體驗:'experience',其他:'other'}[x.bookingType||'票券']||'ticket'):cat,title:x.flightNo?[x.flightNo,x.depAirport?'('+x.depAirport+'→'+(x.arrAirport||'')+')':''].filter(Boolean).join(' '):x.passName||x.name||x.item||'未命名',date:x[sd]||'',time:x[st]||'',endDate:x[ed]||'',endTime:x[et]||'',r17day:!!r17day,r17n:kind==='transport'&&x.r17?.type==='natural'&&!x.r17.override&&x[sd]?+x.r17.count:0,a,b:a!==null&&b!==null&&b>a?b:null})}return rows.sort((x,y)=>(x.a??Infinity)-(y.a??Infinity))}
 function r1On(x,date){const a=r1At(date,'00:00');return a!==null&&(x.a===null?x.date===date:x.b!==null?x.a<a+1440&&x.b>a:x.date===date)}
@@ -10481,5 +10468,19 @@ b.onclick=()=>{const x=sel();if(o.value==='custom')d.close();x.value=o.value;x.d
 document.addEventListener('click',e=>{const t=e.target.closest('header details.n29-layout>summary');if(!t)return;e.preventDefault();e.stopPropagation();
 if(!d){d=document.createElement('dialog');d.id='theme-dialog';d.setAttribute('aria-label','版面配置');d.innerHTML='<div class="hd"><span>版面配置</span><button type="button" aria-label="關閉">✕</button></div><div class="gd"></div>';d.querySelector('.hd button').onclick=()=>d.close();d.addEventListener('click',ev=>{if(ev.target===d)d.close()});document.body.append(d);}
 paint();d.showModal();},true);})();</script>
+<style id="backup-layout">
+html body .snap-box [data-action=snap-restore],html body .snap-box [data-action=snap-del]{height:36px!important;min-height:36px!important;padding:0 10px!important;white-space:nowrap}
+html body .bk-box>div:first-child{display:flex;align-items:flex-start;gap:8px}
+.bk-box h3{line-height:36px}.bk-info{flex:1;min-width:0}
+html body .bk-box .bk-info>summary{width:36px;height:36px;display:flex;align-items:center;justify-content:center;list-style:none;border:0!important;background:transparent!important}
+.bk-info>summary::-webkit-details-marker,.snap-box>summary::-webkit-details-marker{display:none}
+html body .bk-box [data-action=close-export]{width:36px;height:36px;flex:none}
+html body .bk-box .bk-btn{display:flex!important;align-items:center;justify-content:center;width:100%;box-sizing:border-box;height:36px!important;min-height:36px!important;margin:0 0 8px!important;padding:0 8px!important;border:1px solid #7d8a82!important;border-radius:12px;background:#dfe5df!important;color:#28332f!important;font-weight:700;font-size:13px;cursor:pointer;list-style:none}
+.bk-note{display:block;text-align:center;opacity:.75;margin-bottom:8px}
+span.bk-note:empty{display:none}
+</style>
+<script id="backup-state">(()=>{let open=false,cur=null;
+document.addEventListener('toggle',e=>{if(e.target.classList?.contains('snap-box')&&e.target.isConnected)open=e.target.open},true);
+new MutationObserver(()=>{const n=document.querySelector('.snap-box');if(!document.querySelector('.bk-box')){open=false;cur=null;return}if(n&&n!==cur){cur=n;n.open=open}}).observe(document.documentElement,{childList:true,subtree:true});})();</script>
 </body>
 </html>
