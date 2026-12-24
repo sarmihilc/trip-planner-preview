@@ -4563,7 +4563,7 @@ html body .n31-rich-actions>label{color:#28332f!important;background-color:#dce4
           <div class="border-b-2 border-zinc-900 pb-4 space-y-2.5 print-break-avoid">
             <div class="flex flex-wrap items-baseline justify-between gap-2">
               <div>
-                <span class="px-2 py-0.5 rounded bg-zinc-900 text-white text-[10px] font-bold">${(() => { const n = [cfg.overview, cfg.days, cfg.expenses, cfg.split, cfg.sheets].filter(Boolean).length; return n === 5 ? '完整五大分頁旅遊手冊' : '旅遊手冊（已選 ' + n + ' 個分頁）'; })()}</span>
+                <span class="px-2 py-0.5 rounded bg-zinc-900 text-white text-[10px] font-bold">完整五大分頁旅遊手冊</span>
                 <h1 class="text-2xl font-extrabold mt-1">${escapeHtml(trip.name || "旅遊行程完整手冊")}</h1>
               </div>
               <span class="font-mono text-zinc-500">列印時間：${new Date().toLocaleString("zh-TW")}</span>
@@ -5099,20 +5099,6 @@ html body .n31-rich-actions>label{color:#28332f!important;background-color:#dce4
       });
     }
   <\/script>
-<script>
-(() => {
-let previous;
-new MutationObserver(() => {
-const sheet = document.querySelector('.print-only-sheet');
-if (!sheet) { previous = null; return; }
-const next = sheet.querySelector('details.n31-output');
-if (next && next !== previous) {
-if (previous) next.open = previous.open;
-previous = next;
-}
-}).observe(document.documentElement, {childList:true, subtree:true});
-})();
-</script>
 </body>
 </html>`;
 
@@ -9446,8 +9432,8 @@ ${syncPanelHtml(tokens)}
     });
 
 
-    // F9 · trip-planner-v32-redo38. In-memory undo only; no persisted tombstones.
-    const F9_VERSION = "trip-planner-v32-redo38";
+    // F9 · trip-planner-v32-redo39. In-memory undo only; no persisted tombstones.
+    const F9_VERSION = "trip-planner-v32-redo39";
     let f9Undo = null, f9UndoTimer = null, f9Deleting = false, f9Restoring = false;
     let f9Origin = null, f9Errors = [], f9DialogOpen = false;
     const f9Clone = value => structuredClone(value);
@@ -9756,7 +9742,7 @@ ${syncPanelHtml(tokens)}
 
 
     /* N3 — local-file candidate; export/import preview, stable record metadata. */
-    const N3_VERSION = 'trip-planner-v32-redo38'; // confirmed cache/version label
+    const N3_VERSION = 'trip-planner-v32-redo39'; // confirmed cache/version label
     const N3_UNKNOWN = '1970-01-01T00:00:00.000Z';
     const n3Tech = new Set(['id','modifiedAt','exportMeta','n3Migration','sourceIds']);
     const n3View = new Set(['collapsedSections','activeTripId','compareTripId','activeSheetId','theme','bottomTabs','n3Settings','layout']);
@@ -10209,7 +10195,7 @@ new MutationObserver(()=>{n31Rows();n31WheelPaint();n31Skin();n31Contrast();n28F
 
 
 /* redo1: only original-source projections, optional endpoints, neutral overlap. */
-const R1='trip-planner-v32-redo38',r1esc=x=>escapeHtml(String(x??''));
+const R1='trip-planner-v32-redo39',r1esc=x=>escapeHtml(String(x??''));
 function r1At(d,t){if(!/^\d{4}-\d{2}-\d{2}$/.test(d||'')||!/^\d{2}:\d{2}$/.test(t||''))return null;const v=Date.parse(d+'T'+t+':00Z');return Number.isFinite(v)?v/60000:null}
 function r1Source(tr){const rows=[];for(const [kind,items,sd,st,ed,et,cat]of [['flights',tr.flights,'depDate','depTime','arrDate','arrTime','flight'],['transport',tr.transport,'startDate','depTime','r1EndDate','r1EndTime','transit'],['hotels',tr.hotels,'checkIn','checkInTime','checkOut','checkOutTime','hotel'],['bookings',tr.bookings,'startDate','timeSlot','r1EndDate','r1EndTime','sight']])for(const x of items||[]){const r17day=kind==='transport'&&x.r17&&!x[st]&&x[ed],a=r1At(x[sd],r17day?'00:00':x[st]),b=r1At(x[ed],x[et]);rows.push({kind,id:x.id,cat:kind==='bookings'?({票券:'ticket',餐廳:'restaurant',體驗:'experience',其他:'other'}[x.bookingType||'票券']||'ticket'):cat,title:x.flightNo?[x.flightNo,x.depAirport?'('+x.depAirport+'→'+(x.arrAirport||'')+')':''].filter(Boolean).join(' '):x.passName||x.name||x.item||'未命名',date:x[sd]||'',time:x[st]||'',endDate:x[ed]||'',endTime:x[et]||'',r17day:!!r17day,r17n:kind==='transport'&&x.r17?.type==='natural'&&!x.r17.override&&x[sd]?+x.r17.count:0,a,b:a!==null&&b!==null&&b>a?b:null})}return rows.sort((x,y)=>(x.a??Infinity)-(y.a??Infinity))}
 function r1On(x,date){const a=r1At(date,'00:00');return a!==null&&(x.a===null?x.date===date:x.b!==null?x.a<a+1440&&x.b>a:x.date===date)}
@@ -10479,7 +10465,7 @@ html body #theme-dialog .hd button{width:36px}
 html body #theme-dialog .gd button[aria-pressed=true]{border:3px solid #28332f;outline:2px solid #6fbf9f}
 html body #theme-dialog .gd button[data-v=custom]{grid-column:1/-1}
 </style>
-<style id="redo38-swatches">html body #theme-dialog .gd .r36{position:relative;min-width:0}html body #theme-dialog .gd .r36 button{width:100%;justify-content:flex-start;padding:0 52px 0 6px;background:var(--r36-bg)!important;color:var(--r36-ink)!important}#theme-dialog .r36 label{position:absolute;top:5px;width:22px;height:26px;display:block}#theme-dialog .r36 label:nth-of-type(1){right:28px}#theme-dialog .r36 label:nth-of-type(2){right:4px}#theme-dialog .r36 input{box-sizing:border-box;width:100%;height:100%;border:1px solid #7d8a82;border-radius:4px;padding:1px;cursor:pointer;background:transparent}#theme-dialog .r36 input::-webkit-color-swatch-wrapper{padding:0}#theme-dialog .r36 input::-webkit-color-swatch{border:0;border-radius:2px}#theme-dialog .r36 button span{-webkit-text-fill-color:var(--r36-ink)!important;color:var(--r36-ink)!important}</style><script id="theme-dialog-script">(()=>{let d;
+<style id="redo39-swatches">html body #theme-dialog .gd .r36{position:relative;min-width:0}html body #theme-dialog .gd .r36 button{width:100%;justify-content:flex-start;padding:0 52px 0 6px;background:var(--r36-bg)!important;color:var(--r36-ink)!important}#theme-dialog .r36 label{position:absolute;top:5px;width:22px;height:26px;display:block}#theme-dialog .r36 label:nth-of-type(1){right:28px}#theme-dialog .r36 label:nth-of-type(2){right:4px}#theme-dialog .r36 input{box-sizing:border-box;width:100%;height:100%;border:1px solid #7d8a82;border-radius:4px;padding:1px;cursor:pointer;background:transparent}#theme-dialog .r36 input::-webkit-color-swatch-wrapper{padding:0}#theme-dialog .r36 input::-webkit-color-swatch{border:0;border-radius:2px}#theme-dialog .r36 button span{-webkit-text-fill-color:var(--r36-ink)!important;color:var(--r36-ink)!important}</style><script id="theme-dialog-script">(()=>{let d;
 const sel=()=>document.querySelector('header select[data-bind="themeMode"]');
 function paint(){const s=sel();if(!s||!d)return;const g=d.querySelector('.gd');g.textContent='';
 for(const o of s.options){const b=document.createElement('button');b.type='button';b.dataset.v=o.value;const on=o.value===s.value;b.setAttribute('aria-pressed',on);b.textContent=(on?'✓ ':'')+o.text.replace(/^(🎨|✨)\s*/,'').replace(/\.\.\.$/,'…');
