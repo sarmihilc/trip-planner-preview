@@ -4568,7 +4568,7 @@ html body .n31-rich-actions>label{color:#28332f!important;background-color:#dce4
  .filter(Boolean).length;
  return n === 5 ? '完整五大分頁旅遊手冊' : '旅遊手冊（已選 ' + n + ' 個分頁）';
 })()}</span>
-                <h1 class="text-2xl font-extrabold mt-1">${escapeHtml(trip.name || "旅遊行程完整手冊")}</h1>
+                <h1 class="text-2xl font-extrabold mt-1">${escapeHtml(trip.name || "旅遊行程手冊")}</h1>
               </div>
               <span class="font-mono text-zinc-500">列印時間：${new Date().toLocaleString("zh-TW")}</span>
             </div>
@@ -5059,7 +5059,7 @@ html body .n31-rich-actions>label{color:#28332f!important;background-color:#dce4
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>${escapeHtml(trip.name || "旅遊行程完整手冊")} - 五大分頁完整列印 / PDF</title>
+  <title>${escapeHtml(trip.name || "旅遊行程手冊")} - 五大分頁完整列印 / PDF</title>
   <style>${document.getElementById("app-css").textContent}</style>
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif; background: #ffffff; color: #111827; margin: 0; padding: 0; }
@@ -9436,8 +9436,8 @@ ${syncPanelHtml(tokens)}
     });
 
 
-    // F9 · trip-planner-v32-redo40. In-memory undo only; no persisted tombstones.
-    const F9_VERSION = "trip-planner-v32-redo40";
+    // F9 · trip-planner-v32-redo42. In-memory undo only; no persisted tombstones.
+    const F9_VERSION = "trip-planner-v32-redo42";
     let f9Undo = null, f9UndoTimer = null, f9Deleting = false, f9Restoring = false;
     let f9Origin = null, f9Errors = [], f9DialogOpen = false;
     const f9Clone = value => structuredClone(value);
@@ -9559,6 +9559,8 @@ ${syncPanelHtml(tokens)}
         if (error.origin?.action === 'add-trip' &&
          error.message.startsWith('儲存失敗：') && anchor?.closest('header')) {
          anchor.closest('header').insertAdjacentElement('afterend', p);
+         p.style.cssText += ';position:fixed;left:0;right:0;top:' + anchor.closest('header').offsetHeight + 'px;z-index:45;margin:0;padding:8px 12px;background:#fff1f0;color:#b91c1c;border-bottom:1px solid #f1b4ae;cursor:pointer';
+         p.append('（點一下隱藏）'); p.onclick = () => { p.style.display = 'none'; };
         } else if (anchor) anchor.insertAdjacentElement('beforebegin', p);
         else (document.getElementById('app') || document.body).prepend(p);
       }
@@ -9749,7 +9751,7 @@ ${syncPanelHtml(tokens)}
 
 
     /* N3 — local-file candidate; export/import preview, stable record metadata. */
-    const N3_VERSION = 'trip-planner-v32-redo40'; // confirmed cache/version label
+    const N3_VERSION = 'trip-planner-v32-redo42'; // confirmed cache/version label
     const N3_UNKNOWN = '1970-01-01T00:00:00.000Z';
     const n3Tech = new Set(['id','modifiedAt','exportMeta','n3Migration','sourceIds']);
     const n3View = new Set(['collapsedSections','activeTripId','compareTripId','activeSheetId','theme','bottomTabs','n3Settings','layout']);
@@ -10202,7 +10204,7 @@ new MutationObserver(()=>{n31Rows();n31WheelPaint();n31Skin();n31Contrast();n28F
 
 
 /* redo1: only original-source projections, optional endpoints, neutral overlap. */
-const R1='trip-planner-v32-redo40',r1esc=x=>escapeHtml(String(x??''));
+const R1='trip-planner-v32-redo42',r1esc=x=>escapeHtml(String(x??''));
 function r1At(d,t){if(!/^\d{4}-\d{2}-\d{2}$/.test(d||'')||!/^\d{2}:\d{2}$/.test(t||''))return null;const v=Date.parse(d+'T'+t+':00Z');return Number.isFinite(v)?v/60000:null}
 function r1Source(tr){const rows=[];for(const [kind,items,sd,st,ed,et,cat]of [['flights',tr.flights,'depDate','depTime','arrDate','arrTime','flight'],['transport',tr.transport,'startDate','depTime','r1EndDate','r1EndTime','transit'],['hotels',tr.hotels,'checkIn','checkInTime','checkOut','checkOutTime','hotel'],['bookings',tr.bookings,'startDate','timeSlot','r1EndDate','r1EndTime','sight']])for(const x of items||[]){const r17day=kind==='transport'&&x.r17&&!x[st]&&x[ed],a=r1At(x[sd],r17day?'00:00':x[st]),b=r1At(x[ed],x[et]);rows.push({kind,id:x.id,cat:kind==='bookings'?({票券:'ticket',餐廳:'restaurant',體驗:'experience',其他:'other'}[x.bookingType||'票券']||'ticket'):cat,title:x.flightNo?[x.flightNo,x.depAirport?'('+x.depAirport+'→'+(x.arrAirport||'')+')':''].filter(Boolean).join(' '):x.passName||x.name||x.item||'未命名',date:x[sd]||'',time:x[st]||'',endDate:x[ed]||'',endTime:x[et]||'',r17day:!!r17day,r17n:kind==='transport'&&x.r17?.type==='natural'&&!x.r17.override&&x[sd]?+x.r17.count:0,a,b:a!==null&&b!==null&&b>a?b:null})}return rows.sort((x,y)=>(x.a??Infinity)-(y.a??Infinity))}
 function r1On(x,date){const a=r1At(date,'00:00');return a!==null&&(x.a===null?x.date===date:x.b!==null?x.a<a+1440&&x.b>a:x.date===date)}
@@ -10566,5 +10568,24 @@ html body .print-only-sheet.pv-settings .n30-font-option,html body .print-only-s
  }).observe(document.documentElement, {childList:true, subtree:true});
 })();
 </script>
+<style id="shared-font-ui">
+#theme-dialog{max-height:calc(100dvh - 24px);overflow-y:auto}
+#theme-dialog .fh{font-size:13px;opacity:.75;margin:12px 0 6px}
+#theme-dialog .gf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+html body #theme-dialog .gf button[aria-pressed=true]{border:3px solid #28332f;outline:2px solid #6fbf9f}
+html body .print-only-sheet .n31-output label:has([data-n29-layout="font"]),html body .print-only-sheet .n31-output .n30-font-option,html body .print-only-sheet .n31-output>p,html body .print-only-sheet .n31-output>div>p{display:none!important}
+</style>
+<script id="shared-font">(()=>{
+const F=[['system','iPhone 預設',''],['wenkai','霞鶩文楷','n30-wenkai'],['huninn','jf 粉圓','n30-huninn'],['taipei','台北黑體','n30-taipei']];
+let last;const style=document.createElement('style');style.id='shared-font-style';document.head.append(style);
+const cur=()=>{try{return appState.layout?.font||'system'}catch(_){return 'system'}};
+function apply(){const id=cur();if(id===last)return;last=id;const f=F.find(x=>x[0]===id);
+style.textContent=f&&f[2]?'html body,html body *:not(.font-mono):not(code):not(pre){font-family:'+f[2]+',-apple-system,BlinkMacSystemFont,system-ui,sans-serif!important}':'';paint();}
+function paint(){const g=document.querySelector('#theme-dialog .gf');if(!g)return;g.querySelectorAll('button').forEach(b=>{const on=b.dataset.f===cur();b.setAttribute('aria-pressed',on);b.textContent=(on?'✓ ':'')+F.find(x=>x[0]===b.dataset.f)[1];});}
+function mount(){const d=document.getElementById('theme-dialog');if(!d||d.querySelector('.gf'))return;
+const h=document.createElement('div');h.className='fh';h.textContent='字體（編輯與列印共用，首次選用需下載）';const g=document.createElement('div');g.className='gf';
+for(const [id] of F){const b=document.createElement('button');b.type='button';b.dataset.f=id;b.onclick=()=>{const r=document.createElement('input');r.type='radio';r.setAttribute('data-n30-font','');r.value=id;r.hidden=true;document.body.append(r);r.dispatchEvent(new Event('change',{bubbles:true}));r.remove();setTimeout(apply,50);};g.append(b);}
+d.append(h,g);paint();}
+new MutationObserver(()=>{mount();apply();}).observe(document.documentElement,{childList:true,subtree:true});setInterval(apply,1000);})();</script>
 </body>
 </html>
