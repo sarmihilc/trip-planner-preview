@@ -3234,9 +3234,9 @@ html body .n31-rich-actions>label{color:#28332f!important;background-color:#dce4
       if(!n29Dialog){
         n29Dialog=document.createElement('dialog');
         n29Dialog.className='no-print';
-        n29Dialog.setAttribute('aria-labelledby','redo32-update-title');
+        n29Dialog.setAttribute('aria-labelledby','redo34-update-title');
         n29Dialog.style.cssText='position:fixed;inset:0;margin:auto;height:fit-content;width:min(20rem,calc(100% - 32px));padding:16px;border:1px solid var(--n31-line,#ccc);border-radius:16px;background:var(--n31-card,#fff);color:var(--n31-ink,#222)';
-        n29Dialog.innerHTML='<h2 id="redo32-update-title" style="font-size:1.1rem;font-weight:bold">檢查更新</h2><div data-n29-ver style="font-size:13px;opacity:.7;margin-top:4px"></div><p role="status" style="margin:10px 0 14px;font-size:14px;line-height:1.5"></p><div data-n29-actions style="display:flex;gap:8px"><button type="button" autofocus data-n29-close>關閉</button><button type="button" data-n29-retry hidden>重試</button><button type="button" data-n29-reload hidden>重新整理</button></div>';
+        n29Dialog.innerHTML='<h2 id="redo34-update-title" style="font-size:1.1rem;font-weight:bold">檢查更新</h2><div data-n29-ver style="font-size:13px;opacity:.7;margin-top:4px"></div><p role="status" style="margin:10px 0 14px;font-size:14px;line-height:1.5"></p><div data-n29-actions style="display:flex;gap:8px"><button type="button" autofocus data-n29-close>關閉</button><button type="button" data-n29-retry hidden>重試</button><button type="button" data-n29-reload hidden>重新整理</button></div>';
         n29Dialog.querySelector('[data-n29-ver]').textContent='目前版本 '+(String(N3_VERSION).match(/redo\d+/)||[N3_VERSION])[0];
         n29Dialog.querySelectorAll('[data-n29-actions]>button').forEach(x=>x.style.cssText='flex:1;min-width:0;height:36px;box-sizing:border-box;border:1px solid #7d8a82;border-radius:12px;background:#dfe5df;color:#28332f;font-weight:bold');
         n29Dialog.querySelector('[data-n29-close]').onclick=()=>n29Dialog.close();
@@ -7167,73 +7167,19 @@ ${
                     const rgb = hexToRgb(activeHex);
                     return `
                       <div data-action="close-palette" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55 backdrop-blur-xs no-print">
-                        <div data-stop-prop="1" class="w-full max-w-sm rounded-3xl border p-4 shadow-2xl space-y-3 text-xs"
+                        <div data-stop-prop="1" class="pal-box w-full max-w-sm rounded-3xl border p-4 shadow-2xl space-y-3 text-xs"
                           style="background:${tokens.cardBg};border-color:${tokens.line};color:${tokens.ink}">
                           <div class="flex items-center justify-between">
-                            <h3 class="font-extrabold text-sm">🎨 自訂主題配色</h3>
+                            <h3 class="font-extrabold text-sm">自訂配色</h3>
                             <button type="button" data-action="close-palette" class="px-2">✕</button>
                           </div>
 
-                          <div class="grid grid-cols-2 gap-2">
-                            <button type="button" data-action="palette-target" data-target="primary" aria-pressed="${paletteTarget === 'primary'}" data-r33-target="primary"
-                              class="p-2 rounded-2xl border font-bold flex items-center justify-center gap-2"
-                              style="border-color:${paletteTarget === "primary" ? draftPrimary : tokens.line};background:${tokens.softBg}">
-                              <span class="w-3.5 h-3.5 rounded-full inline-block" style="background:${draftPrimary}"></span>
-                              <span>主色／重點色</span>
-                            </button>
-                            <button type="button" data-action="palette-target" data-target="pageBg" aria-pressed="${paletteTarget === 'pageBg'}" data-r33-target="pageBg"
-                              class="p-2 rounded-2xl border font-bold flex items-center justify-center gap-2"
-                              style="border-color:${paletteTarget === "pageBg" ? draftPrimary : tokens.line};background:${tokens.softBg}">
-                              <span class="w-3.5 h-3.5 rounded-full border inline-block" style="background:${draftPageBg}"></span>
-                              <span>頁面背景色</span>
-                            </button>
-                          </div>
-
-                          <div class="grid grid-cols-3 gap-1 rounded-xl p-1" style="background:${tokens.softBg}">
-                            ${[['grid','格線'],['spectrum','光譜'],['sliders','滑桿']].map(([key,label])=>`
-                            <button type="button" data-action="palette-tab" data-tab="${key}" aria-pressed="${paletteTab===key}" class="py-2 rounded-lg font-bold" style="background:${paletteTab===key?tokens.cardBg:'transparent'}!important">${label}</button>`).join('')}
-                          </div>
-                          ${
-                            paletteTab === "grid"
-                              ? `
-                            <div class="rounded-xl overflow-hidden border" style="border-color:${tokens.line}">
-                              ${PALETTE_GRID.map(
-                                (row) => `
-                                <div class="grid grid-cols-10">
-                                  ${row
-                                    .map(
-                                      (hex) => `
-                                    <button type="button" data-action="pick-grid-hex" data-hex="${hex}"
-                                      aria-label="${hex}" aria-pressed="${activeHex.toLowerCase() === hex.toLowerCase()}" class="h-5 w-full" style="border:0!important;border-radius:0;background:${hex}!important;outline-offset:-2px;outline:${activeHex.toLowerCase() === hex.toLowerCase() ? "2px solid #ffffff" : "none"}"></button>
-                                  `
-                                    )
-                                    .join("")}
-                                </div>
-                              `
-                              ).join("")}
-                            </div>
-                          `
-                              : paletteTab === "spectrum" ? `
-                            <button type="button" data-action="palette-spectrum" aria-label="光譜，點選色彩；亦可用滑桿精確輸入" class="w-full rounded-xl" style="display:block;height:148px;background:linear-gradient(white,transparent 50%,black),linear-gradient(90deg,red,yellow,lime,cyan,blue,magenta,red)!important"></button>
-                            <div class="font-mono">目前色碼：${activeHex}</div>
-                          ` : `
-                            <div class="p-2.5 rounded-2xl border space-y-2" style="border-color:${tokens.line};background:${tokens.softBg}">
-                              <div class="flex items-center gap-2">
-                                <label for="r33-hex">色碼</label>
-                                <input type="text" value="${activeHex}" id="r33-hex" maxlength="7" data-bind="paletteHexInput"
-                                  class="flex-1 px-2.5 py-1.5 rounded-xl border font-mono uppercase outline-none"
-                                  style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
-                              </div>
-                              <div class="space-y-1 text-[11px] font-mono">
-                                <div>${{R:'紅',G:'綠',B:'藍'}.R} <output data-r33="R">${rgb.r}</output> <input aria-label="紅" style="accent-color:#c52836" type="range" min="0" max="255" value="${rgb.r}" data-bind="rgbR" class="w-full" /></div>
-                                <div>${{R:'紅',G:'綠',B:'藍'}.G} <output data-r33="G">${rgb.g}</output> <input aria-label="綠" style="accent-color:#188344" type="range" min="0" max="255" value="${rgb.g}" data-bind="rgbG" class="w-full" /></div>
-                                <div>${{R:'紅',G:'綠',B:'藍'}.B} <output data-r33="B">${rgb.b}</output> <input aria-label="藍" style="accent-color:#245dcc" type="range" min="0" max="255" value="${rgb.b}" data-bind="rgbB" class="w-full" /></div>
-                              </div>
-                            </div>
-                          `
-                          }
-
-                          <div class="flex flex-wrap gap-1.5">
+                          <div class="pal-rows">
+<label><span>主色／重點色</span><input type="color" value="${draftPrimary}" data-bind="paletteColorInput" data-target="primary" /></label>
+<label><span>頁面背景色</span><input type="color" value="${draftPageBg}" data-bind="paletteColorInput" data-target="pageBg" /></label>
+</div>
+<div class="opacity-70">快速配色</div>
+<div class="pal-quick flex gap-1.5">
                             ${QUICK_PALETTE_PRESETS.map(
                               (p) => `
                               <button type="button" data-action="quick-palette" data-primary="${p.primary}" data-bg="${p.pageBg}"
@@ -8042,17 +7988,6 @@ ${deviceStorageEst ? `<div class="flex justify-between"><span>裝置總配額</s
           paletteTab = actionEl.getAttribute("data-tab") || "grid";
           renderApp();
           break;
-        case "palette-spectrum": {
-          const box = actionEl.getBoundingClientRect();
-          const clamp = x => Math.min(1, Math.max(0,x));
-          const x = e.detail ? clamp((e.clientX-box.left)/box.width) : .5;
-          const y = e.detail ? clamp((e.clientY-box.top)/box.height) : .5;
-          const rgb = [0,8,4].map(n => {
-            const k = (n+x*12)%12, l = 1-y;
-            return Math.round(255*(l-Math.min(l,1-l)*Math.max(-1,Math.min(k-3,9-k,1))));
-          });
-          actionEl.setAttribute('data-hex',rgbToHex(...rgb));
-        }
         case "pick-grid-hex": {
           const hex = actionEl.getAttribute("data-hex") || "#c86d51";
           if (paletteTarget === "primary") draftPrimary = hex;
@@ -9165,10 +9100,11 @@ ${deviceStorageEst ? `<div class="flex justify-between"><span>裝置總配額</s
         }
         case "paletteColorInput":
         case "paletteHexInput": {
+            if (e.target.dataset.target) { paletteTarget = e.target.dataset.target; if (/^#[0-9a-fA-F]{6}$/.test(val)) { if (paletteTarget === "primary") draftPrimary = val; else draftPageBg = val; } break; }
           if (/^#[0-9a-fA-F]{6}$/.test(val)) {
             if (paletteTarget === "primary") draftPrimary = val;
             else draftPageBg = val;
-            r33SyncPalette(val);
+            renderApp();
           }
           break;
         }
@@ -9183,28 +9119,11 @@ ${deviceStorageEst ? `<div class="flex justify-between"><span>裝置總配額</s
           const nextHex = rgbToHex(rgb.r, rgb.g, rgb.b);
           if (paletteTarget === "primary") draftPrimary = nextHex;
           else draftPageBg = nextHex;
-          r33SyncPalette(nextHex);
+          renderApp();
           break;
         }
       }
     });
-
-    function r33SyncPalette(hex) {
-      const rgb = hexToRgb(hex);
-      for (const c of ['R','G','B']) {
-        const v = rgb[c.toLowerCase()];
-        document.querySelector('[data-bind="rgb'+c+'"]').value = v;
-        document.querySelector('[data-r33="'+c+'"]').textContent = v;
-      }
-      const field = document.getElementById('r33-hex');
-      if (field.value !== hex) field.value = hex;
-      const target = document.querySelector('[data-r33-target="'+paletteTarget+'"]');
-      target.firstElementChild.style.background = hex;
-      if(paletteTarget==='primary') {
-        target.style.borderColor=hex;
-        document.querySelector('[data-action="apply-palette"]').style.background=hex;
-      }
-    }
 
     /* Change 事件處理（下拉選單、檔案上傳自動壓縮、JSON 還原） */
     document.addEventListener("change", async (e) => {
@@ -9526,8 +9445,8 @@ ${deviceStorageEst ? `<div class="flex justify-between"><span>裝置總配額</s
     });
 
 
-    // F9 · trip-planner-v32-redo33. In-memory undo only; no persisted tombstones.
-    const F9_VERSION = "trip-planner-v32-redo33";
+    // F9 · trip-planner-v32-redo34. In-memory undo only; no persisted tombstones.
+    const F9_VERSION = "trip-planner-v32-redo34";
     let f9Undo = null, f9UndoTimer = null, f9Deleting = false, f9Restoring = false;
     let f9Origin = null, f9Errors = [], f9DialogOpen = false;
     const f9Clone = value => structuredClone(value);
@@ -9836,7 +9755,7 @@ ${deviceStorageEst ? `<div class="flex justify-between"><span>裝置總配額</s
 
 
     /* N3 — local-file candidate; export/import preview, stable record metadata. */
-    const N3_VERSION = 'trip-planner-v32-redo33'; // confirmed cache/version label
+    const N3_VERSION = 'trip-planner-v32-redo34'; // confirmed cache/version label
     const N3_UNKNOWN = '1970-01-01T00:00:00.000Z';
     const n3Tech = new Set(['id','modifiedAt','exportMeta','n3Migration','sourceIds']);
     const n3View = new Set(['collapsedSections','activeTripId','compareTripId','activeSheetId','theme','bottomTabs','n3Settings','layout']);
@@ -10284,7 +10203,7 @@ new MutationObserver(()=>{n31Rows();n31WheelPaint();n31Skin();n31Contrast();n28F
 
 
 /* redo1: only original-source projections, optional endpoints, neutral overlap. */
-const R1='trip-planner-v32-redo33',r1esc=x=>escapeHtml(String(x??''));
+const R1='trip-planner-v32-redo34',r1esc=x=>escapeHtml(String(x??''));
 function r1At(d,t){if(!/^\d{4}-\d{2}-\d{2}$/.test(d||'')||!/^\d{2}:\d{2}$/.test(t||''))return null;const v=Date.parse(d+'T'+t+':00Z');return Number.isFinite(v)?v/60000:null}
 function r1Source(tr){const rows=[];for(const [kind,items,sd,st,ed,et,cat]of [['flights',tr.flights,'depDate','depTime','arrDate','arrTime','flight'],['transport',tr.transport,'startDate','depTime','r1EndDate','r1EndTime','transit'],['hotels',tr.hotels,'checkIn','checkInTime','checkOut','checkOutTime','hotel'],['bookings',tr.bookings,'startDate','timeSlot','r1EndDate','r1EndTime','sight']])for(const x of items||[]){const r17day=kind==='transport'&&x.r17&&!x[st]&&x[ed],a=r1At(x[sd],r17day?'00:00':x[st]),b=r1At(x[ed],x[et]);rows.push({kind,id:x.id,cat:kind==='bookings'?({票券:'ticket',餐廳:'restaurant',體驗:'experience',其他:'other'}[x.bookingType||'票券']||'ticket'):cat,title:x.flightNo?[x.flightNo,x.depAirport?'('+x.depAirport+'→'+(x.arrAirport||'')+')':''].filter(Boolean).join(' '):x.passName||x.name||x.item||'未命名',date:x[sd]||'',time:x[st]||'',endDate:x[ed]||'',endTime:x[et]||'',r17day:!!r17day,r17n:kind==='transport'&&x.r17?.type==='natural'&&!x.r17.override&&x[sd]?+x.r17.count:0,a,b:a!==null&&b!==null&&b>a?b:null})}return rows.sort((x,y)=>(x.a??Infinity)-(y.a??Infinity))}
 function r1On(x,date){const a=r1At(date,'00:00');return a!==null&&(x.a===null?x.date===date:x.b!==null?x.a<a+1440&&x.b>a:x.date===date)}
@@ -10538,5 +10457,29 @@ document.addEventListener('scroll',e=>{if(e.target.classList?.contains('hub-shee
 document.addEventListener('toggle',e=>{if(e.target.classList?.contains('hub-cal')&&e.target.isConnected)cal=e.target.open},true);
 document.addEventListener('click',e=>{if(e.target.classList?.contains('hub-back'))e.target.querySelector('.hub-x')?.click()});
 new MutationObserver(()=>{const n=document.querySelector('.hub-sheet');if(!n){cur=null;top=0;cal=false;return}if(n!==cur){cur=n;const d=n.querySelector('.hub-cal');if(d)d.open=cal;n.scrollTop=top}}).observe(document.documentElement,{childList:true,subtree:true});})();</script>
+<style id="layout-dialogs">
+.pal-rows label{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;font-size:14px;font-weight:700}
+html body .pal-box input[type=color]{width:72px;height:36px;padding:2px;border-radius:10px;cursor:pointer}
+html body .pal-box .pal-quick{flex-wrap:nowrap!important;overflow-x:auto}
+html body .pal-box .pal-quick>button{flex:0 0 auto;height:36px;white-space:nowrap}
+html body .pal-box button[data-action=apply-palette],html body .pal-box .grid>button{height:36px;padding-top:0!important;padding-bottom:0!important}
+html body .pal-box [data-action=close-palette].px-2{width:36px;height:36px}
+#theme-dialog{position:fixed;inset:0;margin:auto;height:fit-content;width:min(20rem,calc(100% - 32px));padding:14px;border-radius:16px;border:1px solid #7d8a82;background:var(--n31-card,#fff);color:var(--n31-ink,#222)}
+#theme-dialog::backdrop{background:rgba(0,0,0,.55)}
+#theme-dialog .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-weight:700}
+#theme-dialog .gd{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+html body #theme-dialog button{height:36px;min-width:0;display:flex;align-items:center;justify-content:center;white-space:nowrap;font-size:13px;font-weight:700;border:1px solid #7d8a82;border-radius:12px;background:#dfe5df!important;color:#28332f!important}
+html body #theme-dialog .hd button{width:36px}
+html body #theme-dialog .gd button[aria-pressed=true]{border:3px solid #28332f;outline:2px solid #6fbf9f}
+html body #theme-dialog .gd button[data-v=custom]{grid-column:1/-1}
+</style>
+<script id="theme-dialog-script">(()=>{let d;
+const sel=()=>document.querySelector('header select[data-bind="themeMode"]');
+function paint(){const s=sel();if(!s||!d)return;const g=d.querySelector('.gd');g.textContent='';
+for(const o of s.options){const b=document.createElement('button');b.type='button';b.dataset.v=o.value;const on=o.value===s.value;b.setAttribute('aria-pressed',on);b.textContent=(on?'✓ ':'')+o.text.replace(/^(🎨|✨)\s*/,'').replace(/\.\.\.$/,'…');
+b.onclick=()=>{const x=sel();if(o.value==='custom')d.close();x.value=o.value;x.dispatchEvent(new Event('change',{bubbles:true}));if(o.value!=='custom')setTimeout(paint,100);};g.append(b);}}
+document.addEventListener('click',e=>{const t=e.target.closest('header details.n29-layout>summary');if(!t)return;e.preventDefault();e.stopPropagation();
+if(!d){d=document.createElement('dialog');d.id='theme-dialog';d.setAttribute('aria-label','版面配置');d.innerHTML='<div class="hd"><span>版面配置</span><button type="button" aria-label="關閉">✕</button></div><div class="gd"></div>';d.querySelector('.hd button').onclick=()=>d.close();d.addEventListener('click',ev=>{if(ev.target===d)d.close()});document.body.append(d);}
+paint();d.showModal();},true);})();</script>
 </body>
 </html>
