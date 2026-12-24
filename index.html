@@ -7175,13 +7175,13 @@ ${
                           </div>
 
                           <div class="grid grid-cols-2 gap-2">
-                            <button type="button" data-action="palette-target" data-target="primary"
+                            <button type="button" data-action="palette-target" data-target="primary" aria-pressed="${paletteTarget === 'primary'}" data-r33-target="primary"
                               class="p-2 rounded-2xl border font-bold flex items-center justify-center gap-2"
                               style="border-color:${paletteTarget === "primary" ? draftPrimary : tokens.line};background:${tokens.softBg}">
                               <span class="w-3.5 h-3.5 rounded-full inline-block" style="background:${draftPrimary}"></span>
                               <span>主色／重點色</span>
                             </button>
-                            <button type="button" data-action="palette-target" data-target="pageBg"
+                            <button type="button" data-action="palette-target" data-target="pageBg" aria-pressed="${paletteTarget === 'pageBg'}" data-r33-target="pageBg"
                               class="p-2 rounded-2xl border font-bold flex items-center justify-center gap-2"
                               style="border-color:${paletteTarget === "pageBg" ? draftPrimary : tokens.line};background:${tokens.softBg}">
                               <span class="w-3.5 h-3.5 rounded-full border inline-block" style="background:${draftPageBg}"></span>
@@ -7189,13 +7189,10 @@ ${
                             </button>
                           </div>
 
-                          <div class="grid grid-cols-2 rounded-xl p-1" style="background:${tokens.softBg}">
-                            <button type="button" data-action="palette-tab" data-tab="grid" class="py-1 rounded-lg font-bold"
-                              style="background:${paletteTab === "grid" ? tokens.cardBg : "transparent"}">格線</button>
-                            <button type="button" data-action="palette-tab" data-tab="spectrum" class="py-1 rounded-lg font-bold"
-                              style="background:${paletteTab === "spectrum" ? tokens.cardBg : "transparent"}">光譜 / 色碼</button>
+                          <div class="grid grid-cols-3 gap-1 rounded-xl p-1" style="background:${tokens.softBg}">
+                            ${[['grid','格線'],['spectrum','光譜'],['sliders','滑桿']].map(([key,label])=>`
+                            <button type="button" data-action="palette-tab" data-tab="${key}" aria-pressed="${paletteTab===key}" class="py-2 rounded-lg font-bold" style="background:${paletteTab===key?tokens.cardBg:'transparent'}!important">${label}</button>`).join('')}
                           </div>
-
                           ${
                             paletteTab === "grid"
                               ? `
@@ -7207,7 +7204,7 @@ ${
                                     .map(
                                       (hex) => `
                                     <button type="button" data-action="pick-grid-hex" data-hex="${hex}"
-                                      class="h-5 w-full" style="background:${hex};outline:${activeHex.toLowerCase() === hex.toLowerCase() ? "2px solid #ffffff" : "none"}"></button>
+                                      aria-label="${hex}" aria-pressed="${activeHex.toLowerCase() === hex.toLowerCase()}" class="h-5 w-full" style="border:0!important;border-radius:0;background:${hex}!important;outline-offset:-2px;outline:${activeHex.toLowerCase() === hex.toLowerCase() ? "2px solid #ffffff" : "none"}"></button>
                                   `
                                     )
                                     .join("")}
@@ -7216,18 +7213,21 @@ ${
                               ).join("")}
                             </div>
                           `
-                              : `
+                              : paletteTab === "spectrum" ? `
+                            <button type="button" data-action="palette-spectrum" aria-label="光譜，點選色彩；亦可用滑桿精確輸入" class="w-full rounded-xl" style="display:block;height:148px;background:linear-gradient(white,transparent 50%,black),linear-gradient(90deg,red,yellow,lime,cyan,blue,magenta,red)!important"></button>
+                            <div class="font-mono">目前色碼：${activeHex}</div>
+                          ` : `
                             <div class="p-2.5 rounded-2xl border space-y-2" style="border-color:${tokens.line};background:${tokens.softBg}">
                               <div class="flex items-center gap-2">
-                                <input type="color" value="${activeHex}" data-bind="paletteColorInput" class="w-11 h-9 rounded cursor-pointer" />
-                                <input type="text" value="${activeHex}" data-bind="paletteHexInput"
+                                <label for="r33-hex">色碼</label>
+                                <input type="text" value="${activeHex}" id="r33-hex" maxlength="7" data-bind="paletteHexInput"
                                   class="flex-1 px-2.5 py-1.5 rounded-xl border font-mono uppercase outline-none"
                                   style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
                               </div>
                               <div class="space-y-1 text-[11px] font-mono">
-                                <div>R (${rgb.r}) <input type="range" min="0" max="255" value="${rgb.r}" data-bind="rgbR" class="w-full" /></div>
-                                <div>G (${rgb.g}) <input type="range" min="0" max="255" value="${rgb.g}" data-bind="rgbG" class="w-full" /></div>
-                                <div>B (${rgb.b}) <input type="range" min="0" max="255" value="${rgb.b}" data-bind="rgbB" class="w-full" /></div>
+                                <div>${{R:'紅',G:'綠',B:'藍'}.R} <output data-r33="R">${rgb.r}</output> <input aria-label="紅" style="accent-color:#c52836" type="range" min="0" max="255" value="${rgb.r}" data-bind="rgbR" class="w-full" /></div>
+                                <div>${{R:'紅',G:'綠',B:'藍'}.G} <output data-r33="G">${rgb.g}</output> <input aria-label="綠" style="accent-color:#188344" type="range" min="0" max="255" value="${rgb.g}" data-bind="rgbG" class="w-full" /></div>
+                                <div>${{R:'紅',G:'綠',B:'藍'}.B} <output data-r33="B">${rgb.b}</output> <input aria-label="藍" style="accent-color:#245dcc" type="range" min="0" max="255" value="${rgb.b}" data-bind="rgbB" class="w-full" /></div>
                               </div>
                             </div>
                           `
@@ -8042,6 +8042,17 @@ ${deviceStorageEst ? `<div class="flex justify-between"><span>裝置總配額</s
           paletteTab = actionEl.getAttribute("data-tab") || "grid";
           renderApp();
           break;
+        case "palette-spectrum": {
+          const box = actionEl.getBoundingClientRect();
+          const clamp = x => Math.min(1, Math.max(0,x));
+          const x = e.detail ? clamp((e.clientX-box.left)/box.width) : .5;
+          const y = e.detail ? clamp((e.clientY-box.top)/box.height) : .5;
+          const rgb = [0,8,4].map(n => {
+            const k = (n+x*12)%12, l = 1-y;
+            return Math.round(255*(l-Math.min(l,1-l)*Math.max(-1,Math.min(k-3,9-k,1))));
+          });
+          actionEl.setAttribute('data-hex',rgbToHex(...rgb));
+        }
         case "pick-grid-hex": {
           const hex = actionEl.getAttribute("data-hex") || "#c86d51";
           if (paletteTarget === "primary") draftPrimary = hex;
@@ -9157,7 +9168,7 @@ ${deviceStorageEst ? `<div class="flex justify-between"><span>裝置總配額</s
           if (/^#[0-9a-fA-F]{6}$/.test(val)) {
             if (paletteTarget === "primary") draftPrimary = val;
             else draftPageBg = val;
-            renderApp();
+            r33SyncPalette(val);
           }
           break;
         }
@@ -9172,11 +9183,28 @@ ${deviceStorageEst ? `<div class="flex justify-between"><span>裝置總配額</s
           const nextHex = rgbToHex(rgb.r, rgb.g, rgb.b);
           if (paletteTarget === "primary") draftPrimary = nextHex;
           else draftPageBg = nextHex;
-          renderApp();
+          r33SyncPalette(nextHex);
           break;
         }
       }
     });
+
+    function r33SyncPalette(hex) {
+      const rgb = hexToRgb(hex);
+      for (const c of ['R','G','B']) {
+        const v = rgb[c.toLowerCase()];
+        document.querySelector('[data-bind="rgb'+c+'"]').value = v;
+        document.querySelector('[data-r33="'+c+'"]').textContent = v;
+      }
+      const field = document.getElementById('r33-hex');
+      if (field.value !== hex) field.value = hex;
+      const target = document.querySelector('[data-r33-target="'+paletteTarget+'"]');
+      target.firstElementChild.style.background = hex;
+      if(paletteTarget==='primary') {
+        target.style.borderColor=hex;
+        document.querySelector('[data-action="apply-palette"]').style.background=hex;
+      }
+    }
 
     /* Change 事件處理（下拉選單、檔案上傳自動壓縮、JSON 還原） */
     document.addEventListener("change", async (e) => {
@@ -9498,8 +9526,8 @@ ${deviceStorageEst ? `<div class="flex justify-between"><span>裝置總配額</s
     });
 
 
-    // F9 · trip-planner-v32-redo32. In-memory undo only; no persisted tombstones.
-    const F9_VERSION = "trip-planner-v32-redo32";
+    // F9 · trip-planner-v32-redo33. In-memory undo only; no persisted tombstones.
+    const F9_VERSION = "trip-planner-v32-redo33";
     let f9Undo = null, f9UndoTimer = null, f9Deleting = false, f9Restoring = false;
     let f9Origin = null, f9Errors = [], f9DialogOpen = false;
     const f9Clone = value => structuredClone(value);
@@ -9808,7 +9836,7 @@ ${deviceStorageEst ? `<div class="flex justify-between"><span>裝置總配額</s
 
 
     /* N3 — local-file candidate; export/import preview, stable record metadata. */
-    const N3_VERSION = 'trip-planner-v32-redo32'; // confirmed cache/version label
+    const N3_VERSION = 'trip-planner-v32-redo33'; // confirmed cache/version label
     const N3_UNKNOWN = '1970-01-01T00:00:00.000Z';
     const n3Tech = new Set(['id','modifiedAt','exportMeta','n3Migration','sourceIds']);
     const n3View = new Set(['collapsedSections','activeTripId','compareTripId','activeSheetId','theme','bottomTabs','n3Settings','layout']);
@@ -10256,7 +10284,7 @@ new MutationObserver(()=>{n31Rows();n31WheelPaint();n31Skin();n31Contrast();n28F
 
 
 /* redo1: only original-source projections, optional endpoints, neutral overlap. */
-const R1='trip-planner-v32-redo32',r1esc=x=>escapeHtml(String(x??''));
+const R1='trip-planner-v32-redo33',r1esc=x=>escapeHtml(String(x??''));
 function r1At(d,t){if(!/^\d{4}-\d{2}-\d{2}$/.test(d||'')||!/^\d{2}:\d{2}$/.test(t||''))return null;const v=Date.parse(d+'T'+t+':00Z');return Number.isFinite(v)?v/60000:null}
 function r1Source(tr){const rows=[];for(const [kind,items,sd,st,ed,et,cat]of [['flights',tr.flights,'depDate','depTime','arrDate','arrTime','flight'],['transport',tr.transport,'startDate','depTime','r1EndDate','r1EndTime','transit'],['hotels',tr.hotels,'checkIn','checkInTime','checkOut','checkOutTime','hotel'],['bookings',tr.bookings,'startDate','timeSlot','r1EndDate','r1EndTime','sight']])for(const x of items||[]){const r17day=kind==='transport'&&x.r17&&!x[st]&&x[ed],a=r1At(x[sd],r17day?'00:00':x[st]),b=r1At(x[ed],x[et]);rows.push({kind,id:x.id,cat:kind==='bookings'?({票券:'ticket',餐廳:'restaurant',體驗:'experience',其他:'other'}[x.bookingType||'票券']||'ticket'):cat,title:x.flightNo?[x.flightNo,x.depAirport?'('+x.depAirport+'→'+(x.arrAirport||'')+')':''].filter(Boolean).join(' '):x.passName||x.name||x.item||'未命名',date:x[sd]||'',time:x[st]||'',endDate:x[ed]||'',endTime:x[et]||'',r17day:!!r17day,r17n:kind==='transport'&&x.r17?.type==='natural'&&!x.r17.override&&x[sd]?+x.r17.count:0,a,b:a!==null&&b!==null&&b>a?b:null})}return rows.sort((x,y)=>(x.a??Infinity)-(y.a??Infinity))}
 function r1On(x,date){const a=r1At(date,'00:00');return a!==null&&(x.a===null?x.date===date:x.b!==null?x.a<a+1440&&x.b>a:x.date===date)}
