@@ -9432,8 +9432,8 @@ ${syncPanelHtml(tokens)}
     });
 
 
-    // F9 · trip-planner-v32-redo36. In-memory undo only; no persisted tombstones.
-    const F9_VERSION = "trip-planner-v32-redo36";
+    // F9 · trip-planner-v32-redo37. In-memory undo only; no persisted tombstones.
+    const F9_VERSION = "trip-planner-v32-redo37";
     let f9Undo = null, f9UndoTimer = null, f9Deleting = false, f9Restoring = false;
     let f9Origin = null, f9Errors = [], f9DialogOpen = false;
     const f9Clone = value => structuredClone(value);
@@ -9742,7 +9742,7 @@ ${syncPanelHtml(tokens)}
 
 
     /* N3 — local-file candidate; export/import preview, stable record metadata. */
-    const N3_VERSION = 'trip-planner-v32-redo36'; // confirmed cache/version label
+    const N3_VERSION = 'trip-planner-v32-redo37'; // confirmed cache/version label
     const N3_UNKNOWN = '1970-01-01T00:00:00.000Z';
     const n3Tech = new Set(['id','modifiedAt','exportMeta','n3Migration','sourceIds']);
     const n3View = new Set(['collapsedSections','activeTripId','compareTripId','activeSheetId','theme','bottomTabs','n3Settings','layout']);
@@ -10024,7 +10024,12 @@ ${syncPanelHtml(tokens)}
       p.built=built;
       const counts=built?n3Counts(built.rows):null;
       const group=new Map();for(const row of built?.rows||[]){const key=row.trip+' / '+row.block;if(!group.has(key))group.set(key,[]);group.get(key).push(row);}
-      let html=(counts?'<p style="font-weight:bold">新增 '+counts.added+'、變更 '+counts.updated+'、相同 '+counts.same+'</p>':'<p>無法比較</p>')+'<p role="status">'+e(message)+'</p><p style="font-size:12px">'+e(meta.name)+'（'+e(meta.size==null?'大小未提供':formatBytes(meta.size))+'） · 匯出者：'+e(meta.exporter)+'（自填、非身分驗證） · '+e(meta.time)+' · '+e(meta.version)+' · '+meta.trips+' 趟</p><small>richHtml 已淨化 '+p.cleaned+' 處；尚未套用、尚未建立快照。缺修改時間：歷史時間未知。</small>';
+      const sum=(()=>{const st=built?built.state:p.state,trips=st?.trips||[],cur=trips.find(t=>t.id===appState.activeTripId)||trips[0];if(!cur)return '';
+        let files=0;const walk=v=>{if(!v||typeof v!=='object')return;if(!Array.isArray(v)&&Object.values(v).some(x=>typeof x==='string'&&x.startsWith('data:')))files++;Object.values(v).forEach(walk);};walk(trips);
+        let stats;try{stats=computeWholeTripStats(cur);}catch(_){stats=null;}
+        const pill=x=>'<span class="p">'+x+'</span>';
+        return '<div class="n3-sum"><div class="t">'+(built?'匯入後':'備份檔內容')+'</div><div class="r">'+pill(trips.length+' 趟')+pill(cur.daysCount+' 天')+(stats?pill(stats.totalActs+' 個活動'):'')+pill(files+' 個附件')+'</div>'+(stats?'<div class="r c">'+TL_CATEGORIES.map(c=>'<span><i style="background:'+c.color+'"></i>'+e(c.label.split(' ')[1]||c.label)+' '+(stats.counts[c.key]||0)+'</span>').join('')+'</div>':'')+'<div class="t">天數與分類為「'+e(cur.name||'目前行程')+'」</div></div>';})();
+      let html=sum+'<p role="status">'+e(message)+'</p><p style="font-size:12px">'+e(meta.name)+'（'+e(meta.size==null?'大小未提供':formatBytes(meta.size))+'） · 匯出者：'+e(meta.exporter)+'（自填、非身分驗證） · '+e(meta.time)+' · '+e(meta.version)+' · '+meta.trips+' 趟</p><small>richHtml 已淨化 '+p.cleaned+' 處；尚未套用、尚未建立快照。缺修改時間：歷史時間未知。</small>';
       html+='<fieldset><legend>匯入字體與比例設定（不改變編輯畫面）</legend><label><input type="radio" name="n30-import-layout" data-n30-import-layout value="keep" '+(!p.n30ApplyLayout?'checked':'')+'>保留編輯預設（預設）</label><label><input type="radio" name="n30-import-layout" data-n30-import-layout value="apply" '+(p.n30ApplyLayout?'checked':'')+'>套用匯出檔內設定（僅用於後續輸出）</label></fieldset>';
       if(p.warnings.length)html+='<details><summary>時間警告 '+p.warnings.length+' 筆</summary><ul>'+p.warnings.map(x=>'<li>'+e(x)+'</li>').join('')+'</ul></details>';
       html+='<label>模式 <select data-n3-mode '+(p.busy?'disabled':'')+'><option value="merge" '+(p.mode==='merge'?'selected':'')+'>智慧合併（永不刪除本地紀錄）</option><option value="restore" '+(p.mode==='restore'?'selected':'')+'>完整還原（以檔案為主，可能移除本地紀錄）</option></select></label>';
@@ -10190,7 +10195,7 @@ new MutationObserver(()=>{n31Rows();n31WheelPaint();n31Skin();n31Contrast();n28F
 
 
 /* redo1: only original-source projections, optional endpoints, neutral overlap. */
-const R1='trip-planner-v32-redo36',r1esc=x=>escapeHtml(String(x??''));
+const R1='trip-planner-v32-redo37',r1esc=x=>escapeHtml(String(x??''));
 function r1At(d,t){if(!/^\d{4}-\d{2}-\d{2}$/.test(d||'')||!/^\d{2}:\d{2}$/.test(t||''))return null;const v=Date.parse(d+'T'+t+':00Z');return Number.isFinite(v)?v/60000:null}
 function r1Source(tr){const rows=[];for(const [kind,items,sd,st,ed,et,cat]of [['flights',tr.flights,'depDate','depTime','arrDate','arrTime','flight'],['transport',tr.transport,'startDate','depTime','r1EndDate','r1EndTime','transit'],['hotels',tr.hotels,'checkIn','checkInTime','checkOut','checkOutTime','hotel'],['bookings',tr.bookings,'startDate','timeSlot','r1EndDate','r1EndTime','sight']])for(const x of items||[]){const r17day=kind==='transport'&&x.r17&&!x[st]&&x[ed],a=r1At(x[sd],r17day?'00:00':x[st]),b=r1At(x[ed],x[et]);rows.push({kind,id:x.id,cat:kind==='bookings'?({票券:'ticket',餐廳:'restaurant',體驗:'experience',其他:'other'}[x.bookingType||'票券']||'ticket'):cat,title:x.flightNo?[x.flightNo,x.depAirport?'('+x.depAirport+'→'+(x.arrAirport||'')+')':''].filter(Boolean).join(' '):x.passName||x.name||x.item||'未命名',date:x[sd]||'',time:x[st]||'',endDate:x[ed]||'',endTime:x[et]||'',r17day:!!r17day,r17n:kind==='transport'&&x.r17?.type==='natural'&&!x.r17.override&&x[sd]?+x.r17.count:0,a,b:a!==null&&b!==null&&b>a?b:null})}return rows.sort((x,y)=>(x.a??Infinity)-(y.a??Infinity))}
 function r1On(x,date){const a=r1At(date,'00:00');return a!==null&&(x.a===null?x.date===date:x.b!==null?x.a<a+1440&&x.b>a:x.date===date)}
@@ -10460,7 +10465,7 @@ html body #theme-dialog .hd button{width:36px}
 html body #theme-dialog .gd button[aria-pressed=true]{border:3px solid #28332f;outline:2px solid #6fbf9f}
 html body #theme-dialog .gd button[data-v=custom]{grid-column:1/-1}
 </style>
-<style id="redo36-swatches">html body #theme-dialog .gd .r36{position:relative;min-width:0}html body #theme-dialog .gd .r36 button{width:100%;justify-content:flex-start;padding:0 52px 0 6px;background:var(--r36-bg)!important;color:var(--r36-ink)!important}#theme-dialog .r36 label{position:absolute;top:5px;width:22px;height:26px;display:block}#theme-dialog .r36 label:nth-of-type(1){right:28px}#theme-dialog .r36 label:nth-of-type(2){right:4px}#theme-dialog .r36 input{box-sizing:border-box;width:100%;height:100%;border:1px solid #7d8a82;border-radius:4px;padding:1px;cursor:pointer;background:transparent}#theme-dialog .r36 input::-webkit-color-swatch-wrapper{padding:0}#theme-dialog .r36 input::-webkit-color-swatch{border:0;border-radius:2px}#theme-dialog .r36 button span{-webkit-text-fill-color:var(--r36-ink)!important;color:var(--r36-ink)!important}</style><script id="theme-dialog-script">(()=>{let d;
+<style id="redo37-swatches">html body #theme-dialog .gd .r36{position:relative;min-width:0}html body #theme-dialog .gd .r36 button{width:100%;justify-content:flex-start;padding:0 52px 0 6px;background:var(--r36-bg)!important;color:var(--r36-ink)!important}#theme-dialog .r36 label{position:absolute;top:5px;width:22px;height:26px;display:block}#theme-dialog .r36 label:nth-of-type(1){right:28px}#theme-dialog .r36 label:nth-of-type(2){right:4px}#theme-dialog .r36 input{box-sizing:border-box;width:100%;height:100%;border:1px solid #7d8a82;border-radius:4px;padding:1px;cursor:pointer;background:transparent}#theme-dialog .r36 input::-webkit-color-swatch-wrapper{padding:0}#theme-dialog .r36 input::-webkit-color-swatch{border:0;border-radius:2px}#theme-dialog .r36 button span{-webkit-text-fill-color:var(--r36-ink)!important;color:var(--r36-ink)!important}</style><script id="theme-dialog-script">(()=>{let d;
 const sel=()=>document.querySelector('header select[data-bind="themeMode"]');
 function paint(){const s=sel();if(!s||!d)return;const g=d.querySelector('.gd');g.textContent='';
 for(const o of s.options){const b=document.createElement('button');b.type='button';b.dataset.v=o.value;const on=o.value===s.value;b.setAttribute('aria-pressed',on);b.textContent=(on?'✓ ':'')+o.text.replace(/^(🎨|✨)\s*/,'').replace(/\.\.\.$/,'…');
@@ -10482,5 +10487,63 @@ span.bk-note:empty{display:none}
 <script id="backup-state">(()=>{let open=false,cur=null;
 document.addEventListener('toggle',e=>{if(e.target.classList?.contains('snap-box')&&e.target.isConnected)open=e.target.open},true);
 new MutationObserver(()=>{const n=document.querySelector('.snap-box');if(!document.querySelector('.bk-box')){open=false;cur=null;return}if(n&&n!==cur){cur=n;n.open=open}}).observe(document.documentElement,{childList:true,subtree:true});})();</script>
+<style id="import-summary">
+#n3-layer .n3-sum{margin-bottom:10px}#n3-layer .n3-sum .t{font-size:12px;opacity:.75;margin-bottom:6px}
+#n3-layer .n3-sum .r{display:flex;flex-wrap:wrap;gap:6px 8px;margin-bottom:8px;font-size:13px}
+#n3-layer .n3-sum .p{border:1px solid #7d8a82;border-radius:999px;padding:3px 10px;font-weight:700}
+#n3-layer .n3-sum .c span{display:inline-flex;align-items:center;gap:4px}#n3-layer .n3-sum i{width:10px;height:10px;border-radius:2px;display:inline-block}
+</style>
+<style id="print-two-step">
+@media screen{
+.pv-settings>.n30-output{display:none!important}
+.print-only-sheet.pv-settings{background:#18191c!important}
+.pv-settings>.no-print{position:static!important;box-shadow:none!important}
+.print-only-sheet>.no-print>div:first-child{flex-direction:column;align-items:stretch!important}
+.print-only-sheet>.no-print>div:first-child>div:last-child{flex-direction:column;align-items:stretch!important}
+.print-only-sheet>.no-print>div:last-of-type{flex-direction:column;align-items:stretch!important;gap:8px!important;padding-top:8px}
+html body .print-only-sheet>.no-print button,html body .print-only-sheet .n31-output>summary,html body .print-only-sheet .n30-font-option{box-sizing:border-box!important;width:100%!important;max-width:none!important;min-height:36px!important;height:36px!important;border:1px solid #7d8a82!important;border-radius:12px!important;background:#dfe5df!important;color:#28332f!important;font-size:13px!important;font-weight:700!important;display:flex!important;align-items:center;justify-content:center;gap:8px;margin:0!important;padding:0 12px!important}
+.print-only-sheet>.no-print [data-action=toggle-print-sec]{justify-content:flex-start!important}
+.print-only-sheet [data-action=open-popup-print]{display:none!important}
+.print-only-sheet .n31-output{width:100%!important;border:0!important;padding:0!important;margin:0!important}
+.print-only-sheet .n31-output[open]>*:not(summary){margin-top:8px!important}
+.print-only-sheet .n31-output p{font-size:12px;opacity:.85}
+html body .print-only-sheet .n30-font-option{justify-content:flex-start!important;margin-bottom:8px!important}
+.print-only-sheet [data-n30-preview]{display:none!important}
+.print-only-sheet .n31-output select{height:36px;margin-left:8px}
+.pv-preview>.no-print:not(.pv-bar){display:none!important}
+.pv-settings>.pv-bar.pv-top{display:none!important}
+.print-only-sheet>.pv-bar{display:flex;flex-direction:row!important;gap:8px;padding:10px 12px;background:#18191c}
+.print-only-sheet>.pv-bar.pv-top{position:sticky;top:0;z-index:60;padding-top:calc(env(safe-area-inset-top,0px) + 10px)}
+.pv-preview>.pv-bar.pv-bottom{display:none!important}
+html body .print-only-sheet>.pv-bar>button{flex:1;min-width:0}
+}
+@media screen{
+html body .print-only-sheet>.no-print button[data-action=open-popup-print][data-action],html body .print-only-sheet>.no-print button[data-action=exit-print-mode][data-action]{display:none!important}
+html body .print-only-sheet .n31-output,html body .print-only-sheet .n31-output *{position:static!important;max-width:100%!important;min-width:0!important;white-space:normal}
+html body .print-only-sheet .n31-output>div{width:100%!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;color:inherit!important}
+html body .print-only-sheet .n31-output label:not(.n30-font-option){display:flex;align-items:center;justify-content:space-between;color:#28332f;gap:8px;margin-bottom:8px}
+html body .print-only-sheet .n31-output select{width:auto!important;border:1px solid #7d8a82;border-radius:10px;background:#dfe5df;color:#28332f}
+html body .print-only-sheet .n31-output p{width:100%;overflow-wrap:anywhere;color:#28332f}
+}
+</style>
+<script id="print-two-step-script">(()=>{let preview=false;
+const bar=(cls,a,b)=>{const d=document.createElement('div');d.className='no-print pv-bar '+cls;for(const [t,f] of [a,b]){const x=document.createElement('button');x.type='button';x.textContent=t;x.onclick=f;d.append(x);}return d;};
+function sync(){const sh=document.querySelector('.print-only-sheet');if(!sh){preview=false;return}
+sh.classList.toggle('pv-settings',!preview);sh.classList.toggle('pv-preview',preview);
+const back=sh.querySelector('[data-action="exit-print-mode"]');if(back&&back.style.display!=='none')back.style.display='none';
+if(!sh.querySelector(':scope>.pv-top')){
+sh.prepend(bar('pv-top',['✕ 關閉',()=>{preview=false;sync();scrollTo(0,0)}],['列印／PDF',()=>document.querySelector('[data-action="open-popup-print"]')?.click()]));
+sh.append(bar('pv-bottom',['← 返回',()=>document.querySelector('[data-action="exit-print-mode"]')?.click()],['預覽',()=>{preview=true;sync();scrollTo(0,0)}]));}}
+new MutationObserver(sync).observe(document.documentElement,{childList:true,subtree:true});sync();})();</script>
+<style id="print-theme">
+@media screen{
+html body .print-only-sheet.print-only-sheet .n30-output,html body .print-only-sheet.print-only-sheet .n30-output *{color:#1f2523!important;-webkit-text-fill-color:#1f2523!important;text-shadow:none!important}
+html body .print-only-sheet .n30-output [class*="opacity-"]{opacity:1!important}
+html body .print-only-sheet.pv-settings,html body .print-only-sheet>.pv-bar{background:color-mix(in srgb,var(--n31-card,#2b312f) 60%,#000)!important}
+html body .print-only-sheet.pv-settings>.no-print:not(.pv-bar){margin:calc(env(safe-area-inset-top,0px) + 12px) 12px 0;padding:14px!important;border-radius:20px;border:1px solid var(--n31-line,#7d8a82)!important;background:var(--n31-card,#2b312f)!important;color:var(--n31-ink,#eef1ec)!important}
+html body .print-only-sheet.pv-settings>.no-print:not(.pv-bar) div,html body .print-only-sheet.pv-settings>.no-print:not(.pv-bar) span,html body .print-only-sheet.pv-settings>.no-print:not(.pv-bar) p,html body .print-only-sheet.pv-settings .n31-output label:not(.n30-font-option){color:var(--n31-ink,#eef1ec)!important;border-color:var(--n31-line,#7d8a82)}
+html body .print-only-sheet.pv-settings .n30-font-option,html body .print-only-sheet.pv-settings .n30-font-option *{color:#28332f!important}
+}
+</style>
 </body>
 </html>
