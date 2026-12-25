@@ -1890,13 +1890,20 @@ html body .n31-rich-actions>label{color:#28332f!important;background-color:#dce4
           await reg.update();
           const w=reg.installing;
           if(w)await new Promise((resolve,reject)=>{const timer=setTimeout(()=>{w.removeEventListener('statechange',done);reject(Error('更新安裝逾時'));},30000);function done(){if(w.state==='installed'||w.state==='activated'||w.state==='redundant'){clearTimeout(timer);w.removeEventListener('statechange',done);w.state==='redundant'?reject(Error('新版安裝失敗')):resolve();}}w.addEventListener('statechange',done);done();});
-          if(reg.waiting||u.phase==='available')set('available','發現新版，請先儲存編輯後重新整理');else set('latest','已是最新版');
+          await judge(!!reg.waiting||u.phase==='available');
         }catch(err){u.fail(err);}},
         reload(){try{sessionStorage.setItem('n30-update-reloaded',N3_VERSION);}catch(_){}const w=registration?.waiting;if(w){reloading=true;set('checking','正在啟用新版…');w.postMessage({type:'SKIP_WAITING'});setTimeout(()=>{if(reloading){reloading=false;u.fail(Error('啟用逾時，請重試'));}},15000);}else location.reload();}};
+      const num=v=>+String(v).replace(/\D/g,'');
+      async function remoteVersion(){try{const r=await fetch('sw.js',{cache:'no-store'});if(!r.ok)return'';return((await r.text()).match(/CACHE\s*=\s*["'][^"']*?(redo\d+)/)||[])[1]||'';}catch(_){return'';}}
+      /* redo43: 只有線上版本號與目前不同才提示新版。 */
+      async function judge(pending){const cur=(N3_VERSION.match(/redo\d+/)||[''])[0],v=await remoteVersion();
+        if(v&&v!==cur)set('available',(num(v)>num(cur)?'發現新版 ':'線上為不同版本 ')+v+'（目前 '+cur+'），請先儲存編輯後重新整理');
+        else if(!v&&pending)set('available','發現新版（版本號讀取失敗），請先儲存編輯後重新整理');
+        else set('latest','已是最新版 '+cur);}
       function set(phase,message){const repeated=phase==='available'&&u.n30Notified;u.phase=phase;u.message=message;if(phase==='available'){u.n30Notified=true;}document.dispatchEvent(new Event('n29-update'));if(phase==='available'&&!repeated)document.dispatchEvent(new Event('n30-update-notice'));}
       if('serviceWorker'in navigator){
-        navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloading){reloading=false;location.reload();}else if(hadController)set('available','發現新版，重新整理即可使用');hadController=true;});
-        window.addEventListener('load',()=>{boot=navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{registration=reg;function watch(w){w?.addEventListener('statechange',()=>{if(w.state==='installed'&&hadController)set('available','發現新版，請先儲存編輯後重新整理');});}if(reg.waiting)set('available','發現新版，請先儲存編輯後重新整理');watch(reg.installing);reg.addEventListener('updatefound',()=>watch(reg.installing));return reg;}).catch(err=>{u.fail(err);return null;});});
+        navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloading){reloading=false;location.reload();}else if(hadController)judge(true);hadController=true;});
+        window.addEventListener('load',()=>{boot=navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{registration=reg;function watch(w){w?.addEventListener('statechange',()=>{if(w.state==='installed'&&hadController)judge(true);});}if(reg.waiting)judge(true);watch(reg.installing);reg.addEventListener('updatefound',()=>watch(reg.installing));return reg;}).catch(err=>{u.fail(err);return null;});});
       }
       return u;
     })();
@@ -2342,42 +2349,89 @@ html body .n31-rich-actions>label{color:#28332f!important;background-color:#dce4
     /* ---- 保護副本快照（存在 IndexedDB 另一個 key，可還原、可刪除） ---- */
     let snapshots = [];
     let snapDelId = "";
-    async function idbGetKey(key) {
+    let idbLastError = null;
+    function idbReset() { try { idbHandle?.close(); } catch (_) {} idbHandle = null; }
+    /* redo43: 連線中斷時重開資料庫再試一次；空間不足與「已有資料」不重試。 */
+    async function idbRetry(op) {
+      try { return await op(); }
+      catch (err) {
+        if (/Quota/i.test(err?.name || "") || err?.message === "已有資料，未寫入初始狀態") throw err;
+        idbReset(); return op();
+      }
+    }
+    function idbIsFull(err) { return /Quota/i.test(err?.name || ""); }
+    function idbWhy(err) {
+      return idbIsFull(err)
+        ? "原因：瀏覽器分給本網頁的儲存空間已滿。\n解法：到「檔案備份」匯出 JSON，再刪除舊的保護副本或大型附件後重試。"
+        : "原因：本機資料庫無法寫入（" + (err?.name || "連線失敗") + "）。\n解法：到「檔案備份」匯出 JSON，再完全關閉本頁、重新開啟後重試。";
+    }
+    async function idbRequest(mode, run) {
       const db = await openAppIndexedDB();
-      if (!db) return null;
-      return new Promise((res) => {
-        try { const r = db.transaction(IDB_STORE, "readonly").objectStore(IDB_STORE).get(key); r.onsuccess = () => res(r.result || null); r.onerror = () => res(null); } catch (_) { res(null); }
+      if (!db) throw new Error("無法開啟 IndexedDB");
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, mode);
+        const req = run(tx.objectStore(IDB_STORE));
+        tx.oncomplete = () => resolve(req.result);
+        tx.onabort = tx.onerror = (e) => reject(tx.error || e.target.error || new Error("交易失敗"));
       });
     }
+    async function idbGetKey(key) {
+      try { return (await idbRetry(() => idbRequest("readonly", (st) => st.get(key)))) || null; }
+      catch (err) { idbLastError = err; return null; }
+    }
     async function idbPutKey(key, val) {
-      const db = await openAppIndexedDB();
-      if (!db) return false;
-      return new Promise((res) => {
-        try { const tx = db.transaction(IDB_STORE, "readwrite"); tx.objectStore(IDB_STORE).put(val, key); tx.oncomplete = () => res(true); tx.onabort = tx.onerror = () => res(false); } catch (_) { res(false); }
-      });
+      try { await idbRetry(() => idbRequest("readwrite", (st) => st.put(val, key))); return true; }
+      catch (err) { idbLastError = err; return false; }
     }
     async function loadSnapshots() { const v = await idbGetKey("snapshots_v1"); snapshots = Array.isArray(v) ? v : []; }
     let snapshotQueue = Promise.resolve();
     function queueSnapshotChange(update) {
       const pending = snapshotQueue.then(async () => {
         const next = update(snapshots).slice(0, 12);
-        if (!await idbPutKey("snapshots_v1", next)) throw new Error("保護副本寫入失敗");
+        if (!await idbPutKey("snapshots_v1", next)) throw idbLastError || new Error("保護副本寫入失敗");
         snapshots = next;
       });
       snapshotQueue = pending.catch(() => {});
       return pending;
     }
-    async function makeSnapshot(label) {
+    function snapshotEntry(label) {
       const json = JSON.stringify(appState);
-      const entry = { id: uid(), label, ts: Date.now(), size: json.length, json };
+      return { id: uid(), label, ts: Date.now(), size: json.length, json };
+    }
+    async function makeSnapshot(label) {
+      const entry = snapshotEntry(label);
       await queueSnapshotChange((previous) => [entry, ...previous]);
     }
-    async function protectSnapshot(label) {
+    async function protectSnapshot(label, options = {}) {
       const before = appState;
       try { await makeSnapshot(label); }
-      catch (err) { console.error(err); notify("保護副本寫入失敗，已取消操作，未變更行程資料。"); return false; }
+      catch (err) {
+        console.error(err);
+        let done = false;
+        if (options.offerPrune && idbIsFull(err) && snapshots.length &&
+            await f9Confirm("儲存空間已滿，無法建立保護副本。\n\n按「確定」：刪除最舊的保護副本（只刪到寫得進去為止），再繼續刪除行程。\n按取消：什麼都不變。")) {
+          const entry = snapshotEntry(label);
+          for (let keep = snapshots.length - 1; keep >= 0 && !done; keep--) {
+            try { await queueSnapshotChange((previous) => [entry, ...previous.slice(0, keep)]); done = true; }
+            catch (again) { err = again; }
+          }
+        }
+        if (!done) {
+          await persistWorkspace(appState); // 讓頁首狀態反映目前實際儲存結果
+          notify("保護副本寫入失敗，已取消操作，未變更行程資料。\n" + idbWhy(err));
+          return false;
+        }
+      }
       if (appState !== before) { notify("等待保護副本時工作台已變更，已取消操作，請再試一次。"); return false; }
       return true;
+    }
+    /* redo43: 與全新空白行程完全相同（沒有任何輸入）才算空白。 */
+    function isUntouchedTrip(t) {
+      const sig = (trip) => JSON.stringify(trip, (k, v) => {
+        if (["id", "collapsedSections", "modifiedAt", "n30DayOrder", "n30AddedOrder", "sectionOrder"].includes(k)) return undefined;
+        return v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort()) : v;
+      });
+      return sig(t) === sig(createBlankTrip());
     }
     function snapPanelHtml(t) {
       const rows = snapshots.map((sn) => {
@@ -2490,6 +2544,8 @@ html body .n31-rich-actions>label{color:#28332f!important;background-color:#dce4
           };
           req.onsuccess = (event) => {
             idbHandle = event.target.result;
+              const db = idbHandle;
+              db.onclose = db.onversionchange = () => { if (idbHandle === db) idbReset(); };
             resolve(idbHandle);
           };
           req.onerror = () => resolve(null);
@@ -2534,13 +2590,14 @@ html body .n31-rich-actions>label{color:#28332f!important;background-color:#dce4
       });
     }
 
-    async function saveStateToIDB(state, onlyIfEmpty = false) {
+    function saveStateToIDB(state, onlyIfEmpty = false) { return idbRetry(() => saveStateOnce(state, onlyIfEmpty)); }
+    async function saveStateOnce(state, onlyIfEmpty = false) {
       const db = await openAppIndexedDB();
       if (!db) throw new Error("無法開啟 IndexedDB");
       return new Promise((resolve, reject) => {
         const tx = db.transaction(IDB_STORE, "readwrite");
         tx.oncomplete = () => resolve();
-        tx.onabort = tx.onerror = () => reject(tx.error || new Error("寫入交易失敗"));
+        tx.onabort = tx.onerror = (e) => reject(tx.error || e.target.error || new Error("寫入交易失敗"));
         const store = tx.objectStore(IDB_STORE);
         const put = () => {
           try {
@@ -2576,13 +2633,16 @@ html body .n31-rich-actions>label{color:#28332f!important;background-color:#dce4
           if (revision === saveRevision) {
             saveWarningShown = false;
             setSaveStatus("已儲存 " + new Date().toLocaleTimeString("zh-TW"));
+            const kept = f9Errors.filter((e) => !/^(儲存失敗|保護副本寫入失敗)/.test(e.message));
+            if (kept.length !== f9Errors.length) { f9Errors = kept; f9Mount(); }
           }
           return true;
-        } catch (_) {
+        } catch (err) {
+          idbLastError = err;
           if (revision === saveRevision) setSaveStatus("儲存失敗 · 請先匯出 JSON");
           if (!saveWarningShown) {
             saveWarningShown = true;
-            if (!onlyIfEmpty) f9Error("儲存失敗：目前資料仍保留在畫面中。請先從「檔案備份」匯出 JSON，再重新載入或關閉頁面。");
+            if (!onlyIfEmpty) f9Error("儲存失敗：目前資料仍保留在畫面中。\n" + idbWhy(err));
           }
           return false;
         }
@@ -7078,22 +7138,22 @@ ${
                       <button type="button" data-action="toggle-find-opt" data-opt="wholeWord"
                         class="px-2 py-0.5 rounded-full border font-bold"
                         style="background:${findState.wholeWord ? `${tokens.primary}22` : tokens.cardBg};border-color:${findState.wholeWord ? tokens.primary : tokens.line};color:${findState.wholeWord ? tokens.primary : tokens.ink}">
-                        ${findState.wholeWord ? "✓ " : ""}完整字詞
+                        ${findState.wholeWord ? "✓" : ""}完整字詞
                       </button>
                       <button type="button" data-action="toggle-find-opt" data-opt="caseSensitive"
                         class="px-2 py-0.5 rounded-full border font-bold"
                         style="background:${findState.caseSensitive ? `${tokens.primary}22` : tokens.cardBg};border-color:${findState.caseSensitive ? tokens.primary : tokens.line};color:${findState.caseSensitive ? tokens.primary : tokens.ink}">
-                        ${findState.caseSensitive ? "✓ " : ""}區分大小寫
+                        ${findState.caseSensitive ? "✓" : ""}大小寫
                       </button>
                       <button type="button" data-action="toggle-find-opt" data-opt="includeAttachments"
                         class="px-2 py-0.5 rounded-full border font-bold"
                         style="background:${findState.includeAttachments ? `${tokens.primary}22` : tokens.cardBg};border-color:${findState.includeAttachments ? tokens.primary : tokens.line};color:${findState.includeAttachments ? tokens.primary : tokens.ink}">
-                        ${findState.includeAttachments ? "✓ " : ""}包含附件
+                        ${findState.includeAttachments ? "✓" : ""}附件
                       </button>
                       <button type="button" data-action="toggle-drawer-replace"
                         class="px-2 py-0.5 rounded-full border font-bold"
                         style="background:${findState.replaceMode ? `${tokens.primary}22` : tokens.cardBg};border-color:${findState.replaceMode ? tokens.primary : tokens.line};color:${findState.replaceMode ? tokens.primary : tokens.ink}">
-                        ${findState.replaceMode ? "▾ 尋找與取代" : "▸ 尋找與取代"}
+                        ${findState.replaceMode ? "▾取代" : "▸取代"}
                       </button>
                     </div>
 
@@ -7639,16 +7699,20 @@ ${syncPanelHtml(tokens)}
           break;
         case "cancel-del-trip":
           confirmDeleteTripId = "";
+          f9Errors = f9Errors.filter((x) => x.origin?.action !== "confirm-del-trip");
           renderApp();
           break;
         case "confirm-del-trip": {
-          if (!await protectSnapshot("刪除行程卡片前保護副本")) break;
           const tid = actionEl.getAttribute("data-trip-id");
+          const target = appState.trips.find((t) => t.id === tid);
+          if (!target) break;
+          if (!isUntouchedTrip(target) && !await protectSnapshot("刪除行程卡片前保護副本", { offerPrune: true })) break;
+          let done = "已刪除該行程";
           confirmDeleteTripId = "";
           if (appState.trips.length <= 1) {
             const blank = createBlankTrip({ id: trip.id });
             commitState({ ...appState, trips: [blank], activeTripId: blank.id });
-            notify("已重設為空白行程");
+            done = "已重設為空白行程";
           } else {
             const rem = appState.trips.filter((t) => t.id !== tid);
             commitState({
@@ -7657,8 +7721,9 @@ ${syncPanelHtml(tokens)}
               activeTripId: appState.activeTripId === tid ? rem[0].id : appState.activeTripId,
               compareTripId: appState.compareTripId === tid ? "" : appState.compareTripId
             });
-            notify("已刪除該行程");
           }
+          if (await saveQueue) notify(done);
+          else notify("儲存失敗：畫面已更新，但尚未寫入手機。\n" + idbWhy(idbLastError));
           break;
         }
         case "hub-prev-month":
@@ -9436,8 +9501,8 @@ ${syncPanelHtml(tokens)}
     });
 
 
-    // F9 · trip-planner-v32-redo42. In-memory undo only; no persisted tombstones.
-    const F9_VERSION = "trip-planner-v32-redo42";
+    // F9 · trip-planner-v32-redo43. In-memory undo only; no persisted tombstones.
+    const F9_VERSION = "trip-planner-v32-redo43";
     let f9Undo = null, f9UndoTimer = null, f9Deleting = false, f9Restoring = false;
     let f9Origin = null, f9Errors = [], f9DialogOpen = false;
     const f9Clone = value => structuredClone(value);
@@ -9555,13 +9620,14 @@ ${syncPanelHtml(tokens)}
         const candidates = [...document.querySelectorAll('[data-action]')];
         const anchor = candidates.find(e => e.dataset.action === error.origin?.action && (!error.origin.day || e.dataset.dayId === error.origin.day) && (!error.origin.track || e.dataset.track === error.origin.track) && (!error.origin.scope || e.dataset.scope === error.origin.scope) && (!error.origin.dayNumber || e.dataset.dayNumber === error.origin.dayNumber));
         const p = document.createElement('p'); p.dataset.f9Error = ''; p.setAttribute('role', 'alert');
-        p.style.cssText = 'color:#dc2626;font-weight:800;font-size:13px;margin:6px 0'; p.textContent = error.message;
+        p.style.cssText = 'color:#dc2626;font-weight:800;font-size:13px;line-height:1.5;margin:6px 0;white-space:pre-line;overflow-wrap:anywhere;max-width:100%'; p.textContent = error.message;
         if (error.origin?.action === 'add-trip' &&
          error.message.startsWith('儲存失敗：') && anchor?.closest('header')) {
          anchor.closest('header').insertAdjacentElement('afterend', p);
          p.style.cssText += ';position:fixed;left:0;right:0;top:' + anchor.closest('header').offsetHeight + 'px;z-index:45;margin:0;padding:8px 12px;background:#fff1f0;color:#b91c1c;border-bottom:1px solid #f1b4ae;cursor:pointer';
          p.append('（點一下隱藏）'); p.onclick = () => { p.style.display = 'none'; };
-        } else if (anchor) anchor.insertAdjacentElement('beforebegin', p);
+        } else if (anchor?.closest('.hub-actions')) anchor.closest('.hub-actions').insertAdjacentElement('afterend', p);
+        else if (anchor) anchor.insertAdjacentElement('beforebegin', p);
         else (document.getElementById('app') || document.body).prepend(p);
       }
       document.querySelectorAll('#workspace-save-status').forEach(e => e.style.color = /失敗/.test(e.textContent) ? '#dc2626' : '');
@@ -9751,7 +9817,7 @@ ${syncPanelHtml(tokens)}
 
 
     /* N3 — local-file candidate; export/import preview, stable record metadata. */
-    const N3_VERSION = 'trip-planner-v32-redo42'; // confirmed cache/version label
+    const N3_VERSION = 'trip-planner-v32-redo43'; // confirmed cache/version label
     const N3_UNKNOWN = '1970-01-01T00:00:00.000Z';
     const n3Tech = new Set(['id','modifiedAt','exportMeta','n3Migration','sourceIds']);
     const n3View = new Set(['collapsedSections','activeTripId','compareTripId','activeSheetId','theme','bottomTabs','n3Settings','layout']);
@@ -10204,7 +10270,7 @@ new MutationObserver(()=>{n31Rows();n31WheelPaint();n31Skin();n31Contrast();n28F
 
 
 /* redo1: only original-source projections, optional endpoints, neutral overlap. */
-const R1='trip-planner-v32-redo42',r1esc=x=>escapeHtml(String(x??''));
+const R1='trip-planner-v32-redo43',r1esc=x=>escapeHtml(String(x??''));
 function r1At(d,t){if(!/^\d{4}-\d{2}-\d{2}$/.test(d||'')||!/^\d{2}:\d{2}$/.test(t||''))return null;const v=Date.parse(d+'T'+t+':00Z');return Number.isFinite(v)?v/60000:null}
 function r1Source(tr){const rows=[];for(const [kind,items,sd,st,ed,et,cat]of [['flights',tr.flights,'depDate','depTime','arrDate','arrTime','flight'],['transport',tr.transport,'startDate','depTime','r1EndDate','r1EndTime','transit'],['hotels',tr.hotels,'checkIn','checkInTime','checkOut','checkOutTime','hotel'],['bookings',tr.bookings,'startDate','timeSlot','r1EndDate','r1EndTime','sight']])for(const x of items||[]){const r17day=kind==='transport'&&x.r17&&!x[st]&&x[ed],a=r1At(x[sd],r17day?'00:00':x[st]),b=r1At(x[ed],x[et]);rows.push({kind,id:x.id,cat:kind==='bookings'?({票券:'ticket',餐廳:'restaurant',體驗:'experience',其他:'other'}[x.bookingType||'票券']||'ticket'):cat,title:x.flightNo?[x.flightNo,x.depAirport?'('+x.depAirport+'→'+(x.arrAirport||'')+')':''].filter(Boolean).join(' '):x.passName||x.name||x.item||'未命名',date:x[sd]||'',time:x[st]||'',endDate:x[ed]||'',endTime:x[et]||'',r17day:!!r17day,r17n:kind==='transport'&&x.r17?.type==='natural'&&!x.r17.override&&x[sd]?+x.r17.count:0,a,b:a!==null&&b!==null&&b>a?b:null})}return rows.sort((x,y)=>(x.a??Infinity)-(y.a??Infinity))}
 function r1On(x,date){const a=r1At(date,'00:00');return a!==null&&(x.a===null?x.date===date:x.b!==null?x.a<a+1440&&x.b>a:x.date===date)}
@@ -10413,7 +10479,7 @@ html body header .hdr-row>button[data-action="toggle-hub"][aria-expanded="true"]
 </style>
 <style id="drawer-layout">
 html body aside .toc-opts{display:flex!important;flex-wrap:nowrap!important;gap:8px!important;overflow-x:auto}
-html body aside .toc-opts>button{flex:0 0 auto!important;white-space:nowrap!important;height:36px!important;min-height:36px!important;padding:0 10px!important}
+html body aside .toc-opts>button{flex:1 0 auto!important;white-space:nowrap!important;height:36px!important;min-height:36px!important;padding:0 4px!important}
 html body aside .toc-pages{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 html body aside .toc-pages>*{margin:0!important}
 html body aside .toc-pages>div{grid-column:1/-1}
