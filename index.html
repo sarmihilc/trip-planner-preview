@@ -9501,8 +9501,8 @@ ${syncPanelHtml(tokens)}
     });
 
 
-    // F9 · trip-planner-v32-redo45. In-memory undo only; no persisted tombstones.
-    const F9_VERSION = "trip-planner-v32-redo45";
+    // F9 · trip-planner-v32-redo46. In-memory undo only; no persisted tombstones.
+    const F9_VERSION = "trip-planner-v32-redo46";
     let f9Undo = null, f9UndoTimer = null, f9Deleting = false, f9Restoring = false;
     let f9Origin = null, f9Errors = [], f9DialogOpen = false;
     const f9Clone = value => structuredClone(value);
@@ -9817,7 +9817,7 @@ ${syncPanelHtml(tokens)}
 
 
     /* N3 — local-file candidate; export/import preview, stable record metadata. */
-    const N3_VERSION = 'trip-planner-v32-redo45'; // confirmed cache/version label
+    const N3_VERSION = 'trip-planner-v32-redo46'; // confirmed cache/version label
     const N3_UNKNOWN = '1970-01-01T00:00:00.000Z';
     const n3Tech = new Set(['id','modifiedAt','exportMeta','n3Migration','sourceIds']);
     const n3View = new Set(['collapsedSections','activeTripId','compareTripId','activeSheetId','theme','bottomTabs','n3Settings','layout']);
@@ -10242,7 +10242,7 @@ function n30Mount(){
  const panel=document.querySelector('.n29-panel');if(panel&&!panel.querySelector('[data-n30-font-options]')){const box=document.createElement('details');box.dataset.n30FontOptions='';box.innerHTML='<summary>字體與下載大小／預覽</summary>'+n30FontUI();panel.prepend(box);}
  document.querySelectorAll('[data-n30-preview]').forEach(el=>{if(n29Layout(appState.layout).font===el.dataset.n30Preview)el.style.fontFamily=N29_FONTS.find(f=>f[0]===el.dataset.n30Preview)[2];});
 }
-document.addEventListener('change',async e=>{if(e.target.matches('[data-n30-font]')){commitState({...appState,layout:n29Layout({...appState.layout,font:e.target.value})});await n30LoadFont(e.target.value);}if(e.target.matches('[data-n30-import-layout]')&&n3Preview)n3Preview.n30ApplyLayout=e.target.value==='apply';});
+document.addEventListener('change',async e=>{if(e.target.matches('[data-n30-font]')){commitState({...appState,layout:n29Layout({...appState.layout,font:e.target.value})});const picked=e.target.value;f9Errors=f9Errors.filter(x=>!x.message.startsWith('字體尚未下載'));f9Mount();await n30LoadFont(picked);if(appState.layout.font==='system'){f9Errors=f9Errors.filter(x=>!x.message.startsWith('字體尚未下載'));f9Mount();}}if(e.target.matches('[data-n30-import-layout]')&&n3Preview)n3Preview.n30ApplyLayout=e.target.value==='apply';});
 function createBlankTrip(overrides={}){const trip=n30BaseBlankTrip(overrides);trip.n30DayOrder=trip.days.map(d=>d.id);return trip;}
 
 
@@ -10270,7 +10270,7 @@ new MutationObserver(()=>{n31Rows();n31WheelPaint();n31Skin();n31Contrast();n28F
 
 
 /* redo1: only original-source projections, optional endpoints, neutral overlap. */
-const R1='trip-planner-v32-redo45',r1esc=x=>escapeHtml(String(x??''));
+const R1='trip-planner-v32-redo46',r1esc=x=>escapeHtml(String(x??''));
 function r1At(d,t){if(!/^\d{4}-\d{2}-\d{2}$/.test(d||'')||!/^\d{2}:\d{2}$/.test(t||''))return null;const v=Date.parse(d+'T'+t+':00Z');return Number.isFinite(v)?v/60000:null}
 function r1Source(tr){const rows=[];for(const [kind,items,sd,st,ed,et,cat]of [['flights',tr.flights,'depDate','depTime','arrDate','arrTime','flight'],['transport',tr.transport,'startDate','depTime','r1EndDate','r1EndTime','transit'],['hotels',tr.hotels,'checkIn','checkInTime','checkOut','checkOutTime','hotel'],['bookings',tr.bookings,'startDate','timeSlot','r1EndDate','r1EndTime','sight']])for(const x of items||[]){const r17day=kind==='transport'&&x.r17&&!x[st]&&x[ed],a=r1At(x[sd],r17day?'00:00':x[st]),b=r1At(x[ed],x[et]);rows.push({kind,id:x.id,cat:kind==='bookings'?({票券:'ticket',餐廳:'restaurant',體驗:'experience',其他:'other'}[x.bookingType||'票券']||'ticket'):cat,title:x.flightNo?[x.flightNo,x.depAirport?'('+x.depAirport+'→'+(x.arrAirport||'')+')':''].filter(Boolean).join(' '):x.passName||x.name||x.item||'未命名',date:x[sd]||'',time:x[st]||'',endDate:x[ed]||'',endTime:x[et]||'',r17day:!!r17day,r17n:kind==='transport'&&x.r17?.type==='natural'&&!x.r17.override&&x[sd]?+x.r17.count:0,a,b:a!==null&&b!==null&&b>a?b:null})}return rows.sort((x,y)=>(x.a??Infinity)-(y.a??Infinity))}
 function r1On(x,date){const a=r1At(date,'00:00');return a!==null&&(x.a===null?x.date===date:x.b!==null?x.a<a+1440&&x.b>a:x.date===date)}
@@ -10481,9 +10481,10 @@ html body header .hdr-row>button[data-action="toggle-hub"][aria-expanded="true"]
 html body aside .toc-opts{display:flex!important;flex-wrap:nowrap!important;gap:8px!important;overflow-x:auto}
 html body aside .toc-opts>button{flex:1 0 auto!important;white-space:nowrap!important;height:36px!important;min-height:36px!important;padding:0 4px!important}
 /* redo44: 尋找區左右邊界、欄線與下方「功能頁面」「區塊顯示與排序」對齊 */
-html body aside .toc-find{margin-left:-13px!important;margin-right:-13px!important}
-html body aside .toc-scope{gap:8px!important;padding:0!important;border:0!important;background:transparent!important}
-html body aside .toc-query,html body aside .toc-opts{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px!important;overflow:visible!important}
+html body aside .toc-find{margin-left:-12px!important;margin-right:-12px!important}
+html body aside .toc-scope{gap:6px!important;padding:0!important;border:0!important;background:transparent!important}
+html body aside .toc-query,html body aside .toc-opts{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px!important;overflow:visible!important}
+html body aside :has(>[data-action="go-page"]),html body aside :has(>[data-action="n26-sections-all"]){column-gap:6px!important}
 html body aside .toc-query>input{grid-column:span 3!important;width:100%!important;max-width:none!important}
 html body aside .toc-query>button{width:100%;padding:0!important}
 html body [data-n2-companions]{padding:16px!important;border-radius:24px!important}
