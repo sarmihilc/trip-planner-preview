@@ -6930,11 +6930,11 @@ ${
                   </div>
                 </div>
 
-                <div class="flex flex-wrap items-center gap-1.5 pt-1 text-xs">
-                  <button type="button" data-action="open-weather" class="px-2.5 py-1.5 rounded-xl border font-bold" style="background:${tokens.softBg};border-color:${tokens.line}">🌤️ 地區天氣</button>
-                  <button type="button" data-action="open-map" data-query="" class="px-2.5 py-1.5 rounded-xl border font-bold" style="background:${tokens.softBg};border-color:${tokens.line}">🗺️ Google Maps</button>
-                  <button type="button" data-action="open-gcal" class="px-2.5 py-1.5 rounded-xl border font-bold" style="background:${tokens.softBg};border-color:${tokens.line}">📆 Google 行事曆</button>
-                  <button type="button" data-action="export-ics" class="px-2.5 py-1.5 rounded-xl border font-bold" style="background:${tokens.softBg};border-color:${tokens.line}">📥 匯出 .ics</button>
+                <div class="hero-actions flex flex-wrap items-center gap-1.5 pt-1 text-xs">
+                  <button type="button" data-action="open-weather" class="px-2.5 py-1.5 rounded-xl border font-bold" style="background:${tokens.softBg};border-color:${tokens.line}">🌤️ 天氣</button>
+                  <button type="button" data-action="open-map" data-query="" class="px-2.5 py-1.5 rounded-xl border font-bold" style="background:${tokens.softBg};border-color:${tokens.line}">🗺️ 地圖</button>
+                  <button type="button" data-action="open-gcal" class="px-2.5 py-1.5 rounded-xl border font-bold" style="background:${tokens.softBg};border-color:${tokens.line}">📆 行事曆</button>
+                  <button type="button" data-action="export-ics" class="px-2.5 py-1.5 rounded-xl border font-bold" style="background:${tokens.softBg};border-color:${tokens.line}">📥 .ics</button>
                 </div>
               </section>
 
@@ -7100,7 +7100,7 @@ ${
                     <button type="button" data-action="close-drawer" class="px-2 py-1 rounded-lg border" style="border-color:${tokens.line}">✕</button>
                   </div>
 
-                  <div class="p-3 rounded-2xl border space-y-2.5" style="background:${tokens.softBg};border-color:${tokens.line}">
+                  <div class="toc-find p-3 rounded-2xl border space-y-2.5" style="background:${tokens.softBg};border-color:${tokens.line}">
                     <div class="flex items-center justify-between gap-1">
                       <span class="font-extrabold">📄 在行程中尋找</span>
                       <span id="find-drawer-count" class="px-2 py-0.5 rounded-full font-mono text-[10px] font-extrabold text-white"
@@ -7110,7 +7110,7 @@ ${
                     </div>
 
                     <!-- 搜尋範圍切換：全行程 5 大分頁 vs 僅目前分頁 -->
-                    <div class="grid grid-cols-2 gap-1 p-1 rounded-xl border text-[11px]" style="background:${tokens.cardBg};border-color:${tokens.line}">
+                    <div class="toc-scope grid grid-cols-2 gap-1 p-1 rounded-xl border text-[11px]" style="background:${tokens.cardBg};border-color:${tokens.line}">
                       <button type="button" data-action="set-find-scope" data-scope-mode="all"
                         class="py-1 rounded-lg font-extrabold"
                         style="background:${findState.scopeMode === "all" ? tokens.primary : "transparent"};color:${findState.scopeMode === "all" ? "#ffffff" : tokens.ink}">
@@ -7123,7 +7123,7 @@ ${
                       </button>
                     </div>
 
-                    <div class="flex gap-1.5">
+                    <div class="toc-query flex gap-1.5">
                       <input type="text" value="${escapeHtml(findState.query)}" data-bind="findDrawerInput"
                         placeholder="輸入關鍵字..."
                         class="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl border outline-none"
@@ -9501,8 +9501,8 @@ ${syncPanelHtml(tokens)}
     });
 
 
-    // F9 · trip-planner-v32-redo43. In-memory undo only; no persisted tombstones.
-    const F9_VERSION = "trip-planner-v32-redo43";
+    // F9 · trip-planner-v32-redo45. In-memory undo only; no persisted tombstones.
+    const F9_VERSION = "trip-planner-v32-redo45";
     let f9Undo = null, f9UndoTimer = null, f9Deleting = false, f9Restoring = false;
     let f9Origin = null, f9Errors = [], f9DialogOpen = false;
     const f9Clone = value => structuredClone(value);
@@ -9817,7 +9817,7 @@ ${syncPanelHtml(tokens)}
 
 
     /* N3 — local-file candidate; export/import preview, stable record metadata. */
-    const N3_VERSION = 'trip-planner-v32-redo43'; // confirmed cache/version label
+    const N3_VERSION = 'trip-planner-v32-redo45'; // confirmed cache/version label
     const N3_UNKNOWN = '1970-01-01T00:00:00.000Z';
     const n3Tech = new Set(['id','modifiedAt','exportMeta','n3Migration','sourceIds']);
     const n3View = new Set(['collapsedSections','activeTripId','compareTripId','activeSheetId','theme','bottomTabs','n3Settings','layout']);
@@ -10270,7 +10270,7 @@ new MutationObserver(()=>{n31Rows();n31WheelPaint();n31Skin();n31Contrast();n28F
 
 
 /* redo1: only original-source projections, optional endpoints, neutral overlap. */
-const R1='trip-planner-v32-redo43',r1esc=x=>escapeHtml(String(x??''));
+const R1='trip-planner-v32-redo45',r1esc=x=>escapeHtml(String(x??''));
 function r1At(d,t){if(!/^\d{4}-\d{2}-\d{2}$/.test(d||'')||!/^\d{2}:\d{2}$/.test(t||''))return null;const v=Date.parse(d+'T'+t+':00Z');return Number.isFinite(v)?v/60000:null}
 function r1Source(tr){const rows=[];for(const [kind,items,sd,st,ed,et,cat]of [['flights',tr.flights,'depDate','depTime','arrDate','arrTime','flight'],['transport',tr.transport,'startDate','depTime','r1EndDate','r1EndTime','transit'],['hotels',tr.hotels,'checkIn','checkInTime','checkOut','checkOutTime','hotel'],['bookings',tr.bookings,'startDate','timeSlot','r1EndDate','r1EndTime','sight']])for(const x of items||[]){const r17day=kind==='transport'&&x.r17&&!x[st]&&x[ed],a=r1At(x[sd],r17day?'00:00':x[st]),b=r1At(x[ed],x[et]);rows.push({kind,id:x.id,cat:kind==='bookings'?({票券:'ticket',餐廳:'restaurant',體驗:'experience',其他:'other'}[x.bookingType||'票券']||'ticket'):cat,title:x.flightNo?[x.flightNo,x.depAirport?'('+x.depAirport+'→'+(x.arrAirport||'')+')':''].filter(Boolean).join(' '):x.passName||x.name||x.item||'未命名',date:x[sd]||'',time:x[st]||'',endDate:x[ed]||'',endTime:x[et]||'',r17day:!!r17day,r17n:kind==='transport'&&x.r17?.type==='natural'&&!x.r17.override&&x[sd]?+x.r17.count:0,a,b:a!==null&&b!==null&&b>a?b:null})}return rows.sort((x,y)=>(x.a??Infinity)-(y.a??Infinity))}
 function r1On(x,date){const a=r1At(date,'00:00');return a!==null&&(x.a===null?x.date===date:x.b!==null?x.a<a+1440&&x.b>a:x.date===date)}
@@ -10480,6 +10480,18 @@ html body header .hdr-row>button[data-action="toggle-hub"][aria-expanded="true"]
 <style id="drawer-layout">
 html body aside .toc-opts{display:flex!important;flex-wrap:nowrap!important;gap:8px!important;overflow-x:auto}
 html body aside .toc-opts>button{flex:1 0 auto!important;white-space:nowrap!important;height:36px!important;min-height:36px!important;padding:0 4px!important}
+/* redo44: 尋找區左右邊界、欄線與下方「功能頁面」「區塊顯示與排序」對齊 */
+html body aside .toc-find{margin-left:-13px!important;margin-right:-13px!important}
+html body aside .toc-scope{gap:8px!important;padding:0!important;border:0!important;background:transparent!important}
+html body aside .toc-query,html body aside .toc-opts{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px!important;overflow:visible!important}
+html body aside .toc-query>input{grid-column:span 3!important;width:100%!important;max-width:none!important}
+html body aside .toc-query>button{width:100%;padding:0!important}
+html body [data-n2-companions]{padding:16px!important;border-radius:24px!important}
+html body #trip-hero-card input[data-bind="tripDest"],html body #trip-hero-card [data-action="pick-trip-dates"],html body #trip-hero-card select{height:40px!important;min-height:40px!important;box-sizing:border-box}
+html body #trip-hero-card .hero-actions{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px!important;overflow:visible!important}
+html body #trip-hero-card .hero-actions>button{width:100%;min-width:0;height:40px!important;min-height:40px!important;padding:0!important;font-size:clamp(11px,3.2vw,13px)!important;white-space:nowrap}
+html body #trip-hero-card [data-action="pick-trip-dates"]{padding:0 10px!important}
+html body aside .toc-opts>button{min-width:0;width:100%;padding:0!important;font-size:clamp(10px,3.2vw,13px)!important}
 html body aside .toc-pages{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 html body aside .toc-pages>*{margin:0!important}
 html body aside .toc-pages>div{grid-column:1/-1}
