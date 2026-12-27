@@ -3627,6 +3627,7 @@ html body .n31-rich-actions>label{color:#28332f!important;background-color:#dce4
 
     let dragState = null;
 
+    let calMenuOpen = false;
     let flightDraft = {
       leg: "去程",
       flightNo: "",
@@ -5791,18 +5792,8 @@ html body .n31-rich-actions>label{color:#28332f!important;background-color:#dce4
               .map(
                 (fl) => `
               <div class="p-3 rounded-2xl border space-y-2" style="background:${tokens.softBg};border-color:${tokens.line}">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <div class="flex items-center gap-2">
-                    <span class="px-2 py-0.5 rounded-lg text-[11px] font-extrabold text-white" style="background:${tokens.primary}">${escapeHtml(fl.leg)}</span>
-                    <span class="font-extrabold text-sm">${escapeHtml(fl.airline)} ${escapeHtml(fl.flightNo)}</span>${f9RangeHtml("flight", fl, trip)}
-                    <span class="px-2 py-0.5 rounded-full border text-[11px]">${escapeHtml(fl.status)}</span>
-                  </div>
-                  <div class="flex items-center gap-1.5">
-                    
-                    <button type="button" data-action="f9-edit-flight" data-flight-id="${escapeHtml(fl.id)}">編輯</button><button type="button" data-action="del-flight" data-flight-id="${escapeHtml(fl.id)}"
-                      class="text-rose-500 font-bold px-1.5">刪除</button>
-                  </div>
-                </div>
+                <div class="fl-head"><span class="fl-pill font-extrabold">${escapeHtml(fl.leg)}</span><span class="fl-no font-extrabold">${escapeHtml(fl.airline)} ${escapeHtml(fl.flightNo)}</span><span class="fl-pill border">${escapeHtml(fl.status)}</span></div>
+                ${f9RangeHtml("flight", fl, trip)}
                 <div class="grid grid-cols-2 gap-2">
                   <div>
                     <div class="text-[11px] opacity-70">起飛 · ${escapeHtml(fl.depDate || "未定日期")}</div>
@@ -5815,6 +5806,7 @@ html body .n31-rich-actions>label{color:#28332f!important;background-color:#dce4
                 </div>
                 ${[["出發航廈", fl.depTerminal], ["抵達航廈", fl.arrTerminal], ["登機門", fl.gate], ["座位", fl.seat], ["訂位代號", fl.code]].some(([, v]) => v) ? `<div class="flight-extra text-[11px] font-bold" style="overflow-wrap:anywhere">${[["出發航廈", fl.depTerminal], ["抵達航廈", fl.arrTerminal], ["登機門", fl.gate], ["座位", fl.seat], ["訂位代號", fl.code]].filter(([, v]) => v).map(([k, v]) => k + " " + escapeHtml(v)).join(" · ")}</div>` : ""}
                 ${fl.eticketFile?.name ? flightTicketHtml(fl, tokens) : ""}
+                <div class="fl-acts"><button type="button" data-action="f9-edit-flight" data-flight-id="${escapeHtml(fl.id)}">編輯</button><button type="button" data-action="del-flight" data-flight-id="${escapeHtml(fl.id)}" class="text-rose-500 font-bold">刪除</button></div>
               </div>
             `
               )
@@ -6931,8 +6923,8 @@ ${
                 <div class="hero-actions flex flex-wrap items-center gap-1.5 pt-1 text-xs">
                   <button type="button" data-action="open-weather" class="px-2.5 py-1.5 rounded-xl border font-bold" style="background:${tokens.softBg};border-color:${tokens.line}">🌤️ 天氣</button>
                   <button type="button" data-action="open-map" data-query="" class="px-2.5 py-1.5 rounded-xl border font-bold" style="background:${tokens.softBg};border-color:${tokens.line}">🗺️ 地圖</button>
-                  <button type="button" data-action="open-gcal" class="px-2.5 py-1.5 rounded-xl border font-bold" style="background:${tokens.softBg};border-color:${tokens.line}">📆 行事曆</button>
-                  <button type="button" data-action="export-ics" class="px-2.5 py-1.5 rounded-xl border font-bold" style="background:${tokens.softBg};border-color:${tokens.line}">📥 .ics</button>
+                  <button type="button" data-action="toggle-cal-menu" aria-expanded="${calMenuOpen}" class="px-2.5 py-1.5 rounded-xl border font-bold" style="background:${tokens.softBg};border-color:${tokens.line}">📆 行事曆 ${calMenuOpen ? "▴" : "▾"}</button>
+                  ${calMenuOpen ? `<div class="cal-menu"><button type="button" data-action="open-gcal" class="px-2.5 py-1.5 rounded-xl border font-bold" style="background:${tokens.softBg};border-color:${tokens.line}">開 Google 行事曆</button><button type="button" data-action="export-ics" class="px-2.5 py-1.5 rounded-xl border font-bold" style="background:${tokens.softBg};border-color:${tokens.line}">下載 .ics</button></div>` : ""}
                 </div>
               </section>
 
@@ -7594,7 +7586,7 @@ ${syncPanelHtml(tokens)}
       const trip = getActiveTrip();
 
       switch (action) {
-        case "f9-cancel-flight": delete flightDraft.id; renderApp(); break;
+        case "f9-cancel-flight": delete flightDraft.id; flightDraft = { ...flightDraft, leg: "去程", flightNo: "", airline: "", depAirport: "", arrAirport: "", depDate: "", depTime: "", arrDate: "", arrTime: "", depTerminal: "", gate: "", arrTerminal: "", status: "準時", seat: "", code: "", eticketFile: null }; renderApp(); break;
         case "f9-cancel-hotel": delete hotelDraft.id; renderApp(); break;
         case "f9-edit-flight": flightDraft = structuredClone(trip.flights.find(f => f.id === actionEl.dataset.flightId)); f9Invalidate(); renderApp(); break;
         case "f9-edit-hotel": hotelDraft = structuredClone(trip.hotels.find(h => h.id === actionEl.dataset.hotelId)); f9Invalidate(); renderApp(); break;
@@ -8152,6 +8144,7 @@ ${syncPanelHtml(tokens)}
           window.open(url, "_blank", "noopener,noreferrer");
           break;
         }
+        case "toggle-cal-menu": calMenuOpen = !calMenuOpen; if (!calMenuOpen) f9Errors = f9Errors.filter((x) => x.origin?.action !== "export-ics"); renderApp(); break;
         case "export-ics": {
           let calendar;
           try { calendar = buildTripICS(trip); }
@@ -9509,8 +9502,8 @@ ${syncPanelHtml(tokens)}
     });
 
 
-    // F9 · trip-planner-v32-redo48. In-memory undo only; no persisted tombstones.
-    const F9_VERSION = "trip-planner-v32-redo48";
+    // F9 · trip-planner-v32-redo51. In-memory undo only; no persisted tombstones.
+    const F9_VERSION = "trip-planner-v32-redo51";
     let f9Undo = null, f9UndoTimer = null, f9Deleting = false, f9Restoring = false;
     let f9Origin = null, f9Errors = [], f9DialogOpen = false;
     const f9Clone = value => structuredClone(value);
@@ -9634,7 +9627,8 @@ ${syncPanelHtml(tokens)}
          anchor.closest('header').insertAdjacentElement('afterend', p);
          p.style.cssText += ';position:fixed;left:0;right:0;top:' + anchor.closest('header').offsetHeight + 'px;z-index:45;margin:0;padding:8px 12px;background:#fff1f0;color:#b91c1c;border-bottom:1px solid #f1b4ae;cursor:pointer';
          p.append('（點一下隱藏）'); p.onclick = () => { p.style.display = 'none'; };
-        } else if (anchor?.closest('.hub-actions')) anchor.closest('.hub-actions').insertAdjacentElement('afterend', p);
+        } else if (anchor?.closest('.hub-actions,.hero-actions')) anchor.closest('.hub-actions,.hero-actions').insertAdjacentElement('afterend', p);
+        else if (anchor?.parentElement?.querySelector(':scope>[data-action="toggle-extra"]')) anchor.parentElement.insertAdjacentElement('afterend', p);
         else if (anchor) anchor.insertAdjacentElement('beforebegin', p);
         else (document.getElementById('app') || document.body).prepend(p);
       }
@@ -9825,7 +9819,7 @@ ${syncPanelHtml(tokens)}
 
 
     /* N3 — local-file candidate; export/import preview, stable record metadata. */
-    const N3_VERSION = 'trip-planner-v32-redo48'; // confirmed cache/version label
+    const N3_VERSION = 'trip-planner-v32-redo51'; // confirmed cache/version label
     const N3_UNKNOWN = '1970-01-01T00:00:00.000Z';
     const n3Tech = new Set(['id','modifiedAt','exportMeta','n3Migration','sourceIds']);
     const n3View = new Set(['collapsedSections','activeTripId','compareTripId','activeSheetId','theme','bottomTabs','n3Settings','layout']);
@@ -10183,7 +10177,7 @@ ${syncPanelHtml(tokens)}
 
 
 /* v28: fit controls without wrapping or changing their text. */
-function n28FitLabels(){requestAnimationFrame(()=>{document.querySelectorAll("button,summary").forEach(el=>{if(!el.getClientRects().length)return;el.style.removeProperty("font-size");let size=parseFloat(getComputedStyle(el).fontSize);while(el.scrollWidth>el.clientWidth+1&&size>9){size-=.5;el.style.setProperty("font-size",size+"px","important");}});});}
+function n28FitLabels(){requestAnimationFrame(()=>{document.querySelectorAll("button,summary").forEach(el=>{if(!el.getClientRects().length)return;el.style.removeProperty("font-size");let size=parseFloat(getComputedStyle(el).fontSize);while(el.scrollWidth>el.clientWidth+1&&size>13){size-=.5;el.style.setProperty("font-size",size+"px","important");}});});}
 window.addEventListener("resize",n28FitLabels);
 /* v27 UI: existing arrays are the persistent order; additive n27Done on timeline items. */
 function n27List(t,kind,day,track){return kind==='shopping'?t.shopping:t.days.find(d=>d.id===day)?.tracks?.[track]?.items;}
@@ -10270,15 +10264,15 @@ function n31Contrast(){document.querySelectorAll('button,a[href],[class*="rounde
 function n31Mount(){n31Rows();n31Skin();const csv=document.querySelector('[data-action="export-sheet-csv"]');if(csv){csv.title=csv.textContent.trim();csv.textContent='匯出篩選';}const names={docs:'證件',tech:'電子',clothes:'衣物',meds:'藥品',toiletries:'盥洗'},trip=getActiveTrip();document.querySelectorAll('[data-action="add-pack"],[data-action="add-all-packs"]').forEach(b=>{const bundle=PACKING_BUNDLES.find(x=>x.key===b.dataset.packKey),full=bundle?bundle.items.every(x=>(trip.checklist||[]).some(c=>c.text===x)):n30AllPacked(trip);b.textContent=(full?'－':'＋')+(bundle?names[bundle.key]:'');b.setAttribute('aria-pressed',String(full));b.setAttribute('aria-label',(full?'收回':'加入')+(bundle?bundle.title:'全部行前包'));});
 const panel=document.querySelector('.n29-panel'),print=document.querySelector('[data-action="open-popup-print"]'),open=document.querySelector('[data-action="open-print"]');if(print){print.title='開啟獨立列印視窗';print.textContent='列印視窗';}if(!panel&&print&&!document.querySelector('.n31-output')){const output=document.createElement('details');output.className='n31-output no-print';output.innerHTML='<summary>輸出設定</summary><div><label>輸出比例<select data-n29-layout="scale">'+Array.from({length:51},(_,i)=>'<option '+(n29Layout(appState.layout).scale===i+80?'selected':'')+'>'+(i+80)+'%</option>').join('')+'</select></label><label>輸出字體<select data-n29-layout="font">'+N29_FONTS.map(f=>'<option value="'+f[0]+'" '+(n29Layout(appState.layout).font===f[0]?'selected':'')+'>'+f[1]+'</option>').join('')+'</select></label></div>'+n30FontUI();output.querySelectorAll('[data-n29-layout="scale"] option').forEach((o,i)=>o.value=i+80);print.parentElement.classList.add('print-actions-row');print.parentElement.append(output);}n31Skin();n31Contrast();n28FitLabels();n31Fit();}
 function n31WheelPaint(){document.querySelectorAll('.wheel').forEach(w=>{const n=Math.round(w.scrollTop/40);w.querySelectorAll('.wheel-item').forEach((e,i)=>{const distance=Math.abs(i-n);e.classList.toggle('n31-wheel-selected',i===n);e.style.opacity=distance===0?'1':distance===1?'.55':'.25';});});}document.addEventListener('scroll',e=>{if(e.target.classList?.contains('wheel'))n31WheelPaint();},true);
-function n31Rows(){document.querySelectorAll('.n27-tools,.n30-toolbar,.n29-update-row,div.overflow-x-auto:has(>[data-action="rich-undo"])').forEach(row=>{row.classList.add('n31-actions');const rich=!!row.querySelector(':scope>[data-action="rich-undo"]');if(!rich)row.querySelectorAll('button').forEach(b=>{if((b.dataset.kind==='rich'||b.hasAttribute('data-n27-shop-rich'))&&b.textContent.includes('自由文字')){b.title=b.textContent.trim();b.setAttribute('aria-label',b.title);b.textContent='＋ 文字';}});if(rich){for(const e of row.children){if(e.tagName==='SPAN'&&!e.textContent.trim())e.style.display='none';if(!e.matches('button,label'))continue;const text=e.textContent.trim(),action=e.dataset.action;let short=text;if(action==='toggle-rich-popover')short=text.includes('格式')?'Aa':text.includes('表格')?'⊞':text.includes('螢光')?'螢':text;if(action==='rich-insert-checklist')short='☑';if(e.tagName==='LABEL')short='📎';if(action==='open-sketch-modal')short='✎';if(action==='open-link-modal')short='🔗';if(action==='rich-jump')short=e.dataset.pos==='top'?'⤒':'⤓';if(action==='rich-cmd')short=({'⇤ 左':'⇤','↔ 中':'↔','⇥ 右':'⇥','⇥ 縮排':'→','⇤ 凸排':'←','❝ 引言':'❝'})[text]||text;if(short!==text){e.title=e.title||text;e.setAttribute('aria-label',e.getAttribute('aria-label')||text);if(e.tagName==='LABEL'){for(const n of e.childNodes)if(n.nodeType===3&&n.textContent.trim())n.textContent=short;}else e.textContent=short;}}}for(const e of row.children)if(e.matches('button,label')){if(rich||row.classList.contains('n27-tools')){e.style.setProperty('flex','0 0 auto','important');e.style.setProperty('width','auto','important');e.style.setProperty('min-width',rich?'40px':'80px','important');e.style.setProperty('max-width','none','important');e.style.setProperty('padding','8px','important');}else{e.style.setProperty('flex','1 1 0','important');e.style.setProperty('width','0px','important');e.style.setProperty('min-width','0px','important');e.style.setProperty('max-width','none','important');e.style.setProperty('padding',rich?'2px 0':'4px 1px','important');}}row.classList.toggle('n31-rich-actions',rich);});}
+function n31Rows(){document.querySelectorAll('.n27-tools,.n30-toolbar,.n29-update-row,div.overflow-x-auto:has(>[data-action="rich-undo"])').forEach(row=>{row.classList.add('n31-actions');const rich=!!row.querySelector(':scope>[data-action="rich-undo"]');if(!rich)row.querySelectorAll('button').forEach(b=>{if((b.dataset.kind==='rich'||b.hasAttribute('data-n27-shop-rich'))&&b.textContent.includes('自由文字')){b.title=b.textContent.trim();b.setAttribute('aria-label',b.title);b.textContent='＋ 文字';}});if(rich){for(const e of row.children){if(e.tagName==='SPAN'&&!e.textContent.trim())e.style.display='none';if(!e.matches('button,label'))continue;const text=e.textContent.trim(),action=e.dataset.action;let short=text;if(action==='toggle-rich-popover')short=text.includes('格式')?'Aa':text.includes('表格')?'⊞':text.includes('螢光')?'螢':text;if(action==='rich-insert-checklist')short='☑';if(e.tagName==='LABEL')short='📎';if(action==='open-sketch-modal')short='✎';if(action==='open-link-modal')short='🔗';if(action==='rich-jump')short=e.dataset.pos==='top'?'⤒':'⤓';if(action==='rich-cmd')short=({'⇤ 左':'⇤','↔ 中':'↔','⇥ 右':'⇥','⇥ 縮排':'→','⇤ 凸排':'←','❝ 引言':'❝'})[text]||text;if(short!==text){e.title=e.title||text;e.setAttribute('aria-label',e.getAttribute('aria-label')||text);if(e.tagName==='LABEL'){for(const n of e.childNodes)if(n.nodeType===3&&n.textContent.trim())n.textContent=short;}else e.textContent=short;}}}const extras=!!row.querySelector(':scope>[data-action="toggle-extra"]');for(const e of row.children)if(!extras&&e.matches('button,label')){if(rich||row.classList.contains('n27-tools')){e.style.setProperty('flex','0 0 auto','important');e.style.setProperty('width','auto','important');e.style.setProperty('min-width',rich?'40px':'80px','important');e.style.setProperty('max-width','none','important');e.style.setProperty('padding','8px','important');}else{e.style.setProperty('flex','1 1 0','important');e.style.setProperty('width','0px','important');e.style.setProperty('min-width','0px','important');e.style.setProperty('max-width','none','important');e.style.setProperty('padding',rich?'2px 0':'4px 1px','important');}}row.classList.toggle('n31-rich-actions',rich);});}
 
-function n31Fit(){requestAnimationFrame(()=>{document.querySelectorAll('button,summary,.n31-section-title').forEach(e=>{if(!e.checkVisibility({checkVisibilityCSS:true}))return;e.style.removeProperty('font-size');let size=parseFloat(getComputedStyle(e).fontSize);while(e.scrollWidth>e.clientWidth+1&&size>7){size-=.25;e.style.setProperty('font-size',size+'px','important');}});});}
+function n31Fit(){requestAnimationFrame(()=>{document.querySelectorAll('button,summary,.n31-section-title').forEach(e=>{if(!e.checkVisibility({checkVisibilityCSS:true}))return;e.style.removeProperty('font-size');let size=parseFloat(getComputedStyle(e).fontSize);while(e.scrollWidth>e.clientWidth+1&&size>13){size-=.25;e.style.setProperty('font-size',size+'px','important');}});});}
 n28FitLabels=n31Fit;window.addEventListener("resize",n31Fit);
 new MutationObserver(()=>{n31Rows();n31WheelPaint();n31Skin();n31Contrast();n28FitLabels();n31Fit();}).observe(document.body,{childList:true,subtree:true});
 
 
 /* redo1: only original-source projections, optional endpoints, neutral overlap. */
-const R1='trip-planner-v32-redo48',r1esc=x=>escapeHtml(String(x??''));
+const R1='trip-planner-v32-redo51',r1esc=x=>escapeHtml(String(x??''));
 function r1At(d,t){if(!/^\d{4}-\d{2}-\d{2}$/.test(d||'')||!/^\d{2}:\d{2}$/.test(t||''))return null;const v=Date.parse(d+'T'+t+':00Z');return Number.isFinite(v)?v/60000:null}
 function r1Source(tr){const rows=[];for(const [kind,items,sd,st,ed,et,cat]of [['flights',tr.flights,'depDate','depTime','arrDate','arrTime','flight'],['transport',tr.transport,'startDate','depTime','r1EndDate','r1EndTime','transit'],['hotels',tr.hotels,'checkIn','checkInTime','checkOut','checkOutTime','hotel'],['bookings',tr.bookings,'startDate','timeSlot','r1EndDate','r1EndTime','sight']])for(const x of items||[]){const r17day=kind==='transport'&&x.r17&&!x[st]&&x[ed],a=r1At(x[sd],r17day?'00:00':x[st]),b=r1At(x[ed],x[et]);rows.push({kind,id:x.id,cat:kind==='bookings'?({票券:'ticket',餐廳:'restaurant',體驗:'experience',其他:'other'}[x.bookingType||'票券']||'ticket'):cat,title:x.flightNo?[x.flightNo,x.depAirport?'('+x.depAirport+'→'+(x.arrAirport||'')+')':''].filter(Boolean).join(' '):x.passName||x.name||x.item||'未命名',date:x[sd]||'',time:x[st]||'',endDate:x[ed]||'',endTime:x[et]||'',r17day:!!r17day,r17n:kind==='transport'&&x.r17?.type==='natural'&&!x.r17.override&&x[sd]?+x.r17.count:0,a,b:a!==null&&b!==null&&b>a?b:null})}return rows.sort((x,y)=>(x.a??Infinity)-(y.a??Infinity))}
 function r1On(x,date){const a=r1At(date,'00:00');return a!==null&&(x.a===null?x.date===date:x.b!==null?x.a<a+1440&&x.b>a:x.date===date)}
@@ -10503,9 +10497,42 @@ html body #trip-hero-card .hero-actions>button{width:100%;min-width:0;height:40p
 html body #trip-hero-card [data-action="pick-trip-dates"]{padding:0 10px!important}
 /* redo47: 整趟旅程一覽 按鍵尺寸 */
 html body :is(#sec-wholeTrip,#sec-flights) [data-drag-start-scope],html body :is(#sec-wholeTrip,#sec-flights) [data-action="toggle-collapse"]{display:inline-flex!important;align-items:center!important;justify-content:center!important;height:36px!important;min-height:36px!important;min-width:44px!important}
-html body :is(#sec-wholeTrip,#sec-flights) :has(>[data-action="toggle-extra"]){display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px!important;overflow:visible!important}
-html body :is(#sec-wholeTrip,#sec-flights) :has(>[data-action="toggle-extra"])>*{width:100%!important;min-width:0!important;margin:0!important;height:40px!important;min-height:40px!important;padding:0!important;justify-content:center}
-html body #sec-flights button[data-action="add-flight"]{width:100%!important;max-width:none!important;flex:1 1 100%!important;justify-content:center!important}
+html body #root section[id^="sec-"] :has(>[data-action="toggle-extra"]){display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px!important;overflow:visible!important}
+html body #root section[id^="sec-"] :has(>[data-action="toggle-extra"])>*{width:100%!important;min-width:0!important;margin:0!important;height:40px!important;min-height:40px!important;padding:0!important;justify-content:center}
+/* redo49: 單獨時整列寬；有「取消編輯」時兩鍵平分 */
+html body #sec-flights button[data-action="add-flight"],html body #sec-flights button[data-action="add-flight"]~button{flex:1 1 0px!important;width:auto!important;min-width:0!important;max-width:none!important;margin:0!important;padding:0 8px!important;box-sizing:border-box!important;justify-content:center!important}
+/* redo50: 三鍵一列，行事曆選單在下方整列兩鍵 */
+html body #trip-hero-card .hero-actions{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+html body #trip-hero-card .hero-actions>.cal-menu{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+html body #trip-hero-card .cal-menu>button{width:100%!important;min-width:0!important;height:40px!important;min-height:40px!important;padding:0!important;font-size:clamp(11px,3.2vw,13px)!important}
+/* redo51: 外框統一、字級 20/16/16/14、航班排版 */
+html body #root section[id^="sec-"]{border:1px solid var(--n31-line)!important;border-radius:24px!important;padding:16px!important;box-sizing:border-box}
+html body #root main{font-size:16px}
+html body #root main :is(.text-xs,[class*="text-[9"],[class*="text-[10"],[class*="text-[11"],small,label){font-size:14px!important}
+html body #root main .text-sm{font-size:16px!important}
+html body #root main :is(input,select,textarea,[contenteditable="true"]){font-size:16px!important}
+html body #root main :is(button,summary){font-size:clamp(13px,4vw,16px)!important}
+html body #root main :is(h2,h3),html body #root main :is(h2,h3)[class]{font-size:20px!important;overflow-wrap:anywhere}
+html body #root main h3>button{font-size:clamp(13px,4vw,16px)!important}
+html body #root main input[data-bind="tripName"]{font-size:20px!important}
+html body #root main .r1-event :not(button){white-space:normal!important;overflow-wrap:anywhere;text-overflow:clip!important}
+html body #trip-hero-card .grid-cols-3 [class*="text-[11"]{font-size:clamp(11px,3.3vw,14px)!important;white-space:nowrap}
+html body #sec-flights :is(input,select,button[data-action^="pick-flight"]){height:44px!important;min-height:44px!important;box-sizing:border-box}
+html body #sec-flights .fl-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+html body #sec-flights .fl-pill{white-space:nowrap;padding:4px 12px;border-radius:999px;font-size:14px!important}
+html body #sec-flights .fl-head>.fl-pill:first-child{background:var(--n31-line)}
+html body #sec-flights .fl-no{min-width:0;overflow-wrap:anywhere;font-size:16px!important}
+html body #sec-flights .fl-acts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+html body #sec-flights .fl-acts>button{width:100%!important;height:40px!important;min-height:40px!important;margin:0!important}
+html body #root main h3>button{white-space:normal!important;height:auto!important;text-align:left;max-width:100%}
+html body #root main section :is([data-action="add-sheet-row"]){max-width:100%!important;white-space:normal!important;height:auto!important;min-height:40px}
+@media (max-width:359px){html body #trip-hero-card .grid-cols-3 [class*="text-[11"]{white-space:normal}}
+html body #root#root section[id^="sec-"] :has(>[data-action="toggle-extra"])>*{width:100%!important;min-width:0!important;max-width:100%!important;flex:1 1 0!important}
+html body #root#root [data-action="switch-sheet"]{flex:0 0 auto!important;width:auto!important;max-width:none!important}
+html body #root#root #sec-sheets .n30-control-row{flex-wrap:wrap!important;overflow:visible!important}
+html body #root#root #sec-sheets .n30-control-row>button{flex:1 1 auto!important;width:auto!important;max-width:100%!important;min-width:0!important;height:auto!important;min-height:40px!important;white-space:normal!important}
+html body #root#root main h3.n31-section-title[class]{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;min-width:0}
+html body #root#root [data-action="add-pack"]{padding-left:2px!important;padding-right:2px!important;white-space:normal!important;height:auto!important;min-height:40px!important;overflow-wrap:anywhere}
 html body aside .toc-opts>button{min-width:0;width:100%;padding:0!important;font-size:clamp(10px,3.2vw,13px)!important}
 html body aside .toc-pages{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 html body aside .toc-pages>*{margin:0!important}
