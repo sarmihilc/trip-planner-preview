@@ -7086,13 +7086,13 @@ ${
                 <aside data-stop-prop="1" class="w-80 max-w-[88vw] h-full overflow-y-auto p-4 space-y-4 shadow-2xl text-xs"
                   style="background:${tokens.cardBg};color:${tokens.ink}">
                   <div class="flex items-center justify-between">
-                    <span class="font-extrabold text-base">🧭 目錄與尋找</span>
+                    <span class="font-extrabold text-base toc-title">🧭 目錄與尋找</span>
                     <button type="button" data-action="close-drawer" class="px-2 py-1 rounded-lg border" style="border-color:${tokens.line}">✕</button>
                   </div>
 
                   <div class="toc-find p-3 rounded-2xl border space-y-2.5" style="background:${tokens.softBg};border-color:${tokens.line}">
                     <div class="flex items-center justify-between gap-1">
-                      <span class="font-extrabold">📄 在行程中尋找</span>
+                      <span class="font-extrabold toc-title">📄 在行程中尋找</span>
                       <span id="find-drawer-count" class="px-2 py-0.5 rounded-full font-mono text-[10px] font-extrabold text-white"
                         style="background:${tokens.primary};display:${findState.query.trim() ? "inline-block" : "none"}">
                         ${findState.query.trim() ? `共 ${findHits.length} 處` : ""}
@@ -7170,7 +7170,7 @@ ${
                   </div>
 
                   <div class="toc-pages space-y-1">
-                    <div class="text-[11px] font-bold opacity-60 px-1">功能頁面</div>
+                    <div class="text-[11px] font-bold opacity-60 px-1 toc-title">功能頁面</div>
                     ${NAV_PAGES.map(
                       (pg) => `
                       <button type="button" data-action="go-page" data-page="${pg.key}"
@@ -7184,7 +7184,7 @@ ${
                   </div>
 
                   <div class="space-y-1 pt-2 border-t" style="border-color:${tokens.line}">
-                    <div class="text-[11px] font-bold opacity-60 px-1">區塊顯示與排序</div><div class="flex gap-2"><button type="button" data-action="n26-sections-all" data-collapsed="false">全顯示</button><button type="button" data-action="n26-sections-all" data-collapsed="true">全隱藏</button></div>
+                    <div class="text-[11px] font-bold opacity-60 px-1 toc-title">區塊顯示與排序</div><div class="flex gap-2"><button type="button" data-action="n26-sections-all" data-collapsed="false">全顯示</button><button type="button" data-action="n26-sections-all" data-collapsed="true">全隱藏</button></div>
                     ${orderedSections
                       .map((sk, idx) => {
                         const m = SECTION_META[sk];
@@ -8139,7 +8139,7 @@ ${syncPanelHtml(tokens)}
           const base = trip.startDate ? trip.startDate.replace(/-/g, "") : toDateStr(new Date()).replace(/-/g, "");
           const endBase = trip.startDate
             ? addDaysToStr(trip.startDate, trip.daysCount).replace(/-/g, "")
-            : base;
+            : addDaysToStr(toDateStr(new Date()), 1).replace(/-/g, "");
           const url = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(trip.name || "旅遊行程")}&dates=${base}/${endBase}&location=${encodeURIComponent(trip.destination || "")}`;
           window.open(url, "_blank", "noopener,noreferrer");
           break;
@@ -9502,8 +9502,8 @@ ${syncPanelHtml(tokens)}
     });
 
 
-    // F9 · trip-planner-v32-redo51. In-memory undo only; no persisted tombstones.
-    const F9_VERSION = "trip-planner-v32-redo51";
+    // F9 · trip-planner-v32-redo54. In-memory undo only; no persisted tombstones.
+    const F9_VERSION = "trip-planner-v32-redo54";
     let f9Undo = null, f9UndoTimer = null, f9Deleting = false, f9Restoring = false;
     let f9Origin = null, f9Errors = [], f9DialogOpen = false;
     const f9Clone = value => structuredClone(value);
@@ -9627,7 +9627,8 @@ ${syncPanelHtml(tokens)}
          anchor.closest('header').insertAdjacentElement('afterend', p);
          p.style.cssText += ';position:fixed;left:0;right:0;top:' + anchor.closest('header').offsetHeight + 'px;z-index:45;margin:0;padding:8px 12px;background:#fff1f0;color:#b91c1c;border-bottom:1px solid #f1b4ae;cursor:pointer';
          p.append('（點一下隱藏）'); p.onclick = () => { p.style.display = 'none'; };
-        } else if (anchor?.closest('.hub-actions,.hero-actions')) anchor.closest('.hub-actions,.hero-actions').insertAdjacentElement('afterend', p);
+        } else if (anchor?.dataset.action === 'add-flight') anchor.parentElement.insertAdjacentElement('afterend', p);
+        else if (anchor?.closest('.hub-actions,.hero-actions')) anchor.closest('.hub-actions,.hero-actions').insertAdjacentElement('afterend', p);
         else if (anchor?.parentElement?.querySelector(':scope>[data-action="toggle-extra"]')) anchor.parentElement.insertAdjacentElement('afterend', p);
         else if (anchor) anchor.insertAdjacentElement('beforebegin', p);
         else (document.getElementById('app') || document.body).prepend(p);
@@ -9819,7 +9820,7 @@ ${syncPanelHtml(tokens)}
 
 
     /* N3 — local-file candidate; export/import preview, stable record metadata. */
-    const N3_VERSION = 'trip-planner-v32-redo51'; // confirmed cache/version label
+    const N3_VERSION = 'trip-planner-v32-redo54'; // confirmed cache/version label
     const N3_UNKNOWN = '1970-01-01T00:00:00.000Z';
     const n3Tech = new Set(['id','modifiedAt','exportMeta','n3Migration','sourceIds']);
     const n3View = new Set(['collapsedSections','activeTripId','compareTripId','activeSheetId','theme','bottomTabs','n3Settings','layout']);
@@ -10272,7 +10273,7 @@ new MutationObserver(()=>{n31Rows();n31WheelPaint();n31Skin();n31Contrast();n28F
 
 
 /* redo1: only original-source projections, optional endpoints, neutral overlap. */
-const R1='trip-planner-v32-redo51',r1esc=x=>escapeHtml(String(x??''));
+const R1='trip-planner-v32-redo54',r1esc=x=>escapeHtml(String(x??''));
 function r1At(d,t){if(!/^\d{4}-\d{2}-\d{2}$/.test(d||'')||!/^\d{2}:\d{2}$/.test(t||''))return null;const v=Date.parse(d+'T'+t+':00Z');return Number.isFinite(v)?v/60000:null}
 function r1Source(tr){const rows=[];for(const [kind,items,sd,st,ed,et,cat]of [['flights',tr.flights,'depDate','depTime','arrDate','arrTime','flight'],['transport',tr.transport,'startDate','depTime','r1EndDate','r1EndTime','transit'],['hotels',tr.hotels,'checkIn','checkInTime','checkOut','checkOutTime','hotel'],['bookings',tr.bookings,'startDate','timeSlot','r1EndDate','r1EndTime','sight']])for(const x of items||[]){const r17day=kind==='transport'&&x.r17&&!x[st]&&x[ed],a=r1At(x[sd],r17day?'00:00':x[st]),b=r1At(x[ed],x[et]);rows.push({kind,id:x.id,cat:kind==='bookings'?({票券:'ticket',餐廳:'restaurant',體驗:'experience',其他:'other'}[x.bookingType||'票券']||'ticket'):cat,title:x.flightNo?[x.flightNo,x.depAirport?'('+x.depAirport+'→'+(x.arrAirport||'')+')':''].filter(Boolean).join(' '):x.passName||x.name||x.item||'未命名',date:x[sd]||'',time:x[st]||'',endDate:x[ed]||'',endTime:x[et]||'',r17day:!!r17day,r17n:kind==='transport'&&x.r17?.type==='natural'&&!x.r17.override&&x[sd]?+x.r17.count:0,a,b:a!==null&&b!==null&&b>a?b:null})}return rows.sort((x,y)=>(x.a??Infinity)-(y.a??Infinity))}
 function r1On(x,date){const a=r1At(date,'00:00');return a!==null&&(x.a===null?x.date===date:x.b!==null?x.a<a+1440&&x.b>a:x.date===date)}
@@ -10507,21 +10508,21 @@ html body #trip-hero-card .hero-actions>.cal-menu{grid-column:1/-1;display:grid;
 html body #trip-hero-card .cal-menu>button{width:100%!important;min-width:0!important;height:40px!important;min-height:40px!important;padding:0!important;font-size:clamp(11px,3.2vw,13px)!important}
 /* redo51: 外框統一、字級 20/16/16/14、航班排版 */
 html body #root section[id^="sec-"]{border:1px solid var(--n31-line)!important;border-radius:24px!important;padding:16px!important;box-sizing:border-box}
-html body #root main{font-size:16px}
-html body #root main :is(.text-xs,[class*="text-[9"],[class*="text-[10"],[class*="text-[11"],small,label){font-size:14px!important}
-html body #root main .text-sm{font-size:16px!important}
+html body #root main{font-size:13px}
+html body #root main :is(.text-xs,[class*="text-[9"],[class*="text-[10"],[class*="text-[11"],small,label):not(button,summary,input,select,textarea){font-size:12px!important}
+html body #root main .text-sm:not(button,summary,input,select,textarea){font-size:13px!important}
 html body #root main :is(input,select,textarea,[contenteditable="true"]){font-size:16px!important}
-html body #root main :is(button,summary){font-size:clamp(13px,4vw,16px)!important}
-html body #root main :is(h2,h3),html body #root main :is(h2,h3)[class]{font-size:20px!important;overflow-wrap:anywhere}
-html body #root main h3>button{font-size:clamp(13px,4vw,16px)!important}
-html body #root main input[data-bind="tripName"]{font-size:20px!important}
+html body #root main :is(button,summary){font-size:13px!important}
+html body #root main :is(h2,h3),html body #root main :is(h2,h3)[class]{font-size:16px!important;overflow-wrap:anywhere}
+html body #root main h3>button{font-size:13px!important}
+html body #root main input[data-bind="tripName"]{font-size:16px!important}
 html body #root main .r1-event :not(button){white-space:normal!important;overflow-wrap:anywhere;text-overflow:clip!important}
-html body #trip-hero-card .grid-cols-3 [class*="text-[11"]{font-size:clamp(11px,3.3vw,14px)!important;white-space:nowrap}
+html body #trip-hero-card .grid-cols-3 [class*="text-[11"]{font-size:clamp(11px,3vw,12px)!important;white-space:nowrap}
 html body #sec-flights :is(input,select,button[data-action^="pick-flight"]){height:44px!important;min-height:44px!important;box-sizing:border-box}
 html body #sec-flights .fl-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-html body #sec-flights .fl-pill{white-space:nowrap;padding:4px 12px;border-radius:999px;font-size:14px!important}
+html body #sec-flights .fl-pill{white-space:nowrap;padding:4px 12px;border-radius:999px;font-size:12px!important}
 html body #sec-flights .fl-head>.fl-pill:first-child{background:var(--n31-line)}
-html body #sec-flights .fl-no{min-width:0;overflow-wrap:anywhere;font-size:16px!important}
+html body #sec-flights .fl-no{min-width:0;overflow-wrap:anywhere;font-size:13px!important}
 html body #sec-flights .fl-acts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 html body #sec-flights .fl-acts>button{width:100%!important;height:40px!important;min-height:40px!important;margin:0!important}
 html body #root main h3>button{white-space:normal!important;height:auto!important;text-align:left;max-width:100%}
@@ -10533,7 +10534,7 @@ html body #root#root #sec-sheets .n30-control-row{flex-wrap:wrap!important;overf
 html body #root#root #sec-sheets .n30-control-row>button{flex:1 1 auto!important;width:auto!important;max-width:100%!important;min-width:0!important;height:auto!important;min-height:40px!important;white-space:normal!important}
 html body #root#root main h3.n31-section-title[class]{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;min-width:0}
 html body #root#root [data-action="add-pack"]{padding-left:2px!important;padding-right:2px!important;white-space:normal!important;height:auto!important;min-height:40px!important;overflow-wrap:anywhere}
-html body aside .toc-opts>button{min-width:0;width:100%;padding:0!important;font-size:clamp(10px,3.2vw,13px)!important}
+html body aside .toc-opts>button{min-width:0;width:100%;padding:0!important;font-size:13px!important}
 html body aside .toc-pages{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 html body aside .toc-pages>*{margin:0!important}
 html body aside .toc-pages>div{grid-column:1/-1}
@@ -10543,6 +10544,30 @@ html body aside [data-action="set-find-scope"],html body aside [data-action="cle
 html body aside .toc-grip{flex:0 0 36px!important;width:36px;height:36px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;touch-action:none}
 html body aside .toc-row>button{flex:1;min-width:0;min-height:36px!important;height:auto!important}
 html body aside .toc-name{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere;line-height:1.4}
+/* redo52: 字級 標題18/按鍵15/內文15/小字13/輸入16（頁首、底部導覽、目錄） */
+html body #root#root :is(header,nav,aside) :is(button,summary){font-size:13px!important}
+html body #root#root :is(header,aside) :is(input,select){font-size:16px!important}
+html body #root#root header :is(div,span,small):not(button *){font-size:12px}
+html body #root#root nav button *{font-size:inherit!important}
+html body #root#root aside{font-size:13px}
+html body #root#root aside :is(.text-xs,[class*="text-[9"],[class*="text-[10"],[class*="text-[11"],small):not(button,summary,input,select,.toc-title){font-size:12px!important}
+html body #root#root aside :is(button,summary) *{font-size:inherit!important}
+html body #root#root aside :is(h2,h3,h4,.toc-title),html body #root#root aside :is(h2,h3,h4,.toc-title) *:not(button){font-size:16px!important}
+html body #root#root aside .toc-title.toc-title{font-size:16px!important}
+html body #root#root#root main :is(button,summary):is(button,summary){font-size:13px!important}
+html body #root#root#root nav button:is(button,button){height:auto!important;min-height:52px!important;max-height:none!important;line-height:1.3!important;padding-top:4px!important;padding-bottom:4px!important;overflow:visible!important;white-space:nowrap}
+html body #root#root#root nav button *{line-height:1.3!important;height:auto!important;overflow:visible!important}
+/* redo53: 目錄小標題 12 */
+html body #root#root#root aside div.toc-title.toc-title{font-size:12px!important}
+html body #root#root#root :is(.r1-line,.r1-empty,output):is(div,output){font-size:13px!important}
+html body #root#root#root :is(.r1-overlap,.r2-type-caption,.r2-hotel-notes):is(div){font-size:12px!important}
+html body #root#root#root [data-n2-companions] h3[class]{font-size:16px!important}
+html body #root#root#root [data-n2-companions] h3 button{font-size:13px!important}
+/* redo54: 頁首面板字級（只改字級） */
+html body :is(#z#z#z#z#z, dialog :is(button,summary,label,p)),html body :is(#z#z#z#z#z, dialog summary *),html body :is(#z#z#z#z#z, dialog label *),html body :is(#z#z#z#z#z, dialog button *),html body :is(#z#z#z#z#z, .bk-box :is(button,summary,summary *,.bk-note)),html body :is(#z#z#z#z#z, .print-only-sheet>.no-print button),html body :is(#z#z#z#z#z, dialog div:not(:has(*))){font-size:13px!important}
+html body :is(#z#z#z#z#z, dialog .fh),html body :is(#z#z#z#z#z, .bk-box .hdr-storage),html body :is(#z#z#z#z#z, .print-only-sheet>.no-print span){font-size:12px!important}
+html body :is(#z#z#z#z#z, dialog :is(h1,h2,h3)),html body :is(#z#z#z#z#z, dialog .hd>span),html body :is(#z#z#z#z#z, .bk-box h3),html body :is(#z#z#z#z#z, .print-only-sheet>.no-print .font-extrabold.text-sm){font-size:16px!important}
+html body :is(#z#z#z#z#z, dialog :is(input,select)),html body :is(#z#z#z#z#z, .bk-box :is(input,select)){font-size:16px!important}
 </style>
 <script id="drawer-scroll-keep">(()=>{let top=0,el=null,drag=false;
 const scroller=()=>{const a=document.querySelector('aside');return a&&[a,...a.querySelectorAll('*')].find(e=>e.scrollHeight>e.clientHeight+20&&/auto|scroll/.test(getComputedStyle(e).overflowY))};
