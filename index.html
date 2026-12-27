@@ -3634,9 +3634,9 @@ html body .n31-rich-actions>label{color:#28332f!important;background-color:#dce4
       depAirport: "",
       arrAirport: "",
       depDate: "",
-      depTime: "08:50",
+      depTime: "",
       arrDate: "",
-      arrTime: "12:40",
+      arrTime: "",
       depTerminal: "",
       gate: "",
       arrTerminal: "",
@@ -5743,7 +5743,7 @@ html body .n31-rich-actions>label{color:#28332f!important;background-color:#dce4
                     <button type="button" data-action="pick-flight-dep-time"
                       class="w-full px-1.5 py-1.5 rounded-xl border font-mono font-bold text-[11px] text-center whitespace-nowrap"
                       style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.primary}">
-                      🕒 ${escapeHtml(fmt12(flightDraft.depTime))}
+                      🕒 ${escapeHtml(fmt12(flightDraft.depTime) || "選起飛時間")}
                     </button>
                   </div>
                 </div>
@@ -5758,7 +5758,7 @@ html body .n31-rich-actions>label{color:#28332f!important;background-color:#dce4
                     <button type="button" data-action="pick-flight-arr-time"
                       class="w-full px-1.5 py-1.5 rounded-xl border font-mono font-bold text-[11px] text-center whitespace-nowrap"
                       style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.primary}">
-                      🕒 ${escapeHtml(fmt12(flightDraft.arrTime))}
+                      🕒 ${escapeHtml(fmt12(flightDraft.arrTime) || "選抵達時間")}
                     </button>
                   </div>
                 </div>
@@ -5798,10 +5798,7 @@ html body .n31-rich-actions>label{color:#28332f!important;background-color:#dce4
                     <span class="px-2 py-0.5 rounded-full border text-[11px]">${escapeHtml(fl.status)}</span>
                   </div>
                   <div class="flex items-center gap-1.5">
-                    <button type="button" data-action="sync-flight-timeline" data-flight-id="${escapeHtml(fl.id)}"
-                      class="px-2 py-1 rounded-lg border text-[11px] font-bold" style="border-color:${tokens.primary};color:${tokens.primary}">
-                      ↳ 同步至時間軸
-                    </button>
+                    
                     <button type="button" data-action="f9-edit-flight" data-flight-id="${escapeHtml(fl.id)}">編輯</button><button type="button" data-action="del-flight" data-flight-id="${escapeHtml(fl.id)}"
                       class="text-rose-500 font-bold px-1.5">刪除</button>
                   </div>
@@ -5809,13 +5806,14 @@ html body .n31-rich-actions>label{color:#28332f!important;background-color:#dce4
                 <div class="grid grid-cols-2 gap-2">
                   <div>
                     <div class="text-[11px] opacity-70">起飛 · ${escapeHtml(fl.depDate || "未定日期")}</div>
-                    <div class="font-extrabold text-sm"><span class="font-mono" style="color:${tokens.primary}">${escapeHtml(fmt12(fl.depTime))}</span> ${escapeHtml(fl.depAirport)}</div>
+                    <div class="font-extrabold text-sm"><span class="font-mono">${escapeHtml(fmt12(fl.depTime))}</span> ${escapeHtml(fl.depAirport)}</div>
                   </div>
                   <div>
                     <div class="text-[11px] opacity-70">抵達 · ${escapeHtml(fl.arrDate || "未定日期")}</div>
-                    <div class="font-extrabold text-sm"><span class="font-mono" style="color:${tokens.primary}">${escapeHtml(fmt12(fl.arrTime))}</span> ${escapeHtml(fl.arrAirport)}</div>
+                    <div class="font-extrabold text-sm"><span class="font-mono">${escapeHtml(fmt12(fl.arrTime))}</span> ${escapeHtml(fl.arrAirport)}</div>
                   </div>
                 </div>
+                ${[["出發航廈", fl.depTerminal], ["抵達航廈", fl.arrTerminal], ["登機門", fl.gate], ["座位", fl.seat], ["訂位代號", fl.code]].some(([, v]) => v) ? `<div class="flight-extra text-[11px] font-bold" style="overflow-wrap:anywhere">${[["出發航廈", fl.depTerminal], ["抵達航廈", fl.arrTerminal], ["登機門", fl.gate], ["座位", fl.seat], ["訂位代號", fl.code]].filter(([, v]) => v).map(([k, v]) => k + " " + escapeHtml(v)).join(" · ")}</div>` : ""}
                 ${fl.eticketFile?.name ? flightTicketHtml(fl, tokens) : ""}
               </div>
             `
@@ -8179,14 +8177,14 @@ ${syncPanelHtml(tokens)}
           });
           break;
         case "pick-flight-dep-time":
-          openTimePicker("起飛時間", flightDraft.depTime, (val) => {
+          openTimePicker("起飛時間", flightDraft.depTime || "08:50", (val) => {
             flightDraft.depTime = val;
             const warning = flightOrderWarning(flightDraft);
             renderApp();
           });
           break;
         case "pick-flight-arr-time":
-          openTimePicker("抵達時間", flightDraft.arrTime, (val) => {
+          openTimePicker("抵達時間", flightDraft.arrTime || "12:40", (val) => {
             flightDraft.arrTime = val;
             const warning = flightOrderWarning(flightDraft);
             renderApp();
@@ -8215,6 +8213,8 @@ ${syncPanelHtml(tokens)}
             gate: "",
             seat: "",
             code: "",
+            depTime: "",
+            arrTime: "",
             eticketFile: null
           };
           notify("已儲存航班資訊");
@@ -9509,8 +9509,8 @@ ${syncPanelHtml(tokens)}
     });
 
 
-    // F9 · trip-planner-v32-redo47. In-memory undo only; no persisted tombstones.
-    const F9_VERSION = "trip-planner-v32-redo47";
+    // F9 · trip-planner-v32-redo48. In-memory undo only; no persisted tombstones.
+    const F9_VERSION = "trip-planner-v32-redo48";
     let f9Undo = null, f9UndoTimer = null, f9Deleting = false, f9Restoring = false;
     let f9Origin = null, f9Errors = [], f9DialogOpen = false;
     const f9Clone = value => structuredClone(value);
@@ -9825,7 +9825,7 @@ ${syncPanelHtml(tokens)}
 
 
     /* N3 — local-file candidate; export/import preview, stable record metadata. */
-    const N3_VERSION = 'trip-planner-v32-redo47'; // confirmed cache/version label
+    const N3_VERSION = 'trip-planner-v32-redo48'; // confirmed cache/version label
     const N3_UNKNOWN = '1970-01-01T00:00:00.000Z';
     const n3Tech = new Set(['id','modifiedAt','exportMeta','n3Migration','sourceIds']);
     const n3View = new Set(['collapsedSections','activeTripId','compareTripId','activeSheetId','theme','bottomTabs','n3Settings','layout']);
@@ -10278,7 +10278,7 @@ new MutationObserver(()=>{n31Rows();n31WheelPaint();n31Skin();n31Contrast();n28F
 
 
 /* redo1: only original-source projections, optional endpoints, neutral overlap. */
-const R1='trip-planner-v32-redo47',r1esc=x=>escapeHtml(String(x??''));
+const R1='trip-planner-v32-redo48',r1esc=x=>escapeHtml(String(x??''));
 function r1At(d,t){if(!/^\d{4}-\d{2}-\d{2}$/.test(d||'')||!/^\d{2}:\d{2}$/.test(t||''))return null;const v=Date.parse(d+'T'+t+':00Z');return Number.isFinite(v)?v/60000:null}
 function r1Source(tr){const rows=[];for(const [kind,items,sd,st,ed,et,cat]of [['flights',tr.flights,'depDate','depTime','arrDate','arrTime','flight'],['transport',tr.transport,'startDate','depTime','r1EndDate','r1EndTime','transit'],['hotels',tr.hotels,'checkIn','checkInTime','checkOut','checkOutTime','hotel'],['bookings',tr.bookings,'startDate','timeSlot','r1EndDate','r1EndTime','sight']])for(const x of items||[]){const r17day=kind==='transport'&&x.r17&&!x[st]&&x[ed],a=r1At(x[sd],r17day?'00:00':x[st]),b=r1At(x[ed],x[et]);rows.push({kind,id:x.id,cat:kind==='bookings'?({票券:'ticket',餐廳:'restaurant',體驗:'experience',其他:'other'}[x.bookingType||'票券']||'ticket'):cat,title:x.flightNo?[x.flightNo,x.depAirport?'('+x.depAirport+'→'+(x.arrAirport||'')+')':''].filter(Boolean).join(' '):x.passName||x.name||x.item||'未命名',date:x[sd]||'',time:x[st]||'',endDate:x[ed]||'',endTime:x[et]||'',r17day:!!r17day,r17n:kind==='transport'&&x.r17?.type==='natural'&&!x.r17.override&&x[sd]?+x.r17.count:0,a,b:a!==null&&b!==null&&b>a?b:null})}return rows.sort((x,y)=>(x.a??Infinity)-(y.a??Infinity))}
 function r1On(x,date){const a=r1At(date,'00:00');return a!==null&&(x.a===null?x.date===date:x.b!==null?x.a<a+1440&&x.b>a:x.date===date)}
@@ -10502,9 +10502,10 @@ html body #trip-hero-card .hero-actions{display:grid!important;grid-template-col
 html body #trip-hero-card .hero-actions>button{width:100%;min-width:0;height:40px!important;min-height:40px!important;padding:0!important;font-size:clamp(11px,3.2vw,13px)!important;white-space:nowrap}
 html body #trip-hero-card [data-action="pick-trip-dates"]{padding:0 10px!important}
 /* redo47: 整趟旅程一覽 按鍵尺寸 */
-html body #sec-wholeTrip [data-drag-start-scope],html body #sec-wholeTrip [data-action="toggle-collapse"]{display:inline-flex!important;align-items:center!important;justify-content:center!important;height:36px!important;min-height:36px!important;min-width:44px!important}
-html body #sec-wholeTrip :has(>[data-action="toggle-extra"]){display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px!important;overflow:visible!important}
-html body #sec-wholeTrip :has(>[data-action="toggle-extra"])>*{width:100%!important;min-width:0!important;margin:0!important;height:40px!important;min-height:40px!important;padding:0!important;justify-content:center}
+html body :is(#sec-wholeTrip,#sec-flights) [data-drag-start-scope],html body :is(#sec-wholeTrip,#sec-flights) [data-action="toggle-collapse"]{display:inline-flex!important;align-items:center!important;justify-content:center!important;height:36px!important;min-height:36px!important;min-width:44px!important}
+html body :is(#sec-wholeTrip,#sec-flights) :has(>[data-action="toggle-extra"]){display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px!important;overflow:visible!important}
+html body :is(#sec-wholeTrip,#sec-flights) :has(>[data-action="toggle-extra"])>*{width:100%!important;min-width:0!important;margin:0!important;height:40px!important;min-height:40px!important;padding:0!important;justify-content:center}
+html body #sec-flights button[data-action="add-flight"]{width:100%!important;max-width:none!important;flex:1 1 100%!important;justify-content:center!important}
 html body aside .toc-opts>button{min-width:0;width:100%;padding:0!important;font-size:clamp(10px,3.2vw,13px)!important}
 html body aside .toc-pages{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 html body aside .toc-pages>*{margin:0!important}
