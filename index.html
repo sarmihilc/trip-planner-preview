@@ -7588,7 +7588,13 @@ ${syncPanelHtml(tokens)}
       switch (action) {
         case "f9-cancel-flight": delete flightDraft.id; flightDraft = { ...flightDraft, leg: "去程", flightNo: "", airline: "", depAirport: "", arrAirport: "", depDate: "", depTime: "", arrDate: "", arrTime: "", depTerminal: "", gate: "", arrTerminal: "", status: "準時", seat: "", code: "", eticketFile: null }; renderApp(); break;
         case "f9-cancel-hotel": delete hotelDraft.id; renderApp(); break;
-        case "f9-edit-flight": flightDraft = structuredClone(trip.flights.find(f => f.id === actionEl.dataset.flightId)); f9Invalidate(); renderApp(); break;
+        case "f9-edit-flight": flightDraft = structuredClone(trip.flights.find(f => f.id === actionEl.dataset.flightId)); f9Invalidate(); renderApp();
+          setTimeout(() => {
+            const leg = document.querySelector('#sec-flights [data-bind="flightLeg"]'); if (!leg) return;
+            const head = document.querySelector("header")?.getBoundingClientRect().bottom || 0;
+            window.scrollTo({ top: window.scrollY + leg.getBoundingClientRect().top - head - 40, behavior: "smooth" });
+          }, 60);
+          break;
         case "f9-edit-hotel": hotelDraft = structuredClone(trip.hotels.find(h => h.id === actionEl.dataset.hotelId)); f9Invalidate(); renderApp(); break;
         case "open-drawer":
           flushActiveRichEditors();
@@ -9502,8 +9508,8 @@ ${syncPanelHtml(tokens)}
     });
 
 
-    // F9 · trip-planner-v32-redo54. In-memory undo only; no persisted tombstones.
-    const F9_VERSION = "trip-planner-v32-redo54";
+    // F9 · trip-planner-v32-redo55. In-memory undo only; no persisted tombstones.
+    const F9_VERSION = "trip-planner-v32-redo55";
     let f9Undo = null, f9UndoTimer = null, f9Deleting = false, f9Restoring = false;
     let f9Origin = null, f9Errors = [], f9DialogOpen = false;
     const f9Clone = value => structuredClone(value);
@@ -9820,7 +9826,7 @@ ${syncPanelHtml(tokens)}
 
 
     /* N3 — local-file candidate; export/import preview, stable record metadata. */
-    const N3_VERSION = 'trip-planner-v32-redo54'; // confirmed cache/version label
+    const N3_VERSION = 'trip-planner-v32-redo55'; // confirmed cache/version label
     const N3_UNKNOWN = '1970-01-01T00:00:00.000Z';
     const n3Tech = new Set(['id','modifiedAt','exportMeta','n3Migration','sourceIds']);
     const n3View = new Set(['collapsedSections','activeTripId','compareTripId','activeSheetId','theme','bottomTabs','n3Settings','layout']);
@@ -10273,7 +10279,7 @@ new MutationObserver(()=>{n31Rows();n31WheelPaint();n31Skin();n31Contrast();n28F
 
 
 /* redo1: only original-source projections, optional endpoints, neutral overlap. */
-const R1='trip-planner-v32-redo54',r1esc=x=>escapeHtml(String(x??''));
+const R1='trip-planner-v32-redo55',r1esc=x=>escapeHtml(String(x??''));
 function r1At(d,t){if(!/^\d{4}-\d{2}-\d{2}$/.test(d||'')||!/^\d{2}:\d{2}$/.test(t||''))return null;const v=Date.parse(d+'T'+t+':00Z');return Number.isFinite(v)?v/60000:null}
 function r1Source(tr){const rows=[];for(const [kind,items,sd,st,ed,et,cat]of [['flights',tr.flights,'depDate','depTime','arrDate','arrTime','flight'],['transport',tr.transport,'startDate','depTime','r1EndDate','r1EndTime','transit'],['hotels',tr.hotels,'checkIn','checkInTime','checkOut','checkOutTime','hotel'],['bookings',tr.bookings,'startDate','timeSlot','r1EndDate','r1EndTime','sight']])for(const x of items||[]){const r17day=kind==='transport'&&x.r17&&!x[st]&&x[ed],a=r1At(x[sd],r17day?'00:00':x[st]),b=r1At(x[ed],x[et]);rows.push({kind,id:x.id,cat:kind==='bookings'?({票券:'ticket',餐廳:'restaurant',體驗:'experience',其他:'other'}[x.bookingType||'票券']||'ticket'):cat,title:x.flightNo?[x.flightNo,x.depAirport?'('+x.depAirport+'→'+(x.arrAirport||'')+')':''].filter(Boolean).join(' '):x.passName||x.name||x.item||'未命名',date:x[sd]||'',time:x[st]||'',endDate:x[ed]||'',endTime:x[et]||'',r17day:!!r17day,r17n:kind==='transport'&&x.r17?.type==='natural'&&!x.r17.override&&x[sd]?+x.r17.count:0,a,b:a!==null&&b!==null&&b>a?b:null})}return rows.sort((x,y)=>(x.a??Infinity)-(y.a??Infinity))}
 function r1On(x,date){const a=r1At(date,'00:00');return a!==null&&(x.a===null?x.date===date:x.b!==null?x.a<a+1440&&x.b>a:x.date===date)}
