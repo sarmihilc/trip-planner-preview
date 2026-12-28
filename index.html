@@ -3214,7 +3214,7 @@ html body .n31-rich-actions>label{color:#28332f!important;background-color:#dce4
         budgetTotal: 0,
         companions: ["我", "同行者 A", "同行者 B"],
         flights: [],
-        visa: { status: "免簽證", validUntil: "", docNo: "" },
+        visa: { status: "", validUntil: "", docNo: "" },
         esim: { provider: "", startDate: "", endDate: "", activationCode: "" },
         hotels: [],
         transport: [],
@@ -5818,17 +5818,20 @@ html body .n31-rich-actions>label{color:#28332f!important;background-color:#dce4
       if (secKey === "visa") {
         return `
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
-            <select data-bind="visaStatus" class="px-2.5 py-1.5 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}">
+            <div class="sec-field"><span class="sec-lab">簽證類型</span><select data-bind="visaStatus" class="px-2.5 py-1.5 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}">
+              <option value="" ${trip.visa?.status ? "" : "selected"}>請選擇</option>
               ${["免簽證", "電子簽證已核准", "Visit Japan / 入境卡已填", "待申辦"]
                 .map((st) => `<option value="${st}" ${trip.visa?.status === st ? "selected" : ""}>${st}</option>`)
                 .join("")}
-            </select>
+            </select></div>
+            <div class="sec-field"><span class="sec-lab">簽證效期</span><div class="sec-date">
             <button type="button" data-action="pick-visa-date" class="px-2.5 py-1.5 rounded-xl border text-left font-mono"
               style="background:${tokens.inputBg};border-color:${tokens.line}">
-              📅 效期：${escapeHtml(trip.visa?.validUntil || "點選日曆日期")}
-            </button>
+              📅 ${escapeHtml(trip.visa?.validUntil || "點選日曆日期")}
+            </button>${trip.visa?.validUntil ? `<button type="button" data-action="clear-visa-date">清除日期</button>` : ""}</div></div>
+            <div class="sec-field"><span class="sec-lab">號碼／備註</span>
             <input type="text" value="${escapeHtml(trip.visa?.docNo || "")}" data-bind="visaDocNo" placeholder="簽證號碼 / 入境登錄備註"
-              class="px-2.5 py-1.5 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
+              class="px-2.5 py-1.5 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" /></div>
           </div>
         `;
       }
@@ -5836,14 +5839,15 @@ html body .n31-rich-actions>label{color:#28332f!important;background-color:#dce4
       if (secKey === "esim") {
         return `
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
-            <input type="text" value="${escapeHtml(trip.esim?.provider || "")}" data-bind="esimProvider" placeholder="電信商 / 方案"
-              class="px-2.5 py-1.5 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
+            <div class="sec-field"><span class="sec-lab">電信商／方案</span><input type="text" value="${escapeHtml(trip.esim?.provider || "")}" data-bind="esimProvider" placeholder="電信商 / 方案"
+              class="px-2.5 py-1.5 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" /></div>
+            <div class="sec-field"><span class="sec-lab">使用期間</span><div class="sec-date">
             <button type="button" data-action="pick-esim-range" class="px-2.5 py-1.5 rounded-xl border text-left font-mono"
               style="background:${tokens.inputBg};border-color:${tokens.line}">
               📅 ${trip.esim?.startDate ? `${escapeHtml(trip.esim.startDate)} ~ ${escapeHtml(trip.esim.endDate)}` : "點選開通日期區間"}
-            </button>
-            <input type="text" value="${escapeHtml(trip.esim?.activationCode || "")}" data-bind="esimCode" placeholder="啟用碼 / SM-DP+ 備註"
-              class="px-2.5 py-1.5 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
+            </button>${trip.esim?.startDate ? `<button type="button" data-action="clear-esim-range">清除日期</button>` : ""}</div></div>
+            <div class="sec-field"><span class="sec-lab">啟用碼</span><input type="text" value="${escapeHtml(trip.esim?.activationCode || "")}" data-bind="esimCode" placeholder="啟用碼 / SM-DP+ 備註"
+              class="px-2.5 py-1.5 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" /></div>
           </div>
         `;
       }
@@ -5872,8 +5876,8 @@ html body .n31-rich-actions>label{color:#28332f!important;background-color:#dce4
                   退房 ${escapeHtml(fmt12(hotelDraft.checkOutTime))}
                 </button>
                 <button type="button" data-action="add-hotel"
-                  class="col-span-2 w-full px-3.5 py-2 rounded-xl font-extrabold text-white text-center" style="background:${tokens.primary}">
-                  ${hotelDraft.id ? "儲存編輯" : "＋ 加入"}
+                  class="${hotelDraft.id ? "" : "col-span-2 "}w-full px-3.5 py-2 rounded-xl font-extrabold text-white text-center" style="background:${tokens.primary}">
+                  ${hotelDraft.id ? "儲存編輯" : "＋ 儲存住宿"}
                 </button>${hotelDraft.id ? `<button type="button" data-action="f9-cancel-hotel">取消編輯</button>` : ""}
               </div>
             </div>
@@ -5888,11 +5892,11 @@ html body .n31-rich-actions>label{color:#28332f!important;background-color:#dce4
                     <strong style="color:${tokens.primary}">共 ${hotelNightsLabel(h.checkIn, h.checkOut)}</strong>
                   </div>
                 </div>
-                <div class="flex items-center gap-1.5">
+                <div class="hotel-acts">
                   <button type="button" data-action="open-map" data-query="${escapeHtml(h.name)}"
                     class="px-2 py-1 rounded-lg border text-[11px]" style="border-color:${tokens.line}">📍 地圖</button>
                   <button type="button" data-action="f9-edit-hotel" data-hotel-id="${escapeHtml(h.id)}">編輯</button><button type="button" data-action="del-hotel" data-hotel-id="${escapeHtml(h.id)}"
-                    class="text-rose-500 font-bold px-1.5">✕</button>
+                    class="text-rose-500 font-bold px-1.5">刪除</button>
                 </div>
               </div>
             `
@@ -7587,7 +7591,7 @@ ${syncPanelHtml(tokens)}
 
       switch (action) {
         case "f9-cancel-flight": delete flightDraft.id; flightDraft = { ...flightDraft, leg: "去程", flightNo: "", airline: "", depAirport: "", arrAirport: "", depDate: "", depTime: "", arrDate: "", arrTime: "", depTerminal: "", gate: "", arrTerminal: "", status: "準時", seat: "", code: "", eticketFile: null }; renderApp(); break;
-        case "f9-cancel-hotel": delete hotelDraft.id; renderApp(); break;
+        case "f9-cancel-hotel": hotelDraft = { name: "", checkIn: "", checkOut: "", checkInTime: "15:00", checkOutTime: "11:00" }; renderApp(); break;
         case "f9-edit-flight": flightDraft = structuredClone(trip.flights.find(f => f.id === actionEl.dataset.flightId)); f9Invalidate(); renderApp();
           setTimeout(() => {
             const leg = document.querySelector('#sec-flights [data-bind="flightLeg"]'); if (!leg) return;
@@ -7595,7 +7599,13 @@ ${syncPanelHtml(tokens)}
             window.scrollTo({ top: window.scrollY + leg.getBoundingClientRect().top - head - 40, behavior: "smooth" });
           }, 60);
           break;
-        case "f9-edit-hotel": hotelDraft = structuredClone(trip.hotels.find(h => h.id === actionEl.dataset.hotelId)); f9Invalidate(); renderApp(); break;
+        case "f9-edit-hotel": hotelDraft = structuredClone(trip.hotels.find(h => h.id === actionEl.dataset.hotelId)); f9Invalidate(); renderApp();
+          setTimeout(() => {
+            const el = document.querySelector('#sec-hotels [data-bind="hotelName"]'); if (!el) return;
+            const head = document.querySelector("header")?.getBoundingClientRect().bottom || 0;
+            window.scrollTo({ top: window.scrollY + el.getBoundingClientRect().top - head - 40, behavior: "smooth" });
+          }, 60);
+          break;
         case "open-drawer":
           flushActiveRichEditors();
           drawerOpen = true;
@@ -8232,6 +8242,8 @@ ${syncPanelHtml(tokens)}
             updateActiveTrip((t) => ({ ...t, visa: { ...(t.visa || {}), validUntil: s } }));
           });
           break;
+        case "clear-visa-date": updateActiveTrip((t) => ({ ...t, visa: { ...(t.visa || {}), validUntil: "" } })); break;
+        case "clear-esim-range": updateActiveTrip((t) => ({ ...t, esim: { ...(t.esim || {}), startDate: "", endDate: "" } })); break;
         case "pick-esim-range":
           openCalendarPicker("選取 eSIM 開通區間", "range", trip.esim?.startDate || "", trip.esim?.endDate, (s, end) => {
             updateActiveTrip((t) => ({ ...t, esim: { ...(t.esim || {}), startDate: s, endDate: end } }));
@@ -9508,8 +9520,8 @@ ${syncPanelHtml(tokens)}
     });
 
 
-    // F9 · trip-planner-v32-redo55. In-memory undo only; no persisted tombstones.
-    const F9_VERSION = "trip-planner-v32-redo55";
+    // F9 · trip-planner-v32-redo56. In-memory undo only; no persisted tombstones.
+    const F9_VERSION = "trip-planner-v32-redo56";
     let f9Undo = null, f9UndoTimer = null, f9Deleting = false, f9Restoring = false;
     let f9Origin = null, f9Errors = [], f9DialogOpen = false;
     const f9Clone = value => structuredClone(value);
@@ -9633,7 +9645,7 @@ ${syncPanelHtml(tokens)}
          anchor.closest('header').insertAdjacentElement('afterend', p);
          p.style.cssText += ';position:fixed;left:0;right:0;top:' + anchor.closest('header').offsetHeight + 'px;z-index:45;margin:0;padding:8px 12px;background:#fff1f0;color:#b91c1c;border-bottom:1px solid #f1b4ae;cursor:pointer';
          p.append('（點一下隱藏）'); p.onclick = () => { p.style.display = 'none'; };
-        } else if (anchor?.dataset.action === 'add-flight') anchor.parentElement.insertAdjacentElement('afterend', p);
+        } else if (['add-flight','add-hotel'].includes(anchor?.dataset.action)) anchor.parentElement.insertAdjacentElement('afterend', p);
         else if (anchor?.closest('.hub-actions,.hero-actions')) anchor.closest('.hub-actions,.hero-actions').insertAdjacentElement('afterend', p);
         else if (anchor?.parentElement?.querySelector(':scope>[data-action="toggle-extra"]')) anchor.parentElement.insertAdjacentElement('afterend', p);
         else if (anchor) anchor.insertAdjacentElement('beforebegin', p);
@@ -9826,7 +9838,7 @@ ${syncPanelHtml(tokens)}
 
 
     /* N3 — local-file candidate; export/import preview, stable record metadata. */
-    const N3_VERSION = 'trip-planner-v32-redo55'; // confirmed cache/version label
+    const N3_VERSION = 'trip-planner-v32-redo56'; // confirmed cache/version label
     const N3_UNKNOWN = '1970-01-01T00:00:00.000Z';
     const n3Tech = new Set(['id','modifiedAt','exportMeta','n3Migration','sourceIds']);
     const n3View = new Set(['collapsedSections','activeTripId','compareTripId','activeSheetId','theme','bottomTabs','n3Settings','layout']);
@@ -10279,7 +10291,7 @@ new MutationObserver(()=>{n31Rows();n31WheelPaint();n31Skin();n31Contrast();n28F
 
 
 /* redo1: only original-source projections, optional endpoints, neutral overlap. */
-const R1='trip-planner-v32-redo55',r1esc=x=>escapeHtml(String(x??''));
+const R1='trip-planner-v32-redo56',r1esc=x=>escapeHtml(String(x??''));
 function r1At(d,t){if(!/^\d{4}-\d{2}-\d{2}$/.test(d||'')||!/^\d{2}:\d{2}$/.test(t||''))return null;const v=Date.parse(d+'T'+t+':00Z');return Number.isFinite(v)?v/60000:null}
 function r1Source(tr){const rows=[];for(const [kind,items,sd,st,ed,et,cat]of [['flights',tr.flights,'depDate','depTime','arrDate','arrTime','flight'],['transport',tr.transport,'startDate','depTime','r1EndDate','r1EndTime','transit'],['hotels',tr.hotels,'checkIn','checkInTime','checkOut','checkOutTime','hotel'],['bookings',tr.bookings,'startDate','timeSlot','r1EndDate','r1EndTime','sight']])for(const x of items||[]){const r17day=kind==='transport'&&x.r17&&!x[st]&&x[ed],a=r1At(x[sd],r17day?'00:00':x[st]),b=r1At(x[ed],x[et]);rows.push({kind,id:x.id,cat:kind==='bookings'?({票券:'ticket',餐廳:'restaurant',體驗:'experience',其他:'other'}[x.bookingType||'票券']||'ticket'):cat,title:x.flightNo?[x.flightNo,x.depAirport?'('+x.depAirport+'→'+(x.arrAirport||'')+')':''].filter(Boolean).join(' '):x.passName||x.name||x.item||'未命名',date:x[sd]||'',time:x[st]||'',endDate:x[ed]||'',endTime:x[et]||'',r17day:!!r17day,r17n:kind==='transport'&&x.r17?.type==='natural'&&!x.r17.override&&x[sd]?+x.r17.count:0,a,b:a!==null&&b!==null&&b>a?b:null})}return rows.sort((x,y)=>(x.a??Infinity)-(y.a??Infinity))}
 function r1On(x,date){const a=r1At(date,'00:00');return a!==null&&(x.a===null?x.date===date:x.b!==null?x.a<a+1440&&x.b>a:x.date===date)}
@@ -10540,6 +10552,17 @@ html body #root#root #sec-sheets .n30-control-row{flex-wrap:wrap!important;overf
 html body #root#root #sec-sheets .n30-control-row>button{flex:1 1 auto!important;width:auto!important;max-width:100%!important;min-width:0!important;height:auto!important;min-height:40px!important;white-space:normal!important}
 html body #root#root main h3.n31-section-title[class]{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;min-width:0}
 html body #root#root [data-action="add-pack"]{padding-left:2px!important;padding-right:2px!important;white-space:normal!important;height:auto!important;min-height:40px!important;overflow-wrap:anywhere}
+/* redo56: 簽證／網路／住宿 */
+html body #root section:is(#sec-visa,#sec-esim,#sec-hotels) :is([data-drag-start-scope],[data-action="toggle-collapse"]){display:inline-flex!important;align-items:center!important;justify-content:center!important;height:36px!important;min-height:36px!important;min-width:44px!important}
+html body #root section:is(#sec-visa,#sec-esim) .sec-field{display:flex;flex-direction:column;gap:4px;min-width:0}
+html body #root section:is(#sec-visa,#sec-esim) .sec-field>:is(input,select){width:100%;height:40px;box-sizing:border-box}
+html body #root .sec-lab{font-size:12px!important;font-weight:700;opacity:.75}
+html body #root .sec-date{display:flex;gap:6px}
+html body #root .sec-date>button{flex:1 1 0!important;min-width:0!important;height:40px!important}
+html body #root .sec-date>button+button{flex:0 0 auto!important;width:auto!important;padding:0 10px!important}
+html body #root#root #sec-hotels [data-action="add-hotel"]~button,html body #root#root #sec-hotels [data-action="add-hotel"]{width:100%!important;max-width:none!important;min-width:0!important;margin:0!important;height:40px!important;justify-content:center!important}
+html body #root#root #sec-hotels :is(.hotel-acts,.r2-card-actions){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%}
+html body #root#root #sec-hotels :is(.hotel-acts,.r2-card-actions)>button{width:100%!important;min-width:0!important;max-width:none!important;height:40px!important;min-height:40px!important;margin:0!important;padding:0!important}
 html body aside .toc-opts>button{min-width:0;width:100%;padding:0!important;font-size:13px!important}
 html body aside .toc-pages{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 html body aside .toc-pages>*{margin:0!important}
