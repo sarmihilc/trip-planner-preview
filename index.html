@@ -8339,10 +8339,9 @@ ${syncPanelHtml(tokens)}
           });
           break;
         case "add-booking": {
-          if (!bookingDraft.item.trim()) {
-            notify("請輸入預約項目名稱");
-            return;
-          }
+          const bookingMissing = r59BookingMissing(bookingDraft);
+          if (bookingMissing) { notify(bookingMissing); return; }
+          if ((bookingDraft.bookingType || '票券') === '票券' && !bookingDraft.r13Mode && (!bookingDraft.id || +bookingDraft.r13Count > 0)) bookingDraft.r13Mode = 'natural';
           updateActiveTrip((t) => ({ ...t, bookings: bookingDraft.id ? (t.bookings || []).map(x=>x.id===bookingDraft.id?{...bookingDraft,bookingType:bookingDraft.bookingType||'票券'}:x) : [...(t.bookings || []), { ...bookingDraft, bookingType:bookingDraft.bookingType||'票券', id: uid() }] }));
           bookingDraft.item = ""; delete bookingDraft.id; bookingDraft.r1EndDate=""; bookingDraft.r1EndTime="";delete bookingDraft.r13Mode;delete bookingDraft.r13Count;delete bookingDraft.r13Time;delete bookingDraft.r15Window;delete bookingDraft.r15Rule;
           notify("已新增預約項目");
@@ -9522,8 +9521,8 @@ ${syncPanelHtml(tokens)}
     });
 
 
-    // F9 · trip-planner-v32-redo58. In-memory undo only; no persisted tombstones.
-    const F9_VERSION = "trip-planner-v32-redo58";
+    // F9 · trip-planner-v32-redo59. In-memory undo only; no persisted tombstones.
+    const F9_VERSION = "trip-planner-v32-redo59";
     let f9Undo = null, f9UndoTimer = null, f9Deleting = false, f9Restoring = false;
     let f9Origin = null, f9Errors = [], f9DialogOpen = false;
     const f9Clone = value => structuredClone(value);
@@ -9622,7 +9621,7 @@ ${syncPanelHtml(tokens)}
       if (action === 'add-shop') return shopDraft.name.trim() ? '' : '請輸入購物項目名稱';
       if (action === 'add-extra-bullet') return (bulletDrafts[origin.scope] || '').trim() ? '' : '請輸入條列內容';
 
-      if (action === 'add-booking') return bookingDraft.item?.trim() ? '' : '請輸入預約項目名稱';
+      if (action === 'add-booking') return r59BookingMissing(bookingDraft);
       return null;
     }
     function r58TicketMissing(d) {
@@ -9648,6 +9647,20 @@ ${syncPanelHtml(tokens)}
       }
       return '';
     }
+    function r59BookingMissing(d) {
+      const p = v => Number.isSafeInteger(+v) && +v > 0;
+      const m = d.r13Mode || (!d.id || p(d.r13Count) ? 'natural' : '');
+      let miss = '';
+      if (!d.item?.trim()) miss = '請輸入預約項目名稱';
+      else if ((d.bookingType || '票券') === '票券' && m) {
+        if (m === 'cap' || m === 'off') miss = d.r15Rule?.trim() ? '' : '請輸入適用／結算規則';
+        else if (!d.startDate) miss = '請先選日期';
+        else if (!p(d.r13Count)) miss = m === 'hour' ? '請先填小時數' : m === 'flex' ? '請先填任選天數' : '請先選天數';
+        else if (m === 'flex' && !p(d.r15Window)) miss = '請先填使用期限天數';
+        else if (m === 'flex' && +d.r13Count > +d.r15Window) miss = '任選天數不可超過使用期限';
+      }
+      return miss && (d.id ? '尚未儲存' : '尚未加入') + '｜' + miss;
+    }
     function f9Error(message) {
       const origin = f9Origin ? {...f9Origin} : null;
       f9Errors = f9Errors.filter(e => JSON.stringify(e.origin) !== JSON.stringify(origin));
@@ -9670,7 +9683,7 @@ ${syncPanelHtml(tokens)}
          anchor.closest('header').insertAdjacentElement('afterend', p);
          p.style.cssText += ';position:fixed;left:0;right:0;top:' + anchor.closest('header').offsetHeight + 'px;z-index:45;margin:0;padding:8px 12px;background:#fff1f0;color:#b91c1c;border-bottom:1px solid #f1b4ae;cursor:pointer';
          p.append('（點一下隱藏）'); p.onclick = () => { p.style.display = 'none'; };
-        } else if (['add-flight','add-hotel','add-transit'].includes(anchor?.dataset.action)) anchor.parentElement.insertAdjacentElement('afterend', p);
+        } else if (['add-flight','add-hotel','add-transit','add-booking'].includes(anchor?.dataset.action)) anchor.parentElement.insertAdjacentElement('afterend', p);
         else if (anchor?.closest('.hub-actions,.hero-actions')) anchor.closest('.hub-actions,.hero-actions').insertAdjacentElement('afterend', p);
         else if (anchor?.parentElement?.querySelector(':scope>[data-action="toggle-extra"]')) anchor.parentElement.insertAdjacentElement('afterend', p);
         else if (anchor) anchor.insertAdjacentElement('beforebegin', p);
@@ -9863,7 +9876,7 @@ ${syncPanelHtml(tokens)}
 
 
     /* N3 — local-file candidate; export/import preview, stable record metadata. */
-    const N3_VERSION = 'trip-planner-v32-redo58'; // confirmed cache/version label
+    const N3_VERSION = 'trip-planner-v32-redo59'; // confirmed cache/version label
     const N3_UNKNOWN = '1970-01-01T00:00:00.000Z';
     const n3Tech = new Set(['id','modifiedAt','exportMeta','n3Migration','sourceIds']);
     const n3View = new Set(['collapsedSections','activeTripId','compareTripId','activeSheetId','theme','bottomTabs','n3Settings','layout']);
@@ -10316,7 +10329,7 @@ new MutationObserver(()=>{n31Rows();n31WheelPaint();n31Skin();n31Contrast();n28F
 
 
 /* redo1: only original-source projections, optional endpoints, neutral overlap. */
-const R1='trip-planner-v32-redo58',r1esc=x=>escapeHtml(String(x??''));
+const R1='trip-planner-v32-redo59',r1esc=x=>escapeHtml(String(x??''));
 function r1At(d,t){if(!/^\d{4}-\d{2}-\d{2}$/.test(d||'')||!/^\d{2}:\d{2}$/.test(t||''))return null;const v=Date.parse(d+'T'+t+':00Z');return Number.isFinite(v)?v/60000:null}
 function r1Source(tr){const rows=[];for(const [kind,items,sd,st,ed,et,cat]of [['flights',tr.flights,'depDate','depTime','arrDate','arrTime','flight'],['transport',tr.transport,'startDate','depTime','r1EndDate','r1EndTime','transit'],['hotels',tr.hotels,'checkIn','checkInTime','checkOut','checkOutTime','hotel'],['bookings',tr.bookings,'startDate','timeSlot','r1EndDate','r1EndTime','sight']])for(const x of items||[]){const r17day=kind==='transport'&&x.r17&&!x[st]&&x[ed],a=r1At(x[sd],r17day?'00:00':x[st]),b=r1At(x[ed],x[et]);rows.push({kind,id:x.id,cat:kind==='bookings'?({票券:'ticket',餐廳:'restaurant',體驗:'experience',其他:'other'}[x.bookingType||'票券']||'ticket'):cat,title:x.flightNo?[x.flightNo,x.depAirport?'('+x.depAirport+'→'+(x.arrAirport||'')+')':''].filter(Boolean).join(' '):x.passName||x.name||x.item||'未命名',date:x[sd]||'',time:x[st]||'',endDate:x[ed]||'',endTime:x[et]||'',r17day:!!r17day,r17n:kind==='transport'&&x.r17?.type==='natural'&&!x.r17.override&&x[sd]?+x.r17.count:0,a,b:a!==null&&b!==null&&b>a?b:null})}return rows.sort((x,y)=>(x.a??Infinity)-(y.a??Infinity))}
 function r1On(x,date){const a=r1At(date,'00:00');return a!==null&&(x.a===null?x.date===date:x.b!==null?x.a<a+1440&&x.b>a:x.date===date)}
@@ -10328,11 +10341,11 @@ const r1StatsBase=computeWholeTripStats;computeWholeTripStats=function(tr){const
 function r1View(tr){const sort=(list,d,t)=>[...(list||[])].sort((a,b)=>(r1At(a[d],a[t])??Infinity)-(r1At(b[d],b[t])??Infinity));return {...tr,transport:sort(tr.transport,'startDate','depTime'),bookings:sort(tr.bookings,'startDate','timeSlot'),hotels:sort(tr.hotels,'checkIn','checkInTime')}}
 function r1Ends(kind,d){return '<details class="r2-optional"><summary>結束日期時間（選填，需要時展開）</summary><div class="r1-ends"><label>結束日期（選填）<input aria-label="結束日期（選填）" type="date" data-r1-end="r1EndDate" data-r1-draft="'+kind+'" value="'+r1esc(d.r1EndDate||'')+'"></label><label>結束時間（選填）<input aria-label="結束時間（選填）" type="time" data-r1-end="r1EndTime" data-r1-draft="'+kind+'" value="'+r1esc(d.r1EndTime||'')+'"></label><small>完整起訖才顯示連續區塊並計算重疊；原日期區間不推算結束時間。</small></div></details>'}
 (function(){const {sync,applies}=(function patch(test){
-const modes={natural:'自然日',hour:'小時制',flex:'彈性天數任選',cap:'每日封頂結算',off:'時段離峰'},mode=d=>Object.hasOwn(modes,d.r13Mode)?d.r13Mode:d.id?'':'natural', applies=(k,d)=>k==='transit'||(d.bookingType||'票券')==='票券';
+const modes={natural:'自然日',hour:'小時制',flex:'彈性天數任選',cap:'每日封頂結算',off:'時段離峰'},mode=d=>Object.hasOwn(modes,d.r13Mode)?d.r13Mode:d.id&&!(d.passName===undefined&&Number(d.r13Count)>0)?'':'natural', applies=(k,d)=>k==='transit'||(d.bookingType||'票券')==='票券';
 function calc(k,d){let m=mode(d),s=d.startDate,t=k==='transit'?d.depTime:d.timeSlot,n=Number(d.r13Count),w=Number(d.r15Window),ok=x=>Number.isSafeInteger(x)&&x>0;if(!m)return {text:'保留舊效期：'+([d.r1EndDate||d.endDate,d.r1EndTime||d.r13Time].filter(Boolean).join(' ')||'未設定'),ok:true};if(m==='cap'||m==='off'){let rule=d.r15Rule?.trim();return {text:modes[m]+'：'+(rule||'請輸入規則'),ok:!!rule};}let a=Date.parse(s+'T'+(m==='hour'?t:'00:00')+'Z');if(!Number.isFinite(a)||!ok(n)||m==='flex'&&(!ok(w)||w<n))return {text:'請填開始日期'+(m==='hour'?'時間':'')+'及正整數長度'+(m==='flex'?'（任選天數不得超過期限）':'')};let e=new Date(a+(m==='hour'?n*3600000:((m==='flex'?w:n)-1)*86400000));if(!Number.isFinite(+e)||e.getUTCFullYear()>9999)return {text:'超出可用日期範圍'};let iso=e.toISOString(),date=iso.slice(0,10),time=m==='hour'?iso.slice(11,16):'23:59';return {date,time,text:(m==='flex'?w+' 天內任選 '+n+' 天，期限至 ':'到期：')+date+' '+time,ok:true};}
-function sync(k,d,box){const m=mode(d),x=calc(k,d);if(m){d.r1EndDate=m==='flex'?'':x.date||'';d.r1EndTime=m==='flex'?'':x.time||'';}if(box){for(const e of box.querySelectorAll('[data-m]'))e.style.display=e.dataset.m.split(' ').includes(m)?'':'none';box.querySelector('[data-unit]').textContent=m==='hour'?'小時數':m==='flex'?'任選天數':'天數';box.querySelector('output').textContent=x.text;}return x.ok;}
-function render(k,d,esc){const b=document.createElement('div');b.className='r1-ends';b.dataset.r15=k;b.innerHTML='<label>效期類型 <select data-key="r13Mode">'+(!mode(d)?'<option value="" selected disabled hidden>保留舊效期</option>':'')+Object.entries(modes).map(([v,l])=>'<option value="'+v+'"'+(v===mode(d)?' selected':'')+'>'+l+'</option>').join('')+'</select></label><label data-m="natural hour flex"><span data-unit></span> <input type="number" min="1" step="1" data-key="r13Count" value="'+esc(mode(d)?d.r13Count??'':'')+'"></label><label data-m="flex">使用期限天數 <input type="number" min="1" step="1" data-key="r15Window" value="'+esc(d.r15Window??'')+'"></label><label data-m="cap off">適用／結算規則 <textarea data-key="r15Rule">'+esc(d.r15Rule??'')+'</textarea></label><output aria-live="polite"></output>';sync(k,d,b);return b;}
-function input(k,d,box,e){if(!e.dataset.key)return;d[e.dataset.key]=e.value;sync(k,d,box);}
+function sync(k,d,box){const m=mode(d),x=calc(k,d);if(m){d.r1EndDate=m==='flex'?'':x.date||'';d.r1EndTime=m==='flex'?'':x.time||'';}if(box){for(const e of box.querySelectorAll('[data-m]'))e.style.display=e.dataset.m.split(' ').includes(m)?'':'none';box.querySelector('[data-unit]').textContent=m==='hour'?'小時數':m==='flex'?'任選天數':'天數';const o=box.querySelector('output');o.textContent=x.text;o.toggleAttribute('data-bad',!x.ok);}return x.ok;}
+function render(k,d,esc){const b=document.createElement('div');b.className='r1-ends';b.dataset.r15=k;b.innerHTML='<label>效期類型 <select data-key="r13Mode">'+(!mode(d)?'<option value="" selected disabled hidden>保留舊效期</option>':'')+Object.entries(modes).map(([v,l])=>'<option value="'+v+'"'+(v===mode(d)?' selected':'')+'>'+l+'</option>').join('')+'</select></label><label data-m="natural hour flex"><span data-unit></span> '+(k==='booking'&&mode(d)==='natural'?'<select data-key="r13Count">'+['',...new Set([...Array.from({length:30},(_,i)=>String(i+1)),...(d.r13Count?[String(d.r13Count)]:[])])].map(v=>'<option value="'+esc(v)+'"'+(v===String(d.r13Count??'')?' selected':'')+'>'+(v?esc(v)+' 天':'請選擇天數')+'</option>').join('')+'</select>':'<input type="number" min="1" step="1" data-key="r13Count" value="'+esc(mode(d)?d.r13Count??'':'')+'">')+'</label><label data-m="flex">使用期限天數 <input type="number" min="1" step="1" data-key="r15Window" value="'+esc(d.r15Window??'')+'"></label><label data-m="cap off">適用／結算規則 <textarea data-key="r15Rule">'+esc(d.r15Rule??'')+'</textarea></label><output aria-live="polite"></output>';sync(k,d,b);return b;}
+function input(k,d,box,e){if(!e.dataset.key)return;d[e.dataset.key]=e.value;sync(k,d,box);if(k==='booking'&&e.dataset.key==='r13Mode')renderApp();}
 if(test)return {calc,render,input,sync};
 const orig=r1Ends,src=r1Source,card=r1Card;
 r1Ends=(k,d)=>applies(k,d)?render(k,d,r1esc).outerHTML:orig(k,d);
@@ -10341,12 +10354,12 @@ r1Source=tr=>src(tr).map(x=>{const k=x.kind==='transport'?'transit':x.kind==='bo
 r1Card=(x,all,date)=>{let h=card(x,all,date);return x.r15Label?h.replace(/<div class="r1-line">[^<]*<\/div>/,()=>'<div class="r1-line">'+r1esc(x.r15Label)+'</div>'):h;};
 return {sync,applies};})(false);
 document.addEventListener('change',e=>{if(e.target.matches?.('[data-r2-booking-type]'))renderApp();});
-document.addEventListener('click',e=>{const b=e.target.closest?.('[data-action="add-transit"],[data-action="add-booking"]');if(!b)return;const k=b.dataset.action==='add-transit'?'transit':'booking',d=k==='transit'?transitDraft:bookingDraft;if(k==='transit'||!applies(k,d))return;if(!sync(k,d)){e.preventDefault();e.stopImmediatePropagation();notify('請完成票券效期欄位');}},true);
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-action="add-transit"],[data-action="add-booking"]');if(!b)return;const k=b.dataset.action==='add-transit'?'transit':'booking',d=k==='transit'?transitDraft:bookingDraft;if(k==='transit'||!applies(k,d))return;sync(k,d);},true);
 })();
 const r1SectionBase=renderSectionBodyHtml;renderSectionBodyHtml=function(sec,tr,t,a,w){const all=r1Source(tr),box=document.createElement('template');box.innerHTML=r1SectionBase(sec,r1View(tr),t,a,computeWholeTripStats(tr));if(sec==='wholeTrip'){const source=document.createElement('div');source.className='r1-sources';source.innerHTML='<div class="r1-caption">原主題即時同步 · '+all.length+' 筆（跨日不重複計數）</div>'+(tr.days||[]).map((d,i)=>r1Agenda(tr,addDaysToStr(tr.startDate,i),all)).join('')+all.filter(x=>!x.date).map(x=>r1Card(x,all,'')).join('');source.querySelectorAll('.r1-agenda>.r1-caption').forEach(c=>{const m=c.textContent.match(/^(\d{4})-(\d\d)-(\d\d)/);if(m)c.textContent=+m[2]+'/'+ +m[3]+'（'+'日一二三四五六'[new Date(Date.UTC(+m[1],m[2]-1,+m[3])).getUTCDay()]+'）'});box.content.prepend(source)}if(sec==='days')for(const [i,d]of(tr.days||[]).entries()){const card=box.content.querySelector('#day-card-'+CSS.escape(d.id));if(card){const v=document.createElement('div');v.innerHTML=r1Agenda(tr,addDaysToStr(tr.startDate,i),all);card.insertBefore(v,card.children[1]||null)}}if(sec==='transport'||sec==='bookings'){const kind=sec==='transport'?'transit':'booking',draft=sec==='transport'?transitDraft:bookingDraft,add=box.content.querySelector('[data-action="add-'+kind+'"]');if(add){add.insertAdjacentHTML('beforebegin',r1Ends(kind,draft));if(draft.id){add.textContent='儲存修改';add.insertAdjacentHTML('afterend','<button type="button" data-r1-cancel="'+kind+'">取消編輯</button>')}}for(const del of box.content.querySelectorAll('[data-action="del-'+kind+'"]')){const id=sec==='transport'?del.dataset.transitId:del.dataset.bookingId,x=all.find(x=>x.kind===sec&&x.id===id);if(x){const v=document.createElement('div');v.innerHTML=r1Card(x,all,x.date);const edit=v.querySelector('[data-r1-kind]');del.before(edit);v.querySelector('.r1-top').remove();del.parentElement.after(v)}}}return box.innerHTML};
 function r1Edit(kind,id){flushActiveRichEditors();const tr=getActiveTrip(),x=(tr[kind]||[]).find(x=>x.id===id);if(!x)return;showHub=false;activePage='overview';if(kind==='flights')flightDraft=structuredClone(x);if(kind==='hotels')hotelDraft=structuredClone(x);if(kind==='transport')transitDraft=structuredClone(x);if(kind==='bookings')bookingDraft=structuredClone(x);tr.collapsedSections={...tr.collapsedSections,[kind]:false};f9Invalidate();renderApp();requestAnimationFrame(()=>document.querySelector('#sec-'+kind)?.scrollIntoView({block:'start'}))}
 for(const event of ['input','change'])document.addEventListener(event,e=>{if(e.target.matches('[data-r1-end]')){const d=e.target.dataset.r1Draft==='transit'?transitDraft:bookingDraft;d[e.target.dataset.r1End]=e.target.value}},true);
-document.addEventListener('click',e=>{const b=e.target.closest('[data-r1-kind],[data-r1-cancel]');if(b){e.preventDefault();e.stopImmediatePropagation();if(b.dataset.r1Kind)r1Edit(b.dataset.r1Kind,b.dataset.r1Id);else{const d=b.dataset.r1Cancel==='transit'?transitDraft:bookingDraft;if(d===transitDraft){Object.keys(d).forEach(k=>delete d[k]);Object.assign(d,{passName:'',startDate:'',endDate:'',depTime:'',route:''});f9Errors=[];renderApp();return}delete d.id;d.r1EndDate='';d.r1EndTime='';delete d.r13Mode;delete d.r13Count;delete d.r13Time;delete d.r15Window;delete d.r15Rule;renderApp()}return}const add=e.target.closest('[data-action="add-transit"],[data-action="add-booking"]');if(add){const k=add.dataset.action==='add-transit'?'transport':'bookings',d=k==='transport'?transitDraft:bookingDraft,t=k==='transport'?d.depTime:d.timeSlot,a=r1At(d.startDate,t),b=r1At(d.r1EndDate,d.r1EndTime);if(d.id&&!getActiveTrip()[k].some(x=>x.id===d.id)||a!==null&&b!==null&&b<=a){e.preventDefault();e.stopImmediatePropagation();notify(d.id&&!getActiveTrip()[k].some(x=>x.id===d.id)?'原筆已不存在，請取消編輯':'結束時間須晚於開始時間')}}},true);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-r1-kind],[data-r1-cancel]');if(b){e.preventDefault();e.stopImmediatePropagation();if(b.dataset.r1Kind)r1Edit(b.dataset.r1Kind,b.dataset.r1Id);else{const d=b.dataset.r1Cancel==='transit'?transitDraft:bookingDraft;if(d===transitDraft){Object.keys(d).forEach(k=>delete d[k]);Object.assign(d,{passName:'',startDate:'',endDate:'',depTime:'',route:''});f9Errors=[];renderApp();return}bookingDraft={item:'',startDate:'',endDate:'',timeSlot:'10:00',status:'已預約'};f9Errors=[];renderApp()}return}const add=e.target.closest('[data-action="add-transit"],[data-action="add-booking"]');if(add){const k=add.dataset.action==='add-transit'?'transport':'bookings',d=k==='transport'?transitDraft:bookingDraft,t=k==='transport'?d.depTime:d.timeSlot,a=r1At(d.startDate,t),b=r1At(d.r1EndDate,d.r1EndTime);if(d.id&&!getActiveTrip()[k].some(x=>x.id===d.id)||a!==null&&b!==null&&b<=a){e.preventDefault();e.stopImmediatePropagation();notify(d.id&&!getActiveTrip()[k].some(x=>x.id===d.id)?'原筆已不存在，請取消編輯':'結束時間須晚於開始時間')}}},true);
 const r1RenderBase=renderApp;renderApp=function(){r1RenderBase();document.querySelectorAll('[data-action="sync-flight-timeline"]').forEach(b=>{b.textContent='編輯原筆';b.title='航班已自動顯示於對應日期，不建立副本'});document.querySelectorAll('#sec-transport,#sec-bookings,#sec-hotels').forEach(section=>section.classList.add('r1-topic'));};
 
 
@@ -10361,6 +10374,7 @@ renderSectionBodyHtml=function(sec,tr,t,a,w){const box=document.createElement('t
  }
  for(const secKind of ['hotels','transport','bookings'])if(sec===secKind){const delAction=sec==='hotels'?'del-hotel':sec==='transport'?'del-transit':'del-booking';for(const del of box.content.querySelectorAll('[data-action="'+delAction+'"]')){let row=del.closest('.justify-between');if(!row)continue;row.classList.add('r2-topic-row');const actions=document.createElement('div');actions.className='r2-card-actions';if(sec==='hotels'){for(const b of [...del.parentElement.children])if(b.tagName==='BUTTON')actions.append(b);row.append(actions);const all=r1Source(tr),x=all.find(x=>x.kind==='hotels'&&x.id===del.dataset.hotelId);if(x){const notes=r1Overlap(x,all);if(notes.length){const n=document.createElement('div');n.className='r2-hotel-notes';n.textContent=notes.join('；');row.append(n);}}}else{for(const b of [...row.children])if(b.tagName==='BUTTON')actions.append(b);row.append(actions);}}}
  for(const card of box.content.querySelectorAll('.r1-event')){const ref=card.dataset.r1Ref,x=r1Source(tr).find(x=>x.kind+':'+x.id===ref);if(x?.kind==='bookings'){const badge=document.createElement('div');badge.className='r2-type-caption';badge.textContent=TL_CATEGORIES.find(c=>c.key===x.cat)?.label||'🎟️ 票券';card.prepend(badge);}}
+ if(sec==='bookings'){const add=box.content.querySelector('[data-action="add-booking"]');if(add){const row=document.createElement('div');row.className='r59-actions';const cancel=box.content.querySelector('[data-r1-cancel="booking"]');add.before(row);row.append(add);if(cancel)row.append(cancel);}}
  return box.innerHTML;
 };
 for(const event of ['input','change'])document.addEventListener(event,e=>{if(e.target.matches('[data-r2-booking-type]'))bookingDraft.bookingType=e.target.value;},true);
@@ -10516,6 +10530,13 @@ html body #sec-transport div:has(>.r1-ends[data-hour])>[data-action=add-transit]
 /* redo57: 活動清單長字串換行 */
 html body #root main .n27-record[data-n27-kind="timeline"]>.min-w-0{flex:1 1 0;overflow-wrap:anywhere}
 html body #root main .n27-record[data-n27-kind="timeline"]>.min-w-0 :is(span.font-bold,div.pl-1){min-width:0;max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
+</style>
+<style id="redo59-booking">
+html body #sec-bookings .r59-actions{grid-column:1/-1;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;min-width:0}
+html body #root #sec-bookings .r59-actions>button{box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:none!important;height:40px!important;min-height:40px!important;margin:0!important;font-size:13px!important}
+html body #sec-bookings .r1-ends select{box-sizing:border-box;width:100%;min-width:0;height:40px;font-size:16px}
+html body #sec-bookings .r59-actions+[data-f9-error]{grid-column:1/-1}
+html body #sec-bookings:has([data-f9-error]) .r1-ends output[data-bad]{display:none}
 </style>
 <style id="redo58-timeline-buttons">
 html body #root main .n27-record[data-n27-kind="timeline"] button:is([data-action="open-map"],[data-action="del-tl-item"]){box-sizing:border-box!important;flex:0 0 36px!important;width:36px!important;min-width:36px!important;max-width:36px!important;height:36px!important;padding:0!important}
