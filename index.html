@@ -9521,8 +9521,8 @@ ${syncPanelHtml(tokens)}
     });
 
 
-    // F9 · trip-planner-v32-redo59. In-memory undo only; no persisted tombstones.
-    const F9_VERSION = "trip-planner-v32-redo59";
+    // F9 · trip-planner-v32-redo60. In-memory undo only; no persisted tombstones.
+    const F9_VERSION = "trip-planner-v32-redo60";
     let f9Undo = null, f9UndoTimer = null, f9Deleting = false, f9Restoring = false;
     let f9Origin = null, f9Errors = [], f9DialogOpen = false;
     const f9Clone = value => structuredClone(value);
@@ -9876,7 +9876,7 @@ ${syncPanelHtml(tokens)}
 
 
     /* N3 — local-file candidate; export/import preview, stable record metadata. */
-    const N3_VERSION = 'trip-planner-v32-redo59'; // confirmed cache/version label
+    const N3_VERSION = 'trip-planner-v32-redo60'; // confirmed cache/version label
     const N3_UNKNOWN = '1970-01-01T00:00:00.000Z';
     const n3Tech = new Set(['id','modifiedAt','exportMeta','n3Migration','sourceIds']);
     const n3View = new Set(['collapsedSections','activeTripId','compareTripId','activeSheetId','theme','bottomTabs','n3Settings','layout']);
@@ -10329,12 +10329,12 @@ new MutationObserver(()=>{n31Rows();n31WheelPaint();n31Skin();n31Contrast();n28F
 
 
 /* redo1: only original-source projections, optional endpoints, neutral overlap. */
-const R1='trip-planner-v32-redo59',r1esc=x=>escapeHtml(String(x??''));
+const R1='trip-planner-v32-redo60',r1esc=x=>escapeHtml(String(x??''));
 function r1At(d,t){if(!/^\d{4}-\d{2}-\d{2}$/.test(d||'')||!/^\d{2}:\d{2}$/.test(t||''))return null;const v=Date.parse(d+'T'+t+':00Z');return Number.isFinite(v)?v/60000:null}
 function r1Source(tr){const rows=[];for(const [kind,items,sd,st,ed,et,cat]of [['flights',tr.flights,'depDate','depTime','arrDate','arrTime','flight'],['transport',tr.transport,'startDate','depTime','r1EndDate','r1EndTime','transit'],['hotels',tr.hotels,'checkIn','checkInTime','checkOut','checkOutTime','hotel'],['bookings',tr.bookings,'startDate','timeSlot','r1EndDate','r1EndTime','sight']])for(const x of items||[]){const r17day=kind==='transport'&&x.r17&&!x[st]&&x[ed],a=r1At(x[sd],r17day?'00:00':x[st]),b=r1At(x[ed],x[et]);rows.push({kind,id:x.id,cat:kind==='bookings'?({票券:'ticket',餐廳:'restaurant',體驗:'experience',其他:'other'}[x.bookingType||'票券']||'ticket'):cat,title:x.flightNo?[x.flightNo,x.depAirport?'('+x.depAirport+'→'+(x.arrAirport||'')+')':''].filter(Boolean).join(' '):x.passName||x.name||x.item||'未命名',date:x[sd]||'',time:x[st]||'',endDate:x[ed]||'',endTime:x[et]||'',r17day:!!r17day,r17n:kind==='transport'&&x.r17?.type==='natural'&&!x.r17.override&&x[sd]?+x.r17.count:0,a,b:a!==null&&b!==null&&b>a?b:null})}return rows.sort((x,y)=>(x.a??Infinity)-(y.a??Infinity))}
 function r1On(x,date){const a=r1At(date,'00:00');return a!==null&&(x.a===null?x.date===date:x.b!==null?x.a<a+1440&&x.b>a:x.date===date)}
 function r1Duration(a,b){let n=b-a;const d=Math.floor(n/1440);n%=1440;const h=Math.floor(n/60),m=n%60;return (Math.floor(a/1440)!==Math.floor((b-1)/1440)?'跨日重疊 ':'重疊 ')+[d?d+' 天':'',h?h+' 小時':'',m?m+' 分':''].filter(Boolean).join(' ')}
-function r1Overlap(x,all){if(x.a===null||x.b===null)return [];return all.filter(y=>y!==x&&y.a!==null&&y.b!==null&&Math.min(x.b,y.b)>Math.max(x.a,y.a)).map(y=>r1Duration(Math.max(x.a,y.a),Math.min(x.b,y.b))+' · '+y.title+(x.kind==='hotels'&&y.kind==='hotels'?' · 住宿時段重疊；換宿當天重疊屬正常情況，可照常儲存':''))}
+function r1Overlap(x,all){if(x.a===null||x.b===null)return [];return all.filter(y=>y!==x&&![x.kind,y.kind].sort().join().startsWith('bookings,transport')&&y.a!==null&&y.b!==null&&Math.min(x.b,y.b)>Math.max(x.a,y.a)).map(y=>r1Duration(Math.max(x.a,y.a),Math.min(x.b,y.b))+' · '+y.title+(x.kind==='hotels'&&y.kind==='hotels'?' · 住宿時段重疊；換宿當天重疊屬正常情況，可照常儲存':''))}
 function r1Card(x,all,date){let rail='';if(x.a!==null&&x.b!==null&&date){const t=r1At(date,'00:00'),a=Math.max(0,x.a-t),b=Math.min(1440,x.b-t);if(b>a)rail='<div class="r1-rail" aria-label="當日連續時間區塊"><i style="left:'+(a/14.4)+'%;width:'+((b-a)/14.4)+'%"></i></div>'}const complete=x.b!==null,text=x.r17n>0?window.spanDays(x.date,x.r17n):window.niceDate((x.date||'未填日期')+(x.r17day?'':' '+(x.time||'未填時間')))+(complete?' → '+window.niceDate(x.endDate+' '+x.endTime):' · 未提供結束時間');return '<article class="r1-event" data-r1-ref="'+r1esc(x.kind+':'+x.id)+'"><div class="r1-top"><strong>'+r1esc(x.title)+'</strong><button type="button" data-r1-kind="'+x.kind+'" data-r1-id="'+r1esc(x.id)+'">編輯原筆</button></div><div class="r1-line">'+r1esc(text)+'</div>'+rail+r1Overlap(x,all).map(s=>'<div class="r1-overlap">'+r1esc(s)+'</div>').join('')+'</article>'}
 function r1Agenda(tr,date,all=r1Source(tr)){const rows=all.filter(x=>r1On(x,date));return '<div class="r1-agenda"><div class="r1-caption">'+r1esc(date||'未設定日期')+' · 00:00—24:00</div>'+rows.map(x=>r1Card(x,all,date)).join('')+(!rows.length?'<div class="r1-empty">此日尚無航班／交通／住宿／票券；手動活動維持原有清單。</div>':'')+'</div>'}
 const r1StatsBase=computeWholeTripStats;computeWholeTripStats=function(tr){const s=r1StatsBase(tr);for(const x of r1Source(tr)){s.totalActs++;s.counts[x.cat]=(s.counts[x.cat]||0)+1}return s};
