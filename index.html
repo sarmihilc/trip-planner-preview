@@ -9521,8 +9521,8 @@ ${syncPanelHtml(tokens)}
     });
 
 
-    // F9 · trip-planner-v32-redo64. In-memory undo only; no persisted tombstones.
-    const F9_VERSION = "trip-planner-v32-redo64";
+    // F9 · trip-planner-v32-redo66. In-memory undo only; no persisted tombstones.
+    const F9_VERSION = "trip-planner-v32-redo66";
     let f9Undo = null, f9UndoTimer = null, f9Deleting = false, f9Restoring = false;
     let f9Origin = null, f9Errors = [], f9DialogOpen = false;
     const f9Clone = value => structuredClone(value);
@@ -9876,7 +9876,7 @@ ${syncPanelHtml(tokens)}
 
 
     /* N3 — local-file candidate; export/import preview, stable record metadata. */
-    const N3_VERSION = 'trip-planner-v32-redo64'; // confirmed cache/version label
+    const N3_VERSION = 'trip-planner-v32-redo66'; // confirmed cache/version label
     const N3_UNKNOWN = '1970-01-01T00:00:00.000Z';
     const n3Tech = new Set(['id','modifiedAt','exportMeta','n3Migration','sourceIds']);
     const n3View = new Set(['collapsedSections','activeTripId','compareTripId','activeSheetId','theme','bottomTabs','n3Settings','layout']);
@@ -10329,7 +10329,7 @@ new MutationObserver(()=>{n31Rows();n31WheelPaint();n31Skin();n31Contrast();n28F
 
 
 /* redo1: only original-source projections, optional endpoints, neutral overlap. */
-const R1='trip-planner-v32-redo64',r1esc=x=>escapeHtml(String(x??''));
+const R1='trip-planner-v32-redo66',r1esc=x=>escapeHtml(String(x??''));
 function r1At(d,t){if(!/^\d{4}-\d{2}-\d{2}$/.test(d||'')||!/^\d{2}:\d{2}$/.test(t||''))return null;const v=Date.parse(d+'T'+t+':00Z');return Number.isFinite(v)?v/60000:null}
 function r1Source(tr){const rows=[];for(const [kind,items,sd,st,ed,et,cat]of [['flights',tr.flights,'depDate','depTime','arrDate','arrTime','flight'],['transport',tr.transport,'startDate','depTime','r1EndDate','r1EndTime','transit'],['hotels',tr.hotels,'checkIn','checkInTime','checkOut','checkOutTime','hotel'],['bookings',tr.bookings,'startDate','timeSlot','r1EndDate','r1EndTime','sight']])for(const x of items||[]){const r17day=kind==='transport'&&x.r17&&!x[st]&&x[ed],a=r1At(x[sd],r17day?'00:00':x[st]),b=r1At(x[ed],x[et]);rows.push({kind,id:x.id,cat:kind==='bookings'?({票券:'ticket',餐廳:'restaurant',體驗:'experience',其他:'other'}[x.bookingType||'票券']||'ticket'):cat,title:x.flightNo?[x.flightNo,x.depAirport?'('+x.depAirport+'→'+(x.arrAirport||'')+')':''].filter(Boolean).join(' '):x.passName||x.name||x.item||'未命名',date:x[sd]||'',time:x[st]||'',endDate:x[ed]||'',endTime:x[et]||'',r17day:!!r17day,r17n:kind==='transport'&&x.r17?.type==='natural'&&!x.r17.override&&x[sd]?+x.r17.count:0,a,b:a!==null&&b!==null&&b>a?b:null})}return rows.sort((x,y)=>(x.a??Infinity)-(y.a??Infinity))}
 function r1On(x,date){const a=r1At(date,'00:00');return a!==null&&(x.a===null?x.date===date:x.b!==null?x.a<a+1440&&x.b>a:x.date===date)}
@@ -10888,6 +10888,49 @@ function mount(){for(const h of document.querySelectorAll('[data-drag-start-scop
  const paint=()=>{const on=open.has(id);card.classList.toggle('r64-closed',!on);b.textContent=on?'收合':'展開';b.setAttribute('aria-expanded',on)};
  b.onclick=e=>{e.stopPropagation();open.has(id)?open.delete(id):open.add(id);try{localStorage.setItem(KEY,JSON.stringify([...open]))}catch{}paint()};
  head.append(b);paint();}}
+new MutationObserver(mount).observe(document.documentElement,{childList:true,subtree:true});mount();})();
+</script>
+<style>@media screen{#sec-wholeTrip .r65-closed>:not(.r65-head){display:none!important}}
+.r65-head{display:flex;align-items:center;gap:8px}.r65-head>.r1-caption{margin:0}.r65-count{margin-left:auto;font-size:12px;opacity:.75;white-space:nowrap}
+html body #root button.r65-day{margin-left:auto;flex:0 0 auto!important;width:64px!important;height:36px!important;min-height:36px!important;padding:0!important;font-size:13px!important;white-space:nowrap!important}
+.r65-count+button.r65-day{margin-left:0!important}
+html body #root button.r65-all{display:block!important;width:100%!important;height:36px!important;min-height:36px!important;font-size:13px!important;margin:8px 0!important}</style>
+<script>
+(()=>{const KEY='r65-open-days';let open=new Set();try{open=new Set(JSON.parse(localStorage.getItem(KEY)||'[]'))}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify([...open]))}catch{}};
+function button(cls){const b=document.createElement('button');b.type='button';b.className=cls+' no-print rounded-lg border';return b}
+function mount(){const src=document.querySelector('#sec-wholeTrip .r1-sources');if(!src||src.dataset.r65)return;src.dataset.r65='1';
+ const trip=getActiveTrip().id,days=[],all=button('r65-all');
+ const paint=()=>{for(const d of days){const on=open.has(d.id);d.card.classList.toggle('r65-closed',!on);d.b.textContent=on?'收合':'展開';d.b.setAttribute('aria-expanded',on);d.n.style.visibility=on?'hidden':'visible'}
+  all.textContent=days.every(d=>open.has(d.id))?'全部收合':'全部展開'};
+ for(const [i,card] of [...src.querySelectorAll(':scope>.r1-agenda')].entries()){const cap=card.querySelector(':scope>.r1-caption');if(!cap)continue;
+  const id=trip+'|'+i+'|'+cap.textContent,head=document.createElement('div'),n=document.createElement('span'),b=button('r65-day');
+  head.className='r65-head';n.className='r65-count no-print';n.textContent=card.querySelectorAll('.r1-event').length+' 筆';
+  card.prepend(head);head.append(cap,n,b);days.push({id,card,b,n});
+  b.onclick=e=>{e.stopPropagation();open.has(id)?open.delete(id):open.add(id);save();paint()}}
+ if(!days.length)return;
+ all.onclick=e=>{e.stopPropagation();const every=days.every(d=>open.has(d.id));for(const d of days)every?open.delete(d.id):open.add(d.id);save();paint()};
+ days[0].card.before(all);paint()}
+new MutationObserver(mount).observe(document.documentElement,{childList:true,subtree:true});mount();})();
+</script>
+<style>@media screen{#sec-wholeTrip .r66-closed>.r66-items{display:none!important}}
+html body #root button.r66-day{flex:0 0 auto!important;width:52px!important;height:36px!important;min-height:36px!important;padding:0!important;font-size:13px!important;white-space:nowrap!important}</style>
+<script>
+(()=>{const KEY='r66-open-manual';let open=new Set();try{open=new Set(JSON.parse(localStorage.getItem(KEY)||'[]'))}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify([...open]))}catch{}};
+function button(cls){const b=document.createElement('button');b.type='button';b.className=cls+' no-print rounded-lg border';return b}
+function mount(){const inputs=[...document.querySelectorAll('#sec-wholeTrip [data-bind="dayCityTheme"]')];if(!inputs.length)return;
+ const list=inputs[0].closest('.rounded-2xl').parentElement;if(list.dataset.r66)return;list.dataset.r66='1';
+ const trip=getActiveTrip().id,days=[],all=button('r65-all');all.classList.add('r66-all');
+ const paint=()=>{for(const d of days){const on=open.has(d.id);d.card.classList.toggle('r66-closed',!on);d.b.textContent=on?'收合':'展開';d.b.setAttribute('aria-expanded',on)}
+  all.textContent=days.every(d=>open.has(d.id))?'全部收合':'全部展開'};
+ for(const input of inputs){const card=input.closest('.rounded-2xl'),head=card.firstElementChild,items=head.nextElementSibling;if(!items)continue;
+  items.classList.add('r66-items');const id=trip+'|'+input.dataset.dayId,b=button('r66-day'),date=input.previousElementSibling;
+  date.append(' · '+items.children.length+' 筆');head.lastElementChild.before(b);days.push({id,card,b});
+  b.onclick=e=>{e.stopPropagation();open.has(id)?open.delete(id):open.add(id);save();paint()}}
+ if(!days.length)return;
+ all.onclick=e=>{e.stopPropagation();const every=days.every(d=>open.has(d.id));for(const d of days)every?open.delete(d.id):open.add(d.id);save();paint()};
+ list.before(all);paint()}
 new MutationObserver(mount).observe(document.documentElement,{childList:true,subtree:true});mount();})();
 </script>
 </body>
