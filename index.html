@@ -9521,8 +9521,8 @@ ${syncPanelHtml(tokens)}
     });
 
 
-    // F9 · trip-planner-v32-redo66. In-memory undo only; no persisted tombstones.
-    const F9_VERSION = "trip-planner-v32-redo66";
+    // F9 · trip-planner-v32-redo67. In-memory undo only; no persisted tombstones.
+    const F9_VERSION = "trip-planner-v32-redo67";
     let f9Undo = null, f9UndoTimer = null, f9Deleting = false, f9Restoring = false;
     let f9Origin = null, f9Errors = [], f9DialogOpen = false;
     const f9Clone = value => structuredClone(value);
@@ -9876,7 +9876,7 @@ ${syncPanelHtml(tokens)}
 
 
     /* N3 — local-file candidate; export/import preview, stable record metadata. */
-    const N3_VERSION = 'trip-planner-v32-redo66'; // confirmed cache/version label
+    const N3_VERSION = 'trip-planner-v32-redo67'; // confirmed cache/version label
     const N3_UNKNOWN = '1970-01-01T00:00:00.000Z';
     const n3Tech = new Set(['id','modifiedAt','exportMeta','n3Migration','sourceIds']);
     const n3View = new Set(['collapsedSections','activeTripId','compareTripId','activeSheetId','theme','bottomTabs','n3Settings','layout']);
@@ -10329,7 +10329,7 @@ new MutationObserver(()=>{n31Rows();n31WheelPaint();n31Skin();n31Contrast();n28F
 
 
 /* redo1: only original-source projections, optional endpoints, neutral overlap. */
-const R1='trip-planner-v32-redo66',r1esc=x=>escapeHtml(String(x??''));
+const R1='trip-planner-v32-redo67',r1esc=x=>escapeHtml(String(x??''));
 function r1At(d,t){if(!/^\d{4}-\d{2}-\d{2}$/.test(d||'')||!/^\d{2}:\d{2}$/.test(t||''))return null;const v=Date.parse(d+'T'+t+':00Z');return Number.isFinite(v)?v/60000:null}
 function r1Source(tr){const rows=[];for(const [kind,items,sd,st,ed,et,cat]of [['flights',tr.flights,'depDate','depTime','arrDate','arrTime','flight'],['transport',tr.transport,'startDate','depTime','r1EndDate','r1EndTime','transit'],['hotels',tr.hotels,'checkIn','checkInTime','checkOut','checkOutTime','hotel'],['bookings',tr.bookings,'startDate','timeSlot','r1EndDate','r1EndTime','sight']])for(const x of items||[]){const r17day=kind==='transport'&&x.r17&&!x[st]&&x[ed],a=r1At(x[sd],r17day?'00:00':x[st]),b=r1At(x[ed],x[et]);rows.push({kind,id:x.id,cat:kind==='bookings'?({票券:'ticket',餐廳:'restaurant',體驗:'experience',其他:'other'}[x.bookingType||'票券']||'ticket'):cat,title:x.flightNo?[x.flightNo,x.depAirport?'('+x.depAirport+'→'+(x.arrAirport||'')+')':''].filter(Boolean).join(' '):x.passName||x.name||x.item||'未命名',date:x[sd]||'',time:x[st]||'',endDate:x[ed]||'',endTime:x[et]||'',r17day:!!r17day,r17n:kind==='transport'&&x.r17?.type==='natural'&&!x.r17.override&&x[sd]?+x.r17.count:0,a,b:a!==null&&b!==null&&b>a?b:null})}return rows.sort((x,y)=>(x.a??Infinity)-(y.a??Infinity))}
 function r1On(x,date){const a=r1At(date,'00:00');return a!==null&&(x.a===null?x.date===date:x.b!==null?x.a<a+1440&&x.b>a:x.date===date)}
@@ -10931,6 +10931,28 @@ function mount(){const inputs=[...document.querySelectorAll('#sec-wholeTrip [dat
  if(!days.length)return;
  all.onclick=e=>{e.stopPropagation();const every=days.every(d=>open.has(d.id));for(const d of days)every?open.delete(d.id):open.add(d.id);save();paint()};
  list.before(all);paint()}
+new MutationObserver(mount).observe(document.documentElement,{childList:true,subtree:true});mount();})();
+</script>
+<style>@media screen{#sec-flights .r67-closed>:not(.fl-head):not(.r67-sum):not(.r67-day):not(.r61-more){display:none!important}#sec-flights .r67-card:not(.r67-closed)>.r67-sum{display:none!important}}
+#sec-flights .r67-sum{font-size:13px;font-weight:800;overflow-wrap:anywhere}@media print{.r67-sum{display:none!important}}
+@media screen{html body #root #sec-flights button.r67-day,html body #root #sec-flights button.r67-all{display:block!important;width:100%!important;height:36px!important;min-height:36px!important;padding:0!important;font-size:13px!important}}@media print{html body #sec-flights button.r67-day,html body #sec-flights button.r67-all{display:none!important}}</style>
+<script>
+(()=>{const KEY='r67-open-flights';let open=new Set();try{open=new Set(JSON.parse(localStorage.getItem(KEY)||'[]'))}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify([...open]))}catch{}};
+function button(cls){const b=document.createElement('button');b.type='button';b.className=cls+' no-print rounded-lg border';return b}
+function mount(){const dels=[...document.querySelectorAll('#sec-flights .fl-acts [data-action="del-flight"]')];
+ const cards=dels.map(x=>x.closest('.fl-acts').parentElement);if(!cards.length||cards.every(c=>c.dataset.r67))return;
+ const trip=getActiveTrip();document.querySelector('#sec-flights .r67-all')?.remove();const all=button('r67-all'),list=[];
+ const paint=()=>{for(const d of list){const on=open.has(d.id);d.card.classList.toggle('r67-closed',!on);d.b.textContent=on?'收合':'展開';d.b.setAttribute('aria-expanded',on)}
+  all.textContent=list.every(d=>open.has(d.id))?'全部收合':'全部展開'};
+ cards.forEach((card,i)=>{const fid=dels[i].dataset.flightId,fl=(trip.flights||[]).find(f=>f.id===fid)||{},id=trip.id+'|'+fid;
+  card.querySelector(':scope>.r67-sum')?.remove();card.querySelector(':scope>.r67-day')?.remove();
+  const sum=document.createElement('div'),b=button('r67-day');sum.className='r67-sum';
+  sum.textContent=[fl.depDate||'未定日期',fmt12(fl.depTime),[fl.depAirport,fl.arrAirport].filter(Boolean).join(' → ')].filter(Boolean).join('　');
+  card.dataset.r67='1';card.classList.add('r67-card');card.querySelector(':scope>.fl-head').after(sum);card.append(b);list.push({id,card,b});
+  b.onclick=e=>{e.stopPropagation();open.has(id)?open.delete(id):open.add(id);save();paint()}});
+ all.onclick=e=>{e.stopPropagation();const every=list.every(d=>open.has(d.id));for(const d of list)every?open.delete(d.id):open.add(d.id);save();paint()};
+ cards[0].before(all);paint()}
 new MutationObserver(mount).observe(document.documentElement,{childList:true,subtree:true});mount();})();
 </script>
 </body>
