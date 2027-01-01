@@ -3178,7 +3178,7 @@ html body .n31-rich-actions>label{color:#28332f!important;background-color:#dce4
       shopping: { icon: "🛍️", title: "必買必吃必逛", page: "checklist" },
       checklist: { icon: "🧳", title: "一鍵行前準備清單", page: "checklist" },
       expenses: { icon: "👛", title: "消費分析與旅費記帳", page: "expenses" },
-      split: { icon: "👥", title: "旅伴分攤與轉帳示意圖", page: "split" },
+      split: { icon: "👥", title: "旅伴分攤與轉帳", page: "split" },
       sheets: { icon: "📊", title: "平行多段獨立紀錄表", page: "sheets" }
     };
 
@@ -3897,13 +3897,31 @@ html body .n31-rich-actions>label{color:#28332f!important;background-color:#dce4
     }
     function n2Date(value) {if(!Number.isFinite(Date.parse(value)))return value||'未抓取';return new Date(value).toLocaleString('zh-TW',{hour12:false});}
     function n2RatesHtml(trip) {
-      const codes=[...new Set((trip.expenses||[]).map(e=>String(e.currency||'').trim().toUpperCase()).filter(Boolean))];
-      return '<section class="n2-rates" data-n2-rates><div style="display:flex;justify-content:space-between;gap:8px"><b>匯率管理 · 1 原幣兌台幣</b><button type="button" data-action="n2-update-rates" '+(n2FxBusy?'disabled':'')+'>更新匯率</button></div><details class=n27-info><summary aria-label=匯率與台幣估算說明 title=匯率與台幣估算說明>ℹ️</summary><p>僅供結算參考；所有台幣統計皆為「各幣別原幣先合計再換算」，約至整數。使用最新一組匯率，不記逐筆歷史匯率。</p></details><p>抓取日期：'+escapeHtml(n2Date(n2Fx.fetchedAt))+' · '+(navigator.onLine===false?'離線沿用快取':'自動更新間隔 24 小時')+'</p><p role="status">'+escapeHtml(n2FxMessage)+'</p><table><thead><tr><th>幣別</th><th>台幣係數</th><th>匯率日期</th><th>來源</th></tr></thead><tbody>'+codes.map(c=>{const r=n2Rate(c);return '<tr><td>'+escapeHtml(c)+'</td><td><input type="number" step="any" min="0" aria-label="'+escapeHtml(c)+' 台幣匯率" data-n2-rate="'+escapeHtml(c)+'" value="'+(r?r.rate:'')+'" '+(c==='TWD'?'readonly':'')+'></td><td>'+escapeHtml(n2Date(r?.date))+'</td><td>'+escapeHtml(r?.source||'未知：僅列原幣')+'</td></tr>';}).join('')+'</tbody></table>'+(!codes.length?'<p>本旅程尚無支出。</p>':'')+'<details class=n27-info><summary aria-label=手動匯率規則 title=手動匯率規則>ℹ️</summary><p>手動值不被自動抓取覆蓋；按「更新匯率」且成功後才取代。未知幣別不猜匯率；可在此填入手動值。</p></details><div style="text-align:right"><a href="'+N2_FX_LINK+'" target="_blank" rel="noopener noreferrer">Rates By Exchange Rate API</a></div></section>';
+      const codes=[...new Set((trip.expenses||[]).map(e=>String(e.currency||'').trim().toUpperCase()).filter(c=>c&&c!=='TWD'))];
+      if(!codes.length)return '';
+      let open=false;try{open=localStorage.getItem('r75-fx-open')==='1';}catch(_){}
+      const miss=codes.filter(c=>!n2Rate(c)).length, one=codes.length===1?n2Rate(codes[0]):null;
+      const head=open?'1 原幣兌台幣':codes.length>1?codes.length+' 種外幣':one?'1 '+escapeHtml(codes[0])+' = '+one.rate+'（'+escapeHtml(one.source)+'）':escapeHtml(codes[0])+' 缺匯率';
+      const cards=codes.map(c=>{const r=n2Rate(c);return '<div class="r75-box"><div class="r75-two"><b>'+escapeHtml(c)+'</b><input type="number" step="any" min="0" aria-label="'+escapeHtml(c)+' 台幣匯率" data-n2-rate="'+escapeHtml(c)+'" value="'+(r?r.rate:'')+'"></div><small>'+(r?escapeHtml(r.source)+' · '+escapeHtml(n2Date(r.date)):'缺匯率：僅列原幣，可手動填寫')+'</small></div>';}).join('');
+      return '<section class="r75-fx" data-n2-rates><div class="r75-row"><span><b>匯率</b>　'+head+'</span><button type="button" class="r75-btn" data-action="r75-fx-toggle" aria-expanded="'+open+'">'+(open?'收合':'展開')+'</button></div>'+(miss?'<p class="r75-warn">'+miss+' 種幣別缺匯率，未算入總額</p>':'')+(open?cards+'<p>抓取日期：'+escapeHtml(n2Date(n2Fx.fetchedAt))+' · '+(navigator.onLine===false?'離線沿用快取':'自動更新間隔 24 小時')+'</p><p role="status">'+escapeHtml(n2FxMessage)+'</p><button type="button" class="r75-btn r75-wide" data-action="n2-update-rates" '+(n2FxBusy?'disabled':'')+'>更新匯率</button>':'')+'<p>參考匯率，實際以刷卡／換匯為準</p><a href="'+N2_FX_LINK+'" target="_blank" rel="noopener noreferrer">Rates By Exchange Rate API</a></section>';
     }
+    function r75Confirm(){
+      document.getElementById('r75-confirm')?.remove();
+      const d=document.createElement('dialog');d.id='r75-confirm';d.innerHTML='<b>要更新匯率嗎？</b><p>手動填過的匯率會被新匯率蓋掉。</p><div class="r75-two"><button type="button" class="r75-btn" value="n">取消</button><button type="button" class="r75-btn" value="y">更新</button></div>';
+      d.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;d.close();d.remove();if(b.value==='y')n2FetchFx(true);});
+      d.addEventListener('cancel',()=>d.remove());document.body.append(d);d.showModal();
+    }
+    function r75CurrencyOptions(trip,draft){
+      const used=[...(trip.expenses||[])].reverse().map(e=>e.currency);
+      const list=[...new Set([...used.filter(c=>c in CURRENCY_RATES),...Object.keys(CURRENCY_RATES)])];
+      return list.map(c=>'<option value="'+c+'" '+(draft.currency===c?'selected':'')+'>'+c+'</option>').join('')+'<option value="'+CUSTOM_CURRENCY+'" '+(customCurrencySelected(draft)?'selected':'')+'>其他幣別…</option>';
+    }
+    let r75Trip='';
+    function r75Default(trip){if(r75Trip!==trip.id&&!expDraft.id){r75Trip=trip.id;expDraft.currency=(trip.expenses||[]).at(-1)?.currency||'TWD';}return '';}
     function n2RefreshRates(){document.querySelectorAll('[data-n2-rates]').forEach(el=>{el.outerHTML=n2RatesHtml(getActiveTrip());});}
     n2ReadFx();
     document.addEventListener('change',e=>{const c=e.target.dataset?.n2Rate;if(!c||c==='TWD')return;const v=Number(e.target.value);if(!n2ValidRate(v)){n2FxMessage='請輸入大於 0 的有效匯率；原值未變更。';n2RefreshRates();return;}n2Fx.manual[c]={rate:v,date:new Date().toISOString()};n2FxMessage='已使用手動匯率';n2WriteFx();renderApp();});
-    document.addEventListener('click',e=>{if(e.target.closest('[data-action="n2-update-rates"]'))n2FetchFx(true);});
+    document.addEventListener('click',e=>{if(e.target.closest('[data-action="n2-update-rates"]'))r75Confirm();if(e.target.closest('[data-action="r75-fx-toggle"]')){try{localStorage.setItem('r75-fx-open',localStorage.getItem('r75-fx-open')==='1'?'0':'1');}catch(_){}n2RefreshRates();}});
     window.addEventListener('online',()=>{if(n2FxDue())n2FetchFx(false);});
     window.addEventListener('offline',()=>{n2FxMessage='離線：沿用快取匯率與日期。';n2RefreshRates();});
 
@@ -6295,7 +6313,7 @@ ${dayExpDraft.id ? `<button type="button" data-action="cancel-day-exp-edit">取�
                     const hPct = Math.max(4, Math.round((val / maxDaily) * 100));
                     return `
                       <div class="flex-1 flex flex-col items-center gap-1 h-full justify-end">
-                        <span class="text-[10px] font-mono opacity-75">${val > 0 ? "約 " + val.toLocaleString() : ""}</span>
+                        <span style="${analytics.dailyTotals.length <= 5 ? "white-space:nowrap" : ""}" class="text-[10px] font-mono opacity-75">${val > 0 ? "約 " + val.toLocaleString() : ""}</span>
                         <div class="w-full max-w-[32px] rounded-t-lg" style="height:${hPct}%;background:${val > 0 ? tokens.primary : tokens.line}"></div>
                         <span class="text-[10px] font-bold">D${idx + 1}</span>
                       </div>
@@ -6305,45 +6323,20 @@ ${dayExpDraft.id ? `<button type="button" data-action="cancel-day-exp-edit">取�
               </div>
             </div>
 
-            <div class="p-3 rounded-2xl border space-y-2" style="background:${tokens.softBg};border-color:${tokens.line}">
-              <div class="font-extrabold">＋ 新增消費（主分類＋細分項目快選）</div>
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-                <select data-bind="expDay" class="px-2 py-1.5 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}">
-                  ${(trip.days || []).map((d) => `<option value="${d.dayNumber}" ${Number(expDraft.dayNumber) === Number(d.dayNumber) ? "selected" : ""}>Day ${d.dayNumber}</option>`).join("")}
-                </select>
-                <select data-bind="expMainCat" class="px-2 py-1.5 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}">
-                  ${Object.keys(EXPENSE_TREE).map((c) => `<option value="${c}" ${expDraft.mainCat === c ? "selected" : ""}>${c}</option>`).join("")}
-                </select>
-                <select data-bind="expSubCat" class="px-2 py-1.5 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}">
-                  ${(EXPENSE_TREE[expDraft.mainCat] || []).map((sc) => `<option value="${sc}" ${expDraft.subCat === sc ? "selected" : ""}>${sc}</option>`).join("")}
-                </select>
-                <select data-bind="expPhase" class="px-2 py-1.5 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}">
-                  ${["出發前預訂", "旅途中"].map((ph) => `<option value="${ph}" ${expDraft.phase === ph ? "selected" : ""}>${ph}</option>`).join("")}
-                </select>
-              </div>
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-                <input type="text" value="${escapeHtml(expDraft.title)}" data-bind="expTitle" placeholder="項目說明（選填）"
-                  class="col-span-2 px-2.5 py-1.5 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
-                <div class="flex flex-wrap gap-1">
-                  <input type="number" value="${escapeHtml(expDraft.amount)}" data-bind="expAmount" placeholder="金額"
-                    class="w-full px-2.5 py-1.5 rounded-xl border font-mono outline-none" style="min-width:0;flex:1;width:0;background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
-                  <select data-bind="expCur" class="px-1.5 py-1.5 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}">
-                    ${currencyOptionsHtml(expDraft)}
-                  </select>
+            ${r75Default(trip)}<div class="r75-box">
+<b>＋ 新增消費</b>
+<div class="r75-two"><select aria-label="日期" data-bind="expDay">${(trip.days || []).map((d) => `<option value="${d.dayNumber}" ${Number(expDraft.dayNumber) === Number(d.dayNumber) ? "selected" : ""}>Day ${d.dayNumber}</option>`).join("")}</select>
+<select aria-label="階段" data-bind="expPhase">${["出發前預訂", "旅途中"].map((v) => `<option value="${v}" ${expDraft.phase === v ? "selected" : ""}>${v}</option>`).join("")}</select>
+<select aria-label="主分類" data-bind="expMainCat">${Object.keys(EXPENSE_TREE).map((v) => `<option value="${v}" ${expDraft.mainCat === v ? "selected" : ""}>${v}</option>`).join("")}</select>
+<select aria-label="細分項目" data-bind="expSubCat">${(EXPENSE_TREE[expDraft.mainCat] || []).map((v) => `<option value="${v}" ${expDraft.subCat === v ? "selected" : ""}>${v}</option>`).join("")}</select></div>
+<input type="text" value="${escapeHtml(expDraft.title)}" data-bind="expTitle" placeholder="項目說明（選填）" />
+<div class="r75-two"><input type="number" value="${escapeHtml(expDraft.amount)}" data-bind="expAmount" placeholder="金額" inputmode="decimal" />
+<select aria-label="幣別" data-bind="expCur">${r75CurrencyOptions(trip, expDraft)}</select></div>
 ${customCurrencyInputHtml(expDraft, "expCustomCurrency")}
-                </div>
-                <div class="flex gap-1">
-                  <select data-bind="expPayer" class="flex-1 px-2 py-1.5 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}">
-                    ${f6PayerOptions(trip, expDraft)}
-                  </select>
-                  <button type="button" data-action="add-exp" class="px-3 py-1.5 rounded-xl font-extrabold text-white shrink-0"
-                    style="background:${tokens.primary}">${expDraft.id ? "儲存修改" : "加入"}</button>
-${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編輯</button>` : ""}
-                </div>
-              </div>
-            </div>
-
-            <div class="flex flex-wrap gap-1.5">
+<label class="r75-two"><span>付款人</span><select data-bind="expPayer">${f6PayerOptions(trip, expDraft)}</select></label>
+<div class="r75-two"><button type="button" class="r75-btn" data-action="add-exp">${expDraft.id ? "儲存修改" : "加入"}</button>${expDraft.id ? `<button type="button" class="r75-btn" data-action="cancel-exp-edit">取消編輯</button>` : ""}</div>
+</div>
+<div class="r75-search">
               <input type="text" value="${escapeHtml(expSearch)}" data-bind="expSearch" placeholder="搜尋項目、付款人..."
                 class="flex-1 min-w-[130px] px-2.5 py-1.5 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}" />
               <select data-bind="expFilterCat" class="px-2 py-1.5 rounded-xl border outline-none" style="background:${tokens.inputBg};border-color:${tokens.line};color:${tokens.ink}">
@@ -6357,28 +6350,14 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
             </div>
 
             <div class="space-y-1.5" data-n2-results="expSearch">
-              ${filteredExps
-                .map((exp) => {
-                  const twd = expenseTwd(exp);
-                  return `
-                    <div class="p-2.5 rounded-xl border flex items-center justify-between gap-2" style="background:${tokens.softBg};border-color:${tokens.line}">
-                      <div>
-                        <div class="font-extrabold">[${escapeHtml(exp.mainCat)} · ${escapeHtml(exp.subCat)}] ${escapeHtml(exp.title)}</div>
-                        <div class="text-[11px] opacity-75">Day ${exp.dayNumber} · ${escapeHtml(exp.phase)} · 付款人：${escapeHtml(f6Name(trip, exp.payer))}</div>
-                      </div>
-                      <div class="flex items-center gap-2">
-                        <div class="text-right font-mono">
-                          <div class="font-extrabold">${twd === null ? "匯率未知" : "約 $" + twd.toLocaleString() + " TWD"}</div>
-                          ${exp.currency !== "TWD" ? `<div class="text-[10px] opacity-75">${Number(exp.amount).toLocaleString()} ${escapeHtml(exp.currency)}</div>` : ""}
-                        </div>
-                        <button type="button" data-action="edit-exp" data-exp-id="${escapeHtml(exp.id)}">編輯</button>
-                        <button type="button" data-action="del-exp" data-exp-id="${escapeHtml(exp.id)}" class="text-rose-500 font-bold">✕</button>
-                      </div>
-                    </div>
-                  `;
-                })
-                .join("")}
-            </div>
+${filteredExps.map((exp) => { const twd = expenseTwd(exp); return `
+<div class="r75-box r75-exp justify-between">
+<div class="r75-main"><strong>${escapeHtml(exp.title || exp.subCat)}</strong><b>${twd === null ? "匯率未知" : "約 $" + twd.toLocaleString()}</b></div>
+<div class="r75-main"><small>Day ${exp.dayNumber} · ${escapeHtml(exp.mainCat)} · ${escapeHtml(f6Name(trip, exp.payer))} 付</small><small>${exp.currency !== "TWD" ? `${Number(exp.amount).toLocaleString()} ${escapeHtml(exp.currency)}` : ""}</small></div>
+<div><button type="button" data-action="edit-exp" data-exp-id="${escapeHtml(exp.id)}">編輯</button><button type="button" data-action="del-exp" data-exp-id="${escapeHtml(exp.id)}">✕</button></div>
+</div>`; }).join("")}
+</div>
+</div>
           </div>
         `;
       }
@@ -6397,37 +6376,13 @@ ${expDraft.id ? `<button type="button" data-action="cancel-exp-edit">取消編�
               ${
                 analytics.transfers.length === 0
                   ? `<div class="p-3 rounded-2xl border text-center opacity-75" style="background:${tokens.softBg};border-color:${tokens.line}">目前大家已平均分攤，無需額外轉帳。</div>`
-                  : analytics.transfers
-                      .map((tr, idx) => {
-                        const settled = Boolean(trip.settledTransfers?.[tr.key]);
-                        return `
-                          <div class="p-3 rounded-2xl border flex items-center gap-3" style="background:${tokens.softBg};border-color:${tokens.line};opacity:${settled ? "0.6" : "1"}">
-                            <div class="text-[11px] font-mono opacity-65 pr-2 border-r border-dashed" style="border-color:${tokens.line}">No.${String(idx + 1).padStart(2, "0")}</div>
-                            <div class="flex-1 space-y-2">
-                              <div class="flex items-center justify-between text-center">
-                                <div>
-                                  <div class="w-9 h-9 mx-auto rounded-full border-2 flex items-center justify-center font-extrabold">${escapeHtml(tr.from.slice(0, 1))}</div>
-                                  <div class="text-[11px] font-bold mt-0.5">${escapeHtml(f6Name(trip, tr.from))}</div>
-                                </div>
-                                <div>
-                                  <div class="font-mono font-extrabold text-base">${n2TransferHtml(tr)}</div>
-                                  <div class="text-xs opacity-60">───────→</div>
-                                </div>
-                                <div>
-                                  <div class="w-9 h-9 mx-auto rounded-full border-2 flex items-center justify-center font-extrabold">${escapeHtml(tr.to.slice(0, 1))}</div>
-                                  <div class="text-[11px] font-bold mt-0.5">${escapeHtml(f6Name(trip, tr.to))}</div>
-                                </div>
-                              </div>
-                              <button type="button" data-action="toggle-transfer" data-tkey="${escapeHtml(tr.key)}"
-                                class="w-full py-1.5 rounded-xl font-extrabold text-xs"
-                                style="background:${settled ? tokens.cardBg : tokens.primary};color:${settled ? tokens.ink : "#ffffff"}">
-                                ${settled ? "✓ 已標記轉帳完成" : "標記已轉帳"}
-                              </button>
-                            </div>
-                          </div>
-                        `;
-                      })
-                      .join("")
+                  : [...analytics.transfers.reduce((m, tr) => { const key = (tr.currencies || []).map((c) => c.currency).sort().join("＋"); return m.set(key, [...(m.get(key) || []), tr]); }, new Map())]
+.map(([cur, list]) => `<b class="r75-group">${escapeHtml(cur)}</b>` + list.map((tr) => { const settled = Boolean(trip.settledTransfers?.[tr.key]); return `
+<div class="r75-box r75-tr" style="opacity:${settled ? "0.6" : "1"}">
+<b>${escapeHtml(f6Name(trip, tr.from))} → ${escapeHtml(f6Name(trip, tr.to))}</b>
+<div class="r75-amt">${n2TransferHtml(tr)}</div>
+<button type="button" class="r75-btn r75-wide" data-action="toggle-transfer" data-tkey="${escapeHtml(tr.key)}">${settled ? "✓ 已標記轉帳完成" : "標記已轉帳"}</button>
+</div>`; }).join("")).join("")
               }
             </div>
 
@@ -9501,8 +9456,8 @@ ${syncPanelHtml(tokens)}
     });
 
 
-    // F9 · trip-planner-v32-redo74. In-memory undo only; no persisted tombstones.
-    const F9_VERSION = "trip-planner-v32-redo74";
+    // F9 · trip-planner-v32-redo75. In-memory undo only; no persisted tombstones.
+    const F9_VERSION = "trip-planner-v32-redo75";
     let f9Undo = null, f9UndoTimer = null, f9Deleting = false, f9Restoring = false;
     let f9Origin = null, f9Errors = [], f9DialogOpen = false;
     const f9Clone = value => structuredClone(value);
@@ -9856,7 +9811,7 @@ ${syncPanelHtml(tokens)}
 
 
     /* N3 — local-file candidate; export/import preview, stable record metadata. */
-    const N3_VERSION = 'trip-planner-v32-redo74'; // confirmed cache/version label
+    const N3_VERSION = 'trip-planner-v32-redo75'; // confirmed cache/version label
     const N3_UNKNOWN = '1970-01-01T00:00:00.000Z';
     const n3Tech = new Set(['id','modifiedAt','exportMeta','n3Migration','sourceIds']);
     const n3View = new Set(['collapsedSections','activeTripId','compareTripId','activeSheetId','theme','bottomTabs','n3Settings','layout']);
@@ -10309,7 +10264,7 @@ new MutationObserver(()=>{n31Rows();n31WheelPaint();n31Skin();n31Contrast();n28F
 
 
 /* redo1: only original-source projections, optional endpoints, neutral overlap. */
-const R1='trip-planner-v32-redo74',r1esc=x=>escapeHtml(String(x??''));
+const R1='trip-planner-v32-redo75',r1esc=x=>escapeHtml(String(x??''));
 function r1At(d,t){if(!/^\d{4}-\d{2}-\d{2}$/.test(d||'')||!/^\d{2}:\d{2}$/.test(t||''))return null;const v=Date.parse(d+'T'+t+':00Z');return Number.isFinite(v)?v/60000:null}
 function r1Source(tr){const rows=[];for(const [kind,items,sd,st,ed,et,cat]of [['flights',tr.flights,'depDate','depTime','arrDate','arrTime','flight'],['transport',tr.transport,'startDate','depTime','r1EndDate','r1EndTime','transit'],['hotels',tr.hotels,'checkIn','checkInTime','checkOut','checkOutTime','hotel'],['bookings',tr.bookings,'startDate','timeSlot','r1EndDate','r1EndTime','sight']])for(const x of items||[]){const r17day=kind==='transport'&&x.r17&&!x[st]&&x[ed],a=r1At(x[sd],r17day?'00:00':x[st]),b=r1At(x[ed],x[et]);rows.push({kind,id:x.id,cat:kind==='bookings'?({票券:'ticket',餐廳:'restaurant',體驗:'experience',其他:'other'}[x.bookingType||'票券']||'ticket'):cat,title:x.flightNo?[x.flightNo,x.depAirport?'('+x.depAirport+'→'+(x.arrAirport||'')+')':''].filter(Boolean).join(' '):x.passName||x.name||x.item||'未命名',date:x[sd]||'',time:x[st]||'',endDate:x[ed]||'',endTime:x[et]||'',r17day:!!r17day,r17n:kind==='transport'&&x.r17?.type==='natural'&&!x.r17.override&&x[sd]?+x.r17.count:0,a,b:a!==null&&b!==null&&b>a?b:null})}return rows.sort((x,y)=>(x.a??Infinity)-(y.a??Infinity))}
 function r1On(x,date){const a=r1At(date,'00:00');return a!==null&&(x.a===null?x.date===date:x.b!==null?x.a<a+1440&&x.b>a:x.date===date)}
@@ -10857,6 +10812,25 @@ const h=document.createElement('div');h.className='fh';h.textContent='字體（�
 for(const [id] of F){const b=document.createElement('button');b.type='button';b.dataset.f=id;b.onclick=()=>{const r=document.createElement('input');r.type='radio';r.setAttribute('data-n30-font','');r.value=id;r.hidden=true;document.body.append(r);r.dispatchEvent(new Event('change',{bubbles:true}));r.remove();setTimeout(apply,50);};g.append(b);}
 d.append(h,g);paint();}
 new MutationObserver(()=>{mount();apply();}).observe(document.documentElement,{childList:true,subtree:true});setInterval(apply,1000);})();</script>
+<style id="r75-css">
+html body #root .r75-box,html body #root .r75-fx{display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid #9aab9f;border-radius:16px;font-size:13px;min-width:0}
+html body #root .r75-fx p{font-size:12px;margin:0}html body #root .r75-fx a{font-size:12px;text-decoration:underline}
+html body #root .r75-box small{font-size:12px}
+.r75-two{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:center}
+.r75-row,.r75-main{display:flex;justify-content:space-between;gap:8px;align-items:center;min-width:0}.r75-main>*{min-width:0;overflow-wrap:anywhere}
+html body #root .r75-box input,html body #root .r75-box select,html body #root .r75-fx input,html body #root .r75-search input,html body #root .r75-search select{width:100%!important;min-width:0!important;height:40px;font-size:16px;box-sizing:border-box}
+.r75-search{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.r75-search>:first-child{grid-column:1/-1}
+html body .r75-btn{min-height:36px;padding:0 14px;border:1px solid #9aab9f;border-radius:12px;background:#dde4dc;color:#26302b;font-size:13px;font-weight:700}
+html body .r75-wide{width:100%}
+html body #root .r75-exp.r61-card{padding-right:52px!important;display:flex}
+html body #root .r75-box input{border:1px solid #9aab9f!important;border-radius:12px;padding:0 10px;background:#fbfaf6;color:#26302b}
+.r75-two>.r75-btn:only-child{grid-column:1/-1}
+.r75-warn{color:#8a3b2c}.r75-group{display:block;font-size:13px;margin:8px 0 4px}.r75-tr{margin-bottom:8px}
+.r75-amt .n2-native{display:block;text-align:right;font-size:20px;font-weight:800}.r75-amt .n2-reference{display:block;font-size:12px}
+#r75-confirm{width:min(320px,90vw);border:1px solid #9aab9f;border-radius:16px;padding:16px;font-size:13px;margin:auto}#r75-confirm p{margin:8px 0 12px}
+#r75-confirm::backdrop{background:rgba(0,0,0,.55)}
+@media print{.r75-fx button,#r75-confirm{display:none!important}}
+</style>
 <style id="r61-css">
 .r61-card{position:relative!important;padding-right:52px!important;cursor:pointer}
 .r61-hide{display:none!important}
@@ -10875,8 +10849,8 @@ html body #root .r62-bottom .r1-event{border:0!important;border-radius:0!importa
 </style>
 <script>
 (()=>{
-const DEL='[data-action="del-flight"],[data-action="del-hotel"],[data-action="del-transit"],[data-action="del-booking"]';
-const EDIT='[data-action="f9-edit-flight"],[data-action="f9-edit-hotel"],[data-r1-kind]';
+const DEL='[data-action="del-flight"],[data-action="del-hotel"],[data-action="del-transit"],[data-action="del-booking"],[data-action="del-exp"]';
+const EDIT='[data-action="edit-exp"],[data-action="f9-edit-flight"],[data-action="f9-edit-hotel"],[data-r1-kind]';
 const map=new WeakMap();
 const live=el=>el.isConnected?el:document.querySelector(el.tagName.toLowerCase()+[...el.attributes].filter(a=>a.name.startsWith('data-')).map(a=>'['+a.name+'="'+CSS.escape(a.value)+'"]').join(''))||el;
 function mount(){
