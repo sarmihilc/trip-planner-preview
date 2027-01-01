@@ -4662,19 +4662,8 @@ html body .n31-rich-actions>label{color:#28332f!important;background-color:#dce4
               </h2>
 
               <div class="space-y-1.5 print-break-avoid">
-                <div class="font-extrabold text-zinc-800">🗺️ 整趟旅程一覽（共 ${trip.daysCount} 天 / ${wholeStats.totalActs} 個主線活動）</div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-                  ${(trip.days || [])
-                    .map(
-                      (d, idx) => `
-                    <div class="px-2.5 py-1.5 rounded-lg border border-zinc-300 flex items-center justify-between gap-2">
-                      <span><strong>Day ${d.dayNumber}</strong> ${escapeHtml(formatOffsetDate(trip.startDate, idx))}：${escapeHtml(d.cityTheme || d.dayHighlight || "（未填路線）")}</span>
-                      <span class="text-zinc-500 shrink-0">${(d.tracks?.A?.items || []).length} 項</span>
-                    </div>
-                  `
-                    )
-                    .join("")}
-                </div>
+                <div class="font-extrabold text-zinc-800">🗺️ 整趟旅程一覽（共 ${trip.daysCount} 天 / ${wholeStats.totalActs} 筆）</div>
+                <div class="space-y-1.5">${r69Print(trip)}</div>
                 ${renderRichExtrasForPrint(trip.sectionExtras?.wholeTrip, "整趟一覽")}
               </div>
 
@@ -4820,16 +4809,7 @@ html body .n31-rich-actions>label{color:#28332f!important;background-color:#dce4
                       <div class="${d.parallelMode ? "grid grid-cols-1 sm:grid-cols-2 gap-2.5" : "space-y-1"}">
                         <div class="${d.parallelMode ? "p-2 rounded-lg border border-zinc-200" : ""}">
                           ${d.parallelMode ? `<div class="font-bold text-[11px] mb-1">🅰️ 方案 A（主線行程）</div>` : ""}
-                          ${
-                            itemsA.length > 0
-                              ? itemsA
-                                  .map((it) => {
-                                    const cm = TL_CATEGORIES.find((c) => c.key === it.cat);
-                                    return `<div>• <span class="font-mono font-bold">${escapeHtml(fmt12(it.time) || "--:--")}</span> ${cm?.label.split(" ")[0] || "📍"} <strong>${escapeHtml(it.title)}</strong>${it.note ? `（${escapeHtml(it.note)}）` : ""}</div>`;
-                                  })
-                                  .join("")
-                              : `<div class="text-zinc-400">（無時間點紀錄）</div>`
-                          }
+                          ${r71PrintDay(trip, idx)}
                         </div>
 
                         ${
@@ -9521,8 +9501,8 @@ ${syncPanelHtml(tokens)}
     });
 
 
-    // F9 · trip-planner-v32-redo68. In-memory undo only; no persisted tombstones.
-    const F9_VERSION = "trip-planner-v32-redo68";
+    // F9 · trip-planner-v32-redo71. In-memory undo only; no persisted tombstones.
+    const F9_VERSION = "trip-planner-v32-redo71";
     let f9Undo = null, f9UndoTimer = null, f9Deleting = false, f9Restoring = false;
     let f9Origin = null, f9Errors = [], f9DialogOpen = false;
     const f9Clone = value => structuredClone(value);
@@ -9876,7 +9856,7 @@ ${syncPanelHtml(tokens)}
 
 
     /* N3 — local-file candidate; export/import preview, stable record metadata. */
-    const N3_VERSION = 'trip-planner-v32-redo68'; // confirmed cache/version label
+    const N3_VERSION = 'trip-planner-v32-redo71'; // confirmed cache/version label
     const N3_UNKNOWN = '1970-01-01T00:00:00.000Z';
     const n3Tech = new Set(['id','modifiedAt','exportMeta','n3Migration','sourceIds']);
     const n3View = new Set(['collapsedSections','activeTripId','compareTripId','activeSheetId','theme','bottomTabs','n3Settings','layout']);
@@ -10329,14 +10309,14 @@ new MutationObserver(()=>{n31Rows();n31WheelPaint();n31Skin();n31Contrast();n28F
 
 
 /* redo1: only original-source projections, optional endpoints, neutral overlap. */
-const R1='trip-planner-v32-redo68',r1esc=x=>escapeHtml(String(x??''));
+const R1='trip-planner-v32-redo71',r1esc=x=>escapeHtml(String(x??''));
 function r1At(d,t){if(!/^\d{4}-\d{2}-\d{2}$/.test(d||'')||!/^\d{2}:\d{2}$/.test(t||''))return null;const v=Date.parse(d+'T'+t+':00Z');return Number.isFinite(v)?v/60000:null}
 function r1Source(tr){const rows=[];for(const [kind,items,sd,st,ed,et,cat]of [['flights',tr.flights,'depDate','depTime','arrDate','arrTime','flight'],['transport',tr.transport,'startDate','depTime','r1EndDate','r1EndTime','transit'],['hotels',tr.hotels,'checkIn','checkInTime','checkOut','checkOutTime','hotel'],['bookings',tr.bookings,'startDate','timeSlot','r1EndDate','r1EndTime','sight']])for(const x of items||[]){const r17day=kind==='transport'&&x.r17&&!x[st]&&x[ed],a=r1At(x[sd],r17day?'00:00':x[st]),b=r1At(x[ed],x[et]);rows.push({kind,id:x.id,cat:kind==='bookings'?({票券:'ticket',餐廳:'restaurant',體驗:'experience',其他:'other'}[x.bookingType||'票券']||'ticket'):cat,title:x.flightNo?[x.flightNo,x.depAirport?'('+x.depAirport+'→'+(x.arrAirport||'')+')':''].filter(Boolean).join(' '):x.passName||x.name||x.item||'未命名',date:x[sd]||'',time:x[st]||'',endDate:x[ed]||'',endTime:x[et]||'',r17day:!!r17day,r17n:kind==='transport'&&x.r17?.type==='natural'&&!x.r17.override&&x[sd]?+x.r17.count:0,a,b:a!==null&&b!==null&&b>a?b:null})}return rows.sort((x,y)=>(x.a??Infinity)-(y.a??Infinity))}
 function r1On(x,date){const a=r1At(date,'00:00');return a!==null&&(x.a===null?x.date===date:x.b!==null?x.a<a+1440&&x.b>a:x.date===date)}
 function r1Duration(a,b){let n=b-a;const d=Math.floor(n/1440);n%=1440;const h=Math.floor(n/60),m=n%60;return (Math.floor(a/1440)!==Math.floor((b-1)/1440)?'跨日重疊 ':'重疊 ')+[d?d+' 天':'',h?h+' 小時':'',m?m+' 分':''].filter(Boolean).join(' ')}
 function r1Overlap(x,all){if(x.a===null||x.b===null)return [];return all.filter(y=>y!==x&&![x.kind,y.kind].sort().join().startsWith('bookings,transport')&&y.a!==null&&y.b!==null&&Math.min(x.b,y.b)>Math.max(x.a,y.a)).map(y=>r1Duration(Math.max(x.a,y.a),Math.min(x.b,y.b))+' · '+y.title+(x.kind==='hotels'&&y.kind==='hotels'?' · 住宿時段重疊；換宿當天重疊屬正常情況，可照常儲存':''))}
 function r1Card(x,all,date){let rail='';if(x.a!==null&&x.b!==null&&date){const t=r1At(date,'00:00'),a=Math.max(0,x.a-t),b=Math.min(1440,x.b-t);if(b>a)rail='<div class="r1-rail" aria-label="當日連續時間區塊"><i style="left:'+(a/14.4)+'%;width:'+((b-a)/14.4)+'%"></i></div>'}const complete=x.b!==null,text=x.r17n>0?window.spanDays(x.date,x.r17n):window.niceDate((x.date||'未填日期')+(x.r17day?'':' '+(x.time||'未填時間')))+(complete?' → '+window.niceDate(x.endDate+' '+x.endTime):' · 未提供結束時間');return '<article class="r1-event" data-r1-ref="'+r1esc(x.kind+':'+x.id)+'"><div class="r1-top"><strong>'+r1esc(x.title)+'</strong><button type="button" data-r1-kind="'+x.kind+'" data-r1-id="'+r1esc(x.id)+'">編輯原筆</button></div><div class="r1-line">'+r1esc(text)+'</div>'+rail+r1Overlap(x,all).map(s=>'<div class="r1-overlap">'+r1esc(s)+'</div>').join('')+'</article>'}
-function r1Agenda(tr,date,all=r1Source(tr)){const rows=all.filter(x=>r1On(x,date));return '<div class="r1-agenda"><div class="r1-caption">'+r1esc(date||'未設定日期')+' · 00:00—24:00</div>'+rows.map(x=>r1Card(x,all,date)).join('')+(!rows.length?'<div class="r1-empty">此日尚無航班／交通／住宿／票券；手動活動維持原有清單。</div>':'')+'</div>'}
+function r1Agenda(tr,date,all=r1Source(tr)){const rows=all.filter(x=>r1On(x,date)),shown=new Set(rows.map(x=>x.kind+':'+x.id)),cont=(r69Group(tr).days.find(y=>y.date&&y.date===date)?.cont||[]).filter(c=>!shown.has(c.ref));return '<div class="r1-agenda"><div class="r1-caption">'+r1esc(date||'未設定日期')+' · 00:00—24:00</div>'+cont.map(r69Cont).join('')+rows.map(x=>r1Card(x,all,date)).join('')+(!rows.length&&!cont.length?'<div class="r1-empty">此日尚無航班／交通／住宿／票券；手動活動維持原有清單。</div>':'')+'</div>'}
 const r1StatsBase=computeWholeTripStats;computeWholeTripStats=function(tr){const s=r1StatsBase(tr);for(const x of r1Source(tr)){s.totalActs++;s.counts[x.cat]=(s.counts[x.cat]||0)+1}return s};
 function r1View(tr){const sort=(list,d,t)=>[...(list||[])].sort((a,b)=>(r1At(a[d],a[t])??Infinity)-(r1At(b[d],b[t])??Infinity));return {...tr,transport:sort(tr.transport,'startDate','depTime'),bookings:sort(tr.bookings,'startDate','timeSlot'),hotels:sort(tr.hotels,'checkIn','checkInTime')}}
 function r1Ends(kind,d){return '<details class="r2-optional"><summary>結束日期時間（選填，需要時展開）</summary><div class="r1-ends"><label>結束日期（選填）<input aria-label="結束日期（選填）" type="date" data-r1-end="r1EndDate" data-r1-draft="'+kind+'" value="'+r1esc(d.r1EndDate||'')+'"></label><label>結束時間（選填）<input aria-label="結束時間（選填）" type="time" data-r1-end="r1EndTime" data-r1-draft="'+kind+'" value="'+r1esc(d.r1EndTime||'')+'"></label><small>完整起訖才顯示連續區塊並計算重疊；原日期區間不推算結束時間。</small></div></details>'}
@@ -10377,6 +10357,69 @@ renderSectionBodyHtml=function(sec,tr,t,a,w){const box=document.createElement('t
  if(sec==='bookings'){const add=box.content.querySelector('[data-action="add-booking"]');if(add){const row=document.createElement('div');row.className='r59-actions';const cancel=box.content.querySelector('[data-r1-cancel="booking"]');add.before(row);row.append(add);if(cancel)row.append(cancel);}}
  return box.innerHTML;
 };
+/* redo71: 整趟旅程一覽併成一份每日清單；只讀取各區資料，不建立副本 */
+const R69_KEY='r69-open';let r69Open=new Set();try{r69Open=new Set(JSON.parse(localStorage.getItem(R69_KEY)||'[]'))}catch{}
+function r69Days(a,b){return Math.round((Date.parse(b)-Date.parse(a))/86400000)}
+function r69Group(tr){
+ const all=r1Source(tr),iso=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||''),nice=v=>iso(v)?window.niceDate(v):'';
+ const days=(tr.days||[]).map((d,i)=>({d,date:tr.startDate?addDaysToStr(tr.startDate,i):'',cont:[],rows:[]})),undated=[];
+ for(const x of all){
+  const raw=(tr[x.kind]||[]).find(v=>v.id===x.id)||{},icon=(TL_CATEGORIES.find(k=>k.key===x.cat)?.label||'').split(' ')[0];
+  let end=[x.endDate,x.kind==='transport'||x.kind==='bookings'?raw.endDate:'',x.r17n>0&&iso(x.date)?addDaysToStr(x.date,x.r17n-1):''].filter(iso).sort().pop()||'';
+  if(!iso(x.date)||end<x.date)end=x.date;
+  const span=iso(x.date)?r69Days(x.date,end):0;
+  const home=days.find(y=>y.date&&y.date===x.date);
+  const subs=[];
+  if(x.kind==='hotels')subs.push(span>0?'入住・共 '+span+' 晚':'入住');
+  else if(x.kind==='flights'){if(x.endTime||span)subs.push('抵達 '+(span?nice(end)+' ':'')+x.endTime)}
+  else if(span>0)subs.push('使用至 '+nice(end));
+  if(!home)subs.unshift(x.date?(tr.startDate?'旅程日期外：':'日期：')+nice(x.date):'未填日期');
+  (home?home.rows:undated).push({time:x.time,cat:x.cat,title:x.title,subs,warns:r1Overlap(x,all),kind:x.kind,id:x.id});
+  const cont=(label,text)=>({label,text,ref:x.kind+':'+x.id});
+  if(span>0)for(const y of days){if(!y.date||y.date<=x.date||y.date>end)continue;const n=r69Days(x.date,y.date);
+   if(x.kind==='hotels')y.cont.push(y.date===end?cont('退房',icon+' '+x.title+(x.endTime?'　'+x.endTime+' 前':'')):cont('連住',icon+' '+x.title+'　第 '+(n+1)+'／'+span+' 晚'));
+   else if(x.kind==='flights'){if(y.date===end)y.cont.push(cont('抵達',icon+' '+x.title+(x.endTime?'　'+x.endTime:'')))}
+   else y.cont.push(cont('續用',icon+' '+x.title+'　第 '+(n+1)+'／'+(span+1)+' 天'))}
+ }
+ for(const y of days)for(const it of y.d.tracks?.A?.items||[])y.rows.push({time:it.time,cat:it.cat,title:it.title||'未命名',subs:[],warns:[],note:it.note||''});
+ const byTime=(a,b)=>(a.time||'99').localeCompare(b.time||'99');for(const y of days)y.rows.sort(byTime);undated.sort(byTime);
+ return {days,undated};
+}
+const r69Label=c=>TL_CATEGORIES.find(k=>k.key===c)?.label||'🏛 景點';
+const r69Cont=c=>'<div class="r69-row r69-cont"><time>'+c.label+'</time><div class="r69-m">'+r1esc(c.text)+'</div></div>';
+/* redo71: 列印版每日行程加入各區資料；只讀取，不建立副本 */
+function r71PrintDay(tr,i){
+ const y=r69Group(tr).days[i];if(!y)return '';
+ const rows=y.rows.map(r=>{const icon=(TL_CATEGORIES.find(c=>c.key===r.cat)?.label||'📍').split(' ')[0],note=r.kind?r.subs.filter(Boolean).join('；'):r.note;return '<div>• <span class="font-mono font-bold">'+escapeHtml(fmt12(r.time)||'--:--')+'</span> '+icon+' <strong>'+escapeHtml(r.title)+'</strong>'+(note?'（'+escapeHtml(note)+'）':'')+r.warns.map(w=>'<div class="text-zinc-600">※ '+escapeHtml(w)+'</div>').join('')+'</div>'});
+ return y.cont.map(c=>'<div class="text-zinc-500">'+c.label+'　'+escapeHtml(c.text)+'</div>').join('')+rows.join('')||'<div class="text-zinc-400">（無時間點紀錄）</div>';
+}
+function r69Print(tr){
+ const {days,undated}=r69Group(tr);
+ const line=r=>'<div>'+r1esc((r.time||'—')+'　'+r69Label(r.cat)+'　'+r.title+(r.subs.length?'（'+r.subs.join('；')+'）':''))+r.warns.map(w=>'<div class="text-zinc-600">※ '+r1esc(w)+'</div>').join('')+'</div>';
+ const box=(head,body)=>'<div class="px-2.5 py-1.5 rounded-lg border border-zinc-300 print-break-avoid"><div><strong>'+head+'</strong></div>'+body+'</div>';
+ return days.map((y,i)=>box('Day '+y.d.dayNumber+' '+r1esc(formatOffsetDate(tr.startDate,i))+'：'+r1esc(y.d.cityTheme||y.d.dayHighlight||'（未填路線）')+'・'+y.rows.length+' 筆',y.cont.map(c=>'<div class="text-zinc-500">'+c.label+'　'+r1esc(c.text)+'</div>').join('')+y.rows.map(line).join(''))).join('')+(undated.length?box('未排日期・'+undated.length+' 筆',undated.map(line).join('')):'');
+}
+function r69List(tr,tokens){
+ const {days,undated}=r69Group(tr);
+ const nice=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||'')?window.niceDate(v):'';
+ const tag=c=>'<span class="r69-tag">'+r1esc(r69Label(c))+'</span>';
+ const row=r=>'<div class="r69-row"><time>'+r1esc(r.time||'—')+'</time><div class="r69-m">'+tag(r.cat)+'<strong>'+r1esc(r.title)+'</strong>'+r.subs.filter(Boolean).map(t=>'<small>'+r1esc(t)+'</small>').join('')+r.warns.map(t=>'<div class="r69-warn">'+r1esc(t)+'</div>').join('')+'</div>'+(r.kind?'<button type="button" class="r69-btn r69-edit" data-r1-kind="'+r.kind+'" data-r1-id="'+r1esc(r.id)+'">編輯原筆</button>':'')+'</div>';
+ const sorted=list=>list.map(row).join('');
+ const toggle=key=>'<button type="button" class="r69-btn r69-t" data-r69="'+r1esc(key)+'" aria-expanded="'+r69Open.has(key)+'">'+(r69Open.has(key)?'收合':'展開')+'</button>';
+ const card=(key,head,rows)=>'<div class="r69-card p-3 rounded-2xl border'+(r69Open.has(key)?'':' r69-closed')+'" style="background:'+tokens.softBg+';border-color:'+tokens.line+'"><div class="r69-head">'+head+toggle(key)+'</div><div class="r69-rows">'+rows+'</div></div>';
+ let out=days.map((y,i)=>{const d=y.d,no=String(d.dayNumber).padStart(2,'0');return card(tr.id+'|'+d.id,
+  '<div class="r69-d text-white" style="background:'+tokens.primary+'">DAY<br>'+no+'</div><div class="r69-h"><div class="r69-date">'+r1esc(nice(y.date)||'第 '+d.dayNumber+' 天')+'・'+y.rows.length+' 筆</div><input type="text" value="'+r1esc(d.cityTheme||'')+'" data-bind="dayCityTheme" data-day-id="'+r1esc(d.id)+'" placeholder="輸入當天路線標題" class="w-full bg-transparent font-extrabold outline-none border-b border-dashed" style="border-color:'+tokens.line+';color:'+tokens.ink+'"></div><button type="button" class="r69-btn r69-sq" data-action="go-page" data-page="days" data-goto-day="'+r1esc(d.id)+'" aria-label="到每日行程新增">＋</button>',
+  y.cont.map(r69Cont).join('')+sorted(y.rows)||'<div class="r69-row r69-cont">尚無資料</div>')}).join('');
+ if(undated.length)out+=card(tr.id+'|undated','<div class="r69-h"><strong>未排日期</strong><div class="r69-date">'+undated.length+' 筆</div></div>',sorted(undated));
+ const keys=[...days.map(y=>tr.id+'|'+y.d.id),...(undated.length?[tr.id+'|undated']:[])];
+ return '<button type="button" class="r69-btn r69-all" data-r69-all>'+(keys.every(k=>r69Open.has(k))?'全部收合':'全部展開')+'</button><div class="space-y-2">'+out+'</div>';
+}
+const r69SectionBase=renderSectionBodyHtml;
+renderSectionBodyHtml=function(sec,tr,t,a,w){const html=r69SectionBase(sec,tr,t,a,w);if(sec!=='wholeTrip')return html;const box=document.createElement('template');box.innerHTML=html;box.content.querySelector('.r1-sources')?.remove();const old=box.content.querySelector('[data-bind="dayCityTheme"]')?.closest('.rounded-2xl').parentElement;if(old){const v=document.createElement('template');v.innerHTML=r69List(tr,t);old.replaceWith(v.content)}return box.innerHTML.replace('個活動','筆')};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-r69],[data-r69-all]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const sec=b.closest('#sec-wholeTrip'),list=[...sec.querySelectorAll('[data-r69]')];
+ if(b.hasAttribute('data-r69-all')){const every=list.every(x=>r69Open.has(x.dataset.r69));for(const x of list)every?r69Open.delete(x.dataset.r69):r69Open.add(x.dataset.r69)}else r69Open.has(b.dataset.r69)?r69Open.delete(b.dataset.r69):r69Open.add(b.dataset.r69);
+ for(const x of list){const on=r69Open.has(x.dataset.r69);x.textContent=on?'收合':'展開';x.setAttribute('aria-expanded',on);x.closest('.r69-card').classList.toggle('r69-closed',!on)}
+ sec.querySelector('[data-r69-all]').textContent=list.every(x=>r69Open.has(x.dataset.r69))?'全部收合':'全部展開';try{localStorage.setItem(R69_KEY,JSON.stringify([...r69Open]))}catch{}},true);
 for(const event of ['input','change'])document.addEventListener(event,e=>{if(e.target.matches('[data-r2-booking-type]'))bookingDraft.bookingType=e.target.value;},true);
 
 
@@ -10890,49 +10933,12 @@ function mount(){for(const h of document.querySelectorAll('[data-drag-start-scop
  head.append(b);paint();}}
 new MutationObserver(mount).observe(document.documentElement,{childList:true,subtree:true});mount();})();
 </script>
-<style>@media screen{#sec-wholeTrip .r65-closed>:not(.r65-head){display:none!important}}
-.r65-head{display:flex;align-items:center;gap:8px}.r65-head>.r1-caption{margin:0}.r65-count{margin-left:auto;font-size:12px;opacity:.75;white-space:nowrap}
-html body #root button.r65-day{margin-left:auto;flex:0 0 auto!important;width:64px!important;height:36px!important;min-height:36px!important;padding:0!important;font-size:13px!important;white-space:nowrap!important}
-.r65-count+button.r65-day{margin-left:0!important}
-html body #root button.r65-all{display:block!important;width:100%!important;height:36px!important;min-height:36px!important;font-size:13px!important;margin:8px 0!important}</style>
-<script>
-(()=>{const KEY='r65-open-days';let open=new Set();try{open=new Set(JSON.parse(localStorage.getItem(KEY)||'[]'))}catch{}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify([...open]))}catch{}};
-function button(cls){const b=document.createElement('button');b.type='button';b.className=cls+' no-print rounded-lg border';return b}
-function mount(){const src=document.querySelector('#sec-wholeTrip .r1-sources');if(!src||src.dataset.r65)return;src.dataset.r65='1';
- const trip=getActiveTrip().id,days=[],all=button('r65-all');
- const paint=()=>{for(const d of days){const on=open.has(d.id);d.card.classList.toggle('r65-closed',!on);d.b.textContent=on?'收合':'展開';d.b.setAttribute('aria-expanded',on);d.n.style.visibility=on?'hidden':'visible'}
-  all.textContent=days.every(d=>open.has(d.id))?'全部收合':'全部展開'};
- for(const [i,card] of [...src.querySelectorAll(':scope>.r1-agenda')].entries()){const cap=card.querySelector(':scope>.r1-caption');if(!cap)continue;
-  const id=trip+'|'+i+'|'+cap.textContent,head=document.createElement('div'),n=document.createElement('span'),b=button('r65-day');
-  head.className='r65-head';n.className='r65-count no-print';n.textContent=card.querySelectorAll('.r1-event').length+' 筆';
-  card.prepend(head);head.append(cap,n,b);days.push({id,card,b,n});
-  b.onclick=e=>{e.stopPropagation();open.has(id)?open.delete(id):open.add(id);save();paint()}}
- if(!days.length)return;
- all.onclick=e=>{e.stopPropagation();const every=days.every(d=>open.has(d.id));for(const d of days)every?open.delete(d.id):open.add(d.id);save();paint()};
- days[0].card.before(all);paint()}
-new MutationObserver(mount).observe(document.documentElement,{childList:true,subtree:true});mount();})();
-</script>
-<style>@media screen{#sec-wholeTrip .r66-closed>.r66-items{display:none!important}}
-html body #root button.r66-day{flex:0 0 auto!important;width:52px!important;height:36px!important;min-height:36px!important;padding:0!important;font-size:13px!important;white-space:nowrap!important}</style>
-<script>
-(()=>{const KEY='r66-open-manual';let open=new Set();try{open=new Set(JSON.parse(localStorage.getItem(KEY)||'[]'))}catch{}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify([...open]))}catch{}};
-function button(cls){const b=document.createElement('button');b.type='button';b.className=cls+' no-print rounded-lg border';return b}
-function mount(){const inputs=[...document.querySelectorAll('#sec-wholeTrip [data-bind="dayCityTheme"]')];if(!inputs.length)return;
- const list=inputs[0].closest('.rounded-2xl').parentElement;if(list.dataset.r66)return;list.dataset.r66='1';
- const trip=getActiveTrip().id,days=[],all=button('r65-all');all.classList.add('r66-all');
- const paint=()=>{for(const d of days){const on=open.has(d.id);d.card.classList.toggle('r66-closed',!on);d.b.textContent=on?'收合':'展開';d.b.setAttribute('aria-expanded',on)}
-  all.textContent=days.every(d=>open.has(d.id))?'全部收合':'全部展開'};
- for(const input of inputs){const card=input.closest('.rounded-2xl'),head=card.firstElementChild,items=head.nextElementSibling;if(!items)continue;
-  items.classList.add('r66-items');const id=trip+'|'+input.dataset.dayId,b=button('r66-day'),date=input.previousElementSibling;
-  date.append(' · '+items.children.length+' 筆');head.lastElementChild.before(b);days.push({id,card,b});
-  b.onclick=e=>{e.stopPropagation();open.has(id)?open.delete(id):open.add(id);save();paint()}}
- if(!days.length)return;
- all.onclick=e=>{e.stopPropagation();const every=days.every(d=>open.has(d.id));for(const d of days)every?open.delete(d.id):open.add(d.id);save();paint()};
- list.before(all);paint()}
-new MutationObserver(mount).observe(document.documentElement,{childList:true,subtree:true});mount();})();
-</script>
+<style>@media screen{#sec-wholeTrip .r69-closed>.r69-rows{display:none!important}}
+.r69-head{display:flex;align-items:center;gap:8px}.r69-head>.r69-h{flex:1;min-width:0}.r69-d{border-radius:10px;padding:4px 8px;text-align:center;font-weight:800;flex:0 0 auto}.r69-date{font-size:12px;opacity:.75}
+.r69-row{display:flex;align-items:center;gap:6px;margin-top:7px;padding-top:7px;border-top:1px solid var(--n31-line,#a3aaa2);font-size:13px}.r69-row time{width:38px;flex:0 0 38px;font-size:12px;font-weight:700}.r69-m{flex:1;min-width:0;overflow-wrap:anywhere}.r69-tag{display:inline-block;border:1px solid var(--n31-line,#a3aaa2);border-radius:20px;padding:0 7px;font-size:12px}.r69-m strong{display:block}.r69-m small{display:block;font-size:12px;opacity:.75}.r69-warn{font-size:12px;color:#a8483c}.r69-cont{border-top-style:dashed;font-size:12px;opacity:.75}
+html body #root #sec-wholeTrip button.r69-btn{flex:0 0 auto!important;height:36px!important;min-height:36px!important;padding:0!important;font-size:13px!important;white-space:nowrap!important;border-radius:8px!important}
+html body #root #sec-wholeTrip button.r69-sq{width:36px!important;min-width:36px!important}html body #root #sec-wholeTrip button.r69-t{width:52px!important}html body #root #sec-wholeTrip button.r69-edit{width:70px!important}
+html body #root #sec-wholeTrip button.r69-all{width:100%!important}@media print{#sec-wholeTrip .r69-btn{display:none!important}}</style>
 <style>@media screen{#sec-flights .r67-closed>:not(.fl-head):not(.r67-sum):not(.r67-day):not(.r61-more){display:none!important}#sec-flights .r67-card:not(.r67-closed)>.r67-sum{display:none!important}}
 #sec-flights .r67-sum{font-size:13px;font-weight:800;overflow-wrap:anywhere}@media print{.r67-sum{display:none!important}}
 @media screen{html body #root #sec-flights button.r67-day,html body #root #sec-flights button.r67-all{display:block!important;width:100%!important;height:36px!important;min-height:36px!important;padding:0!important;font-size:13px!important}}@media print{html body #sec-flights button.r67-day,html body #sec-flights button.r67-all{display:none!important}}</style>
