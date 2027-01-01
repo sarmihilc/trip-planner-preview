@@ -9501,8 +9501,8 @@ ${syncPanelHtml(tokens)}
     });
 
 
-    // F9 · trip-planner-v32-redo71. In-memory undo only; no persisted tombstones.
-    const F9_VERSION = "trip-planner-v32-redo71";
+    // F9 · trip-planner-v32-redo72. In-memory undo only; no persisted tombstones.
+    const F9_VERSION = "trip-planner-v32-redo72";
     let f9Undo = null, f9UndoTimer = null, f9Deleting = false, f9Restoring = false;
     let f9Origin = null, f9Errors = [], f9DialogOpen = false;
     const f9Clone = value => structuredClone(value);
@@ -9856,7 +9856,7 @@ ${syncPanelHtml(tokens)}
 
 
     /* N3 — local-file candidate; export/import preview, stable record metadata. */
-    const N3_VERSION = 'trip-planner-v32-redo71'; // confirmed cache/version label
+    const N3_VERSION = 'trip-planner-v32-redo72'; // confirmed cache/version label
     const N3_UNKNOWN = '1970-01-01T00:00:00.000Z';
     const n3Tech = new Set(['id','modifiedAt','exportMeta','n3Migration','sourceIds']);
     const n3View = new Set(['collapsedSections','activeTripId','compareTripId','activeSheetId','theme','bottomTabs','n3Settings','layout']);
@@ -10309,7 +10309,7 @@ new MutationObserver(()=>{n31Rows();n31WheelPaint();n31Skin();n31Contrast();n28F
 
 
 /* redo1: only original-source projections, optional endpoints, neutral overlap. */
-const R1='trip-planner-v32-redo71',r1esc=x=>escapeHtml(String(x??''));
+const R1='trip-planner-v32-redo72',r1esc=x=>escapeHtml(String(x??''));
 function r1At(d,t){if(!/^\d{4}-\d{2}-\d{2}$/.test(d||'')||!/^\d{2}:\d{2}$/.test(t||''))return null;const v=Date.parse(d+'T'+t+':00Z');return Number.isFinite(v)?v/60000:null}
 function r1Source(tr){const rows=[];for(const [kind,items,sd,st,ed,et,cat]of [['flights',tr.flights,'depDate','depTime','arrDate','arrTime','flight'],['transport',tr.transport,'startDate','depTime','r1EndDate','r1EndTime','transit'],['hotels',tr.hotels,'checkIn','checkInTime','checkOut','checkOutTime','hotel'],['bookings',tr.bookings,'startDate','timeSlot','r1EndDate','r1EndTime','sight']])for(const x of items||[]){const r17day=kind==='transport'&&x.r17&&!x[st]&&x[ed],a=r1At(x[sd],r17day?'00:00':x[st]),b=r1At(x[ed],x[et]);rows.push({kind,id:x.id,cat:kind==='bookings'?({票券:'ticket',餐廳:'restaurant',體驗:'experience',其他:'other'}[x.bookingType||'票券']||'ticket'):cat,title:x.flightNo?[x.flightNo,x.depAirport?'('+x.depAirport+'→'+(x.arrAirport||'')+')':''].filter(Boolean).join(' '):x.passName||x.name||x.item||'未命名',date:x[sd]||'',time:x[st]||'',endDate:x[ed]||'',endTime:x[et]||'',r17day:!!r17day,r17n:kind==='transport'&&x.r17?.type==='natural'&&!x.r17.override&&x[sd]?+x.r17.count:0,a,b:a!==null&&b!==null&&b>a?b:null})}return rows.sort((x,y)=>(x.a??Infinity)-(y.a??Infinity))}
 function r1On(x,date){const a=r1At(date,'00:00');return a!==null&&(x.a===null?x.date===date:x.b!==null?x.a<a+1440&&x.b>a:x.date===date)}
@@ -10985,6 +10985,50 @@ function mount(){const dels=[...document.querySelectorAll('#sec-hotels [data-act
  all.onclick=e=>{e.stopPropagation();const every=list.every(d=>open.has(d.id));for(const d of list)every?open.delete(d.id):open.add(d.id);save();paint()};
  cards[0].before(all);paint()}
 new MutationObserver(mount).observe(document.documentElement,{childList:true,subtree:true});mount();})();
+</script>
+<style id="redo72-shopping">
+@media screen and (max-width:599.99px){html body #sec-shopping .n32-shop [data-n26-name]{grid-template-columns:104px minmax(0,1fr)!important}
+html body #sec-shopping .n32-shop [data-n26-name]>label{order:0!important;grid-column:auto!important}}
+html body #sec-shopping .n32-shop .n27-record.r72-card{display:grid!important;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;row-gap:8px;align-content:start}
+html body #sec-shopping .n32-shop .r72-card>*{grid-column:1/-1}
+html body #sec-shopping .n32-shop .r72-card>label{grid-column:1;grid-row:1;align-items:center!important;flex-wrap:nowrap!important}
+html body #sec-shopping .n32-shop .r72-card>.n27-reorder{grid-column:2;grid-row:1;align-self:center}
+html body #sec-shopping .n32-shop .r72-card .n27-grip{width:36px!important;height:36px!important;min-height:36px!important;padding:0!important}
+html body #sec-shopping .r72-card>label>b{font-size:12px!important;border:1px solid var(--n31-line,#a3aaa2);border-radius:20px;padding:0 8px;white-space:nowrap}
+html body #sec-shopping .r72-card>label>span{font-weight:800}
+html body #sec-shopping .r72-mark{margin-right:4px}
+html body #sec-shopping .r72-card>p,html body #sec-shopping .r72-score{font-size:13px;overflow-wrap:anywhere}
+html body #sec-shopping .r72-card>p:empty{display:none}
+html body #sec-shopping .n32-shop .r72-card>.n27-inline-buttons{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
+html body #sec-shopping .n32-shop .r72-card>.n27-inline-buttons>button{width:100%!important;min-width:0!important;height:40px!important;min-height:40px!important;padding:0 2px!important;font-size:13px!important;border-radius:8px!important}
+html body #sec-shopping .r72-card [data-action="del-shop"]{grid-column:3}
+html body #sec-shopping .r72-card [data-n1-action="edit"]{grid-column:2}
+@media(max-width:359.99px){html body #sec-shopping .n32-shop .r72-card>.n27-inline-buttons>button{font-size:12px!important;padding:0!important}html body #sec-shopping .r72-mark{display:none}}
+html body #sec-shopping .r72-card>.r72-notes[hidden]{display:none!important}
+</style>
+<script>
+(()=>{const open=new Set(),base=n1Render,mark=on=>'<span class="r72-mark">'+(on?'▾':'▸')+'</span>備註／連結';
+n1Render=function(trip,tokens){const t=document.createElement('template');t.innerHTML=base(trip,tokens);
+ for(const card of t.content.querySelectorAll('[data-n27-kind="shopping"]')){
+  const item=(trip.shopping||[]).find(x=>x.id===card.dataset.n27Id);if(!item)continue;card.classList.add('r72-card');
+  const bits=[];if(item.rating!==''&&item.rating!=null)bits.push('評分 '+Number(item.rating).toFixed(1)+' / 5');
+  if(item.estimatedPrice!==''&&item.estimatedPrice!=null)bits.push(['預估',item.estimatedCurrency,item.estimatedPrice].filter(Boolean).join(' '));
+  const score=card.querySelector(':scope>.n32-card-score');
+  if(score){if(bits.length){const line=document.createElement('div');line.className='r72-score';line.textContent=bits.join('　');score.replaceWith(line)}else score.remove()}
+  const row=document.createElement('div');row.className='n27-inline-buttons';
+  const edit=card.querySelector(':scope>[data-n1-action="edit"]'),del=card.querySelector(':scope>[data-action="del-shop"]');
+  edit.textContent='編輯';
+  const details=card.querySelector(':scope>.n32-card-notes');
+  if(details){const body=details.querySelector('.n32-note-content'),b=document.createElement('button'),on=open.has(item.id);
+   b.type='button';b.dataset.r72Notes=item.id;b.setAttribute('aria-expanded',on);b.innerHTML=mark(on);
+   body.classList.add('r72-notes');body.hidden=!on;details.remove();row.append(b,edit,del);card.append(row,body)}
+  else{row.append(edit,del);card.append(row)}
+ }
+ return t.innerHTML};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-r72-notes]');if(!b)return;e.preventDefault();
+ const id=b.dataset.r72Notes,on=!open.has(id);on?open.add(id):open.delete(id);b.setAttribute('aria-expanded',on);b.innerHTML=mark(on);
+ b.closest('.r72-card').querySelector(':scope>.r72-notes').hidden=!on});
+})();
 </script>
 </body>
 </html>
